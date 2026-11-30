@@ -25,5 +25,5 @@ permissions:
 jobs:
   preview:
     # v2+ defaults to Node 26.x, matching package.json `engines.node`.
-    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-preview.yml@52dca86876bf76f85b11a8fe0365879ab7e0f110 # v3.0.0
+    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-preview.yml@42ebca3257dc76755982bcde196c0524bc4b9657 # v3.0.1
     secrets: inherit
