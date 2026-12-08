@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { TripRole } from "@/lib/types/trip";
+import { buildSeed, SEED_TRIP_ID, SEED_USERS } from "./index";
+
+const NOW = new Date("2027-03-01T12:00:00Z");
+const tripPath = `trips/${SEED_TRIP_ID}`;
+
+function docsUnder(collection: string) {
+  return buildSeed(NOW).docs.filter(
+    ({ path }) =>
+      path.startsWith(`${tripPath}/${collection}/`) &&
+      path.split("/").length === 4,
+  );
+}
+
+describe("buildSeed", () => {
+  it("keeps memberUids identical on the trip, members, stops and legs", () => {
+    const { docs } = buildSeed(NOW);
+    const tripMemberUids = docs.find(({ path }) => path === tripPath)?.data[
+      "memberUids"
+    ] as string[];
+    const scoped = ["members", "stops", "legs"].flatMap(docsUnder);
+    expect(scoped.map(({ data }) => data["memberUids"] as string[])).toEqual(
+      scoped.map(() => tripMemberUids),
+    );
+  });
+
+  it("sets memberUids to exactly the account members", () => {
+    const { docs } = buildSeed(NOW);
+    const tripMemberUids = docs.find(({ path }) => path === tripPath)?.data[
+      "memberUids"
+    ] as string[];
+    const memberIds = docsUnder("members").map(({ path }) =>
+      path.split("/").at(-1),
+    );
+    expect([...tripMemberUids].sort()).toEqual([...memberIds].sort());
+  });
+
+  it("seeds at least two planners", () => {
+    const planners = docsUnder("members").filter(
+      ({ data }) => data["role"] === TripRole.Planner,
+    );
+    expect(planners.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("links every leg to seeded stops", () => {
+    const stopIds = new Set(
+      docsUnder("stops").map(({ path }) => path.split("/").at(-1)),
+    );
+    const legEnds = docsUnder("legs").flatMap(({ data }) => [
+      data["fromStopId"] as string,
+      data["toStopId"] as string,
+    ]);
+    expect(legEnds.every((id) => stopIds.has(id))).toBe(true);
+  });
+
+  it("starts the trip after the seed date so it stays upcoming", () => {
+    const trip = buildSeed(NOW).docs.find(({ path }) => path === tripPath);
+    const startDate = (
+      trip?.data["startDate"] as { toDate: () => Date }
+    ).toDate();
+    expect(startDate.getTime()).toBeGreaterThan(NOW.getTime());
+  });
+
+  it("counts unread notifications per user for the Realtime Database", () => {
+    expect(buildSeed(NOW).unreadCounts).toEqual({ [SEED_USERS.jordan.uid]: 2 });
+  });
+
+  it("writes a unique path for every document", () => {
+    const paths = buildSeed(NOW).docs.map(({ path }) => path);
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+});
