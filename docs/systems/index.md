@@ -14,6 +14,9 @@ Cross-cutting subsystems that span several files. Return here from the
 - [pr-policy](pr-policy.md) — the shared PR content checks that post the
   `pr-policy` verdict; this repo keeps the UAT gate (a PR waits for
   `no UAT needed` or `UAT passed`).
+- [Local Firebase Emulators](local-emulators.md) — running the app fully
+  locally against the Auth, Firestore and Realtime Database emulators, the
+  production gate on emulator mode, and the seeded sample trip.
 - [memberUids Fan-Out Invariant](member-uids-fan-out.md) — how the denormalized
   `memberUids` array is kept in sync across every trip-scoped document on
   membership changes, and why it is a security requirement.

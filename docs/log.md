@@ -7,6 +7,11 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-07** — Added local Firebase emulator development (#677): the
+  [Local Firebase Emulators](systems/local-emulators.md) System page and the
+  [seed-emulators](scripts/seed-emulators.md) Script page, which cover
+  `firebase.json`, the `NEXT_PUBLIC_USE_FIREBASE_EMULATORS` gate and the seeded
+  sample trip.
 - **2026-11-26** — Removed the caller workflow and System page for the retired
   PR automation. The [pr-policy](systems/pr-policy.md) caller moved to
   `rmartz/pr-policy-action` v2.0.0, which drops the sign-off-status and
