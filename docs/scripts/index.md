@@ -16,3 +16,5 @@ the repo's conventions. Return here from the
   computed `transportGapCount` field on trip documents.
 - [seed-test-profiles](seed-test-profiles.md) — idempotent seeder for the
   synthetic debug-auth profiles in the staging Firebase project.
+- [seed-emulators](seed-emulators.md) — wipe the local Firebase emulators and
+  reseed them with a sample group trip and sign-in accounts.

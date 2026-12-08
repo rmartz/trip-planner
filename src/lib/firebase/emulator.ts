@@ -18,7 +18,8 @@ export const EMULATOR_PORTS = {
   firestore: 8080,
 } as const;
 
-export const EMULATOR_DATABASE_URL = `http://${EMULATOR_HOST}:${String(EMULATOR_PORTS.database)}?ns=${EMULATOR_PROJECT_ID}`;
+/** Uses the emulator's default namespace, matching a real project's default database. */
+export const EMULATOR_DATABASE_URL = `http://${EMULATOR_HOST}:${String(EMULATOR_PORTS.database)}?ns=${EMULATOR_PROJECT_ID}-default-rtdb`;
 
 export function isEmulatorMode(): boolean {
   return (

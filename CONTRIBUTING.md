@@ -6,14 +6,30 @@ Guidelines for contributing to projects built from this template.
 
 - [Node.js](https://nodejs.org/) v26
 - [pnpm](https://pnpm.io/) v10+
+- Java 21+ (for the Firestore and Realtime Database emulators), for example
+  `brew install openjdk@21`
 
 ## Setup
 
+Local development runs against the Firebase Emulator Suite with seeded sample
+data, so no Firebase credentials are needed:
+
 ```bash
 pnpm install
-cp .env.example .env.local  # Fill in your Firebase credentials
+cp .env.example .env.local  # sets NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true
+pnpm emulators              # terminal 1: Auth, Firestore, Realtime Database
+pnpm emulators:seed         # terminal 2: load the sample trip
 pnpm dev
 ```
+
+Sign in at <http://localhost:3000/sign-in> as `alex@trip-planner.test` (a
+planner) or `jordan@trip-planner.test` (a guest), password `password`. See
+[Local Firebase Emulators](docs/systems/local-emulators.md) for every seeded
+account and what the sample trip contains.
+
+To run against a real Firebase project instead, remove
+`NEXT_PUBLIC_USE_FIREBASE_EMULATORS` from `.env.local` and fill in the Firebase
+values from `.env.example`.
 
 ## Development Workflow
 

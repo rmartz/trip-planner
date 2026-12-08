@@ -4,21 +4,21 @@ A template repository for building Next.js applications with Firebase, deployed 
 
 ## Stack
 
-| Layer           | Technology                                                                                                              | Purpose                                        |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Framework       | [Next.js](https://nextjs.org/) (App Router)                                                                             | Fullstack React with SSR/API routes            |
-| Language        | TypeScript (strict mode)                                                                                                | Type safety throughout                         |
-| Package Manager | [pnpm](https://pnpm.io/)                                                                                                | Fast, disk-efficient dependency management     |
-| UI Components   | [ShadCN UI](https://ui.shadcn.com/) + [Tailwind CSS](https://tailwindcss.com/)                                          | Composable, accessible component primitives    |
-| State (server)  | [TanStack Query](https://tanstack.com/query)                                                                            | Server state caching, polling, invalidation    |
-| State (client)  | [Redux Toolkit](https://redux-toolkit.js.org/)                                                                          | Local UI state                                 |
-| Database        | [Firebase Realtime Database](https://firebase.google.com/docs/database)                                                 | Persistent storage with real-time push         |
-| Auth            | Firebase Admin SDK (server)                                                                                             | Session-based auth via API routes              |
-| Hosting         | [Vercel](https://vercel.com/)                                                                                           | Deployment, preview URLs, edge functions       |
-| Testing         | [Vitest](https://vitest.dev/) + [@testing-library/react](https://testing-library.com/docs/react-testing-library/intro/) | Unit, component, and integration tests         |
-| Visual Testing  | [Storybook](https://storybook.js.org/)                                                                                  | Component development and visual documentation |
-| CI/CD           | GitHub Actions                                                                                                          | Lint, format, test, build on every PR          |
-| Monitoring      | [Sentry](https://sentry.io/)                                                                                            | Error tracking (client + server + edge)        |
+| Layer           | Technology                                                                                                                     | Purpose                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Framework       | [Next.js](https://nextjs.org/) (App Router)                                                                                    | Fullstack React with SSR/API routes                                |
+| Language        | TypeScript (strict mode)                                                                                                       | Type safety throughout                                             |
+| Package Manager | [pnpm](https://pnpm.io/)                                                                                                       | Fast, disk-efficient dependency management                         |
+| UI Components   | [ShadCN UI](https://ui.shadcn.com/) + [Tailwind CSS](https://tailwindcss.com/)                                                 | Composable, accessible component primitives                        |
+| State (server)  | [TanStack Query](https://tanstack.com/query)                                                                                   | Server state caching, polling, invalidation                        |
+| State (client)  | [Redux Toolkit](https://redux-toolkit.js.org/)                                                                                 | Local UI state                                                     |
+| Database        | [Cloud Firestore](https://firebase.google.com/docs/firestore) + [Realtime Database](https://firebase.google.com/docs/database) | Firestore is the main store; RTDB holds unread notification counts |
+| Auth            | Firebase Admin SDK (server)                                                                                                    | Session-based auth via API routes                                  |
+| Hosting         | [Vercel](https://vercel.com/)                                                                                                  | Deployment, preview URLs, edge functions                           |
+| Testing         | [Vitest](https://vitest.dev/) + [@testing-library/react](https://testing-library.com/docs/react-testing-library/intro/)        | Unit, component, and integration tests                             |
+| Visual Testing  | [Storybook](https://storybook.js.org/)                                                                                         | Component development and visual documentation                     |
+| CI/CD           | GitHub Actions                                                                                                                 | Lint, format, test, build on every PR                              |
+| Monitoring      | [Sentry](https://sentry.io/)                                                                                                   | Error tracking (client + server + edge)                            |
 
 ## Getting Started
 
@@ -26,25 +26,30 @@ A template repository for building Next.js applications with Firebase, deployed 
 
 - [Node.js](https://nodejs.org/) v26
 - [pnpm](https://pnpm.io/) v10+
-- A [Firebase project](https://console.firebase.google.com/) with Realtime Database enabled
-- A [Vercel account](https://vercel.com/) (for deployment)
+- Java 21+ for the Firebase emulators (for example `brew install openjdk@21`)
 
-### Create a New Project
+### Run Locally
 
-1. Click **"Use this template"** on GitHub to create a new repository
-2. Clone your new repository
-3. Install dependencies:
-   ```bash
-   pnpm install
-   ```
-4. Copy the environment template and fill in your Firebase credentials:
-   ```bash
-   cp .env.example .env.local
-   ```
-5. Start the development server:
-   ```bash
-   pnpm dev
-   ```
+The app runs fully locally against the Firebase Emulator Suite (Auth,
+Firestore, Realtime Database) with a seeded sample trip, so no Firebase
+project or credentials are needed:
+
+```bash
+pnpm install
+cp .env.example .env.local  # sets NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true
+pnpm emulators              # terminal 1: start the emulators (UI on :4000)
+pnpm emulators:seed         # terminal 2: wipe and reseed the sample trip
+pnpm dev                    # the app on :3000
+```
+
+Sign in as `alex@trip-planner.test` (planner) or `jordan@trip-planner.test`
+(guest) with the password `password`. The flag is ignored by production builds.
+See [Local Firebase Emulators](docs/systems/local-emulators.md) for every seeded
+account and the trip's contents.
+
+To use a real Firebase project instead, unset
+`NEXT_PUBLIC_USE_FIREBASE_EMULATORS` and fill in the Firebase values in
+`.env.local`.
 
 ### Environment Variables
 
@@ -54,6 +59,8 @@ See [`.env.example`](.env.example) for the full list of required and optional en
 
 ```bash
 pnpm dev              # Start dev server
+pnpm emulators        # Start the Firebase emulators (Auth, Firestore, RTDB)
+pnpm emulators:seed   # Wipe and reseed the emulators with the sample trip
 pnpm build            # Production build
 pnpm lint             # Lint with ESLint
 pnpm format           # Format with Prettier

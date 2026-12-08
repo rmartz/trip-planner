@@ -1,0 +1,116 @@
+---
+type: System
+title: Local Firebase Emulators
+description: How the app runs fully locally against the Firebase Emulator Suite (Auth, Firestore, Realtime Database), how emulator mode is gated out of production, and the seeded sample trip.
+resource: src/lib/firebase/emulator.ts
+tags: [firebase, emulators, local-development, seed, auth]
+timestamp: 2026-12-07
+---
+
+# Local Firebase Emulators
+
+The app can run with no Firebase credentials and no hosted environment. The
+[Firebase Emulator Suite](https://firebase.google.com/docs/emulator-suite) stands
+in for Auth, Firestore and Realtime Database, and a seed script fills it with a
+realistic group trip to click through.
+
+## Quick start
+
+Requires Java 21+ (the Firestore and Realtime Database emulators are JVM
+programs). The `firebase` CLI is a pinned devDependency, so there is nothing
+else to install.
+
+```bash
+echo "NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true" >> .env.local
+pnpm emulators        # terminal 1: Auth, Firestore, RTDB + UI on :4000
+pnpm emulators:seed   # terminal 2: wipe and reseed the emulators
+pnpm dev              # terminal 2: the app on :3000
+```
+
+Sign in at `/sign-in` with any seeded email and the password `password`:
+
+| Email                      | Name          | Role    |
+| -------------------------- | ------------- | ------- |
+| `alex@trip-planner.test`   | Alex Rivera   | Planner |
+| `sam@trip-planner.test`    | Sam Chen      | Planner |
+| `jordan@trip-planner.test` | Jordan Patel  | Guest   |
+| `morgan@trip-planner.test` | Morgan Lee    | Guest   |
+| `taylor@trip-planner.test` | Taylor Brooks | Guest   |
+
+The trip is at `/trips/seed-pacific-coast`. Inspect or edit data in the
+Emulator UI at <http://127.0.0.1:4000>. Emulator data is in memory, so restarting
+`pnpm emulators` clears it; rerun `pnpm emulators:seed` afterwards.
+
+## Configuration
+
+- [`firebase.json`](../../firebase.json) configures the Auth (9099), Firestore
+  (8080) and Realtime Database (9000) emulators and the UI (4000). Firestore
+  loads `firestore.rules` and `firestore.indexes.json`; Realtime Database loads
+  `database.rules.json`, which lets a signed-in user read only their own
+  `users/{uid}/unreadCount`. All writes go through the Admin SDK, as in
+  production.
+- `pnpm emulators` runs against the project id `demo-trip-planner`. The `demo-`
+  prefix makes it an offline-only project: the emulators never contact a real
+  Firebase project, and no login is needed.
+- The ports live in both `firebase.json` and
+  [`src/lib/firebase/emulator.ts`](../../src/lib/firebase/emulator.ts); keep
+  them in step.
+
+## Emulator mode and its production gate
+
+`isEmulatorMode()` is true only when **both** hold:
+
+1. `NEXT_PUBLIC_USE_FIREBASE_EMULATORS` is exactly `"true"`, and
+2. `NODE_ENV` is not `"production"`.
+
+`next build` and `next start` always run with `NODE_ENV=production`, so the flag
+has no effect in a production build. Next.js inlines both values into the
+client bundle, so the emulator branch is removed from production client code
+entirely. Production and staging keep their existing config paths unchanged.
+
+When emulator mode is on:
+
+- **Client SDK** (`src/lib/firebase/client.ts`) initializes with placeholder
+  config for the `demo-trip-planner` project and calls `connectAuthEmulator`,
+  `connectFirestoreEmulator` and `connectDatabaseEmulator` before any service
+  is used. No `NEXT_PUBLIC_FIREBASE_*` values are needed.
+- **Admin SDK** (`src/lib/firebase/admin.ts`) initializes without a service
+  account and sets `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST` and
+  `FIREBASE_DATABASE_EMULATOR_HOST`, which the Admin SDK reads to route every
+  call to the emulators. A host already set in the environment is kept.
+
+Session cookies, `verifySessionCookie` in `src/proxy.ts` and the API routes'
+Admin calls all work against the Auth emulator unchanged.
+
+## Seed data
+
+[`pnpm emulators:seed`](../scripts/seed-emulators.md) builds its documents in
+[`src/server/dev-seed/`](../../src/server/dev-seed/index.ts) through the domain
+converters (`tripToFirebase()`, `stopToFirebase()`, `legToFirebase()`,
+`lodgingToFirebase()`, `activityToFirebase()`, `expenseToFirebase()` and the
+rest), so seeded documents match what the app writes. The trip
+**Pacific Coast Road Trip** starts 30 days after the seed runs, so it is always
+upcoming. It has:
+
+- five account members (two planners, three guests) and one non-account member,
+  Riley, proxied by Jordan;
+- three stops (Seattle, Portland, San Francisco) and the two legs between them;
+- lodging records for Seattle and Portland, including a host with spare capacity
+  who invited two guests;
+- transport entries, including a driver offering seats and riders who need one;
+- five proposed activities across the stops, one pinned;
+- four expenses using even, rider and custom splits, some linked to a stop or a
+  leg;
+- availability for three members, a catalog destination attached to Seattle,
+  and notifications for Jordan, with the matching unread count in Realtime
+  Database.
+
+`memberUids` is identical on the trip, member, stop and leg documents, per the
+[memberUids fan-out invariant](member-uids-fan-out.md). `src/server/dev-seed`
+specs assert this.
+
+## Relation to debug auth
+
+[Debug auth](debug-auth.md) signs in synthetic profiles on hosted
+staging/preview through custom tokens. Locally it isn't needed: seeded accounts
+sign in through the normal email/password form against the Auth emulator.
