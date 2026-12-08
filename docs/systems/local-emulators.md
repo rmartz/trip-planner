@@ -102,8 +102,8 @@ the seed runs, so it is always upcoming, and lasts five nights. It has:
 - five proposed activities, one of them pinned;
 - four expenses using even and custom splits, one linked to the stop;
 - availability for three members, a catalog destination attached to the stop,
-  and notifications for Jordan, with the matching unread count in Realtime
-  Database.
+  two unread notifications for Jordan (with the matching unread count in
+  Realtime Database) and a read one for Morgan.
 
 It seeds no transport entries: today they hang off a leg (`legId`), and
 transport is moving to a trip-level model (#679). Add transport seed data once

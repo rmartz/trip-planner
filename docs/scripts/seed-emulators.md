@@ -16,12 +16,13 @@ and what the seed contains.
 
 Each run:
 
-1. Clears every Firestore document and Auth account through the emulators'
-   REST reset endpoints, and fails with a hint if the emulators aren't running.
+1. Clears every Firestore document, every Auth account and the Realtime
+   Database root through the emulators' REST endpoints, and fails with a hint
+   if any emulator isn't running.
 2. Creates the seeded accounts in the Auth emulator with the password
    `password`.
 3. Writes the documents built by `buildSeed()` in `src/server/dev-seed/`.
-4. Replaces the Realtime Database contents with the seeded unread counts.
+4. Writes the seeded unread counts to Realtime Database.
 
 ## Safety
 
