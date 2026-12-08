@@ -2,7 +2,6 @@ import type { DocumentData } from "firebase-admin/firestore";
 import { destinationToFirebase } from "@/lib/firebase/schema/destination";
 import { nonAccountMemberToFirebase } from "@/lib/firebase/schema/non-account-member";
 import {
-  legToFirebase,
   stopToFirebase,
   tripMemberToFirebase,
   tripToFirebase,
@@ -15,23 +14,26 @@ export interface SeedDoc {
   data: DocumentData;
 }
 
-export const SEED_TRIP_ID = "seed-pacific-coast";
-export const SEED_STOP_IDS = {
-  portland: "seed-stop-portland",
-  sanFrancisco: "seed-stop-san-francisco",
-  seattle: "seed-stop-seattle",
-} as const;
-export const SEED_LEG_IDS = {
-  portlandToSanFrancisco: "seed-leg-portland-sf",
-  seattleToPortland: "seed-leg-seattle-portland",
-} as const;
+export const SEED_TRIP_ID = "seed-seattle-trip";
+/** MVP trips are single-destination: the `stops` subcollection holds exactly one stop. */
+export const SEED_STOP_ID = "seed-stop-seattle";
+/** Length of the trip in days after its first day. */
+export const SEED_TRIP_NIGHTS = 5;
 export const SEED_NON_ACCOUNT_MEMBER_ID = "seed-nam-riley";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** A date `days` after `start`, so the trip always sits in the near future. */
+/** The date `days` calendar days after `start`, at the same local time of day. */
 export function addDays(start: Date, days: number): Date {
-  return new Date(start.getTime() + days * DAY_MS);
+  const date = new Date(start);
+  date.setDate(date.getDate() + days);
+  return date;
+}
+
+/**
+ * Local midnight `days` after `now`. The app stores trip and stop dates at local
+ * midnight (see src/app/api/trips/route.ts) and keys days with toDateKey.
+ */
+export function localMidnightAfter(now: Date, days: number): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
 }
 
 export const tripPath = `trips/${SEED_TRIP_ID}`;
@@ -42,41 +44,21 @@ export const SEED_MEMBER_UIDS: string[] = SEED_USER_LIST.map(
 ).sort();
 
 /**
- * The trip skeleton: the trip, its members, three stops and the two legs
- * between them, a non-account member and a catalog destination attached to a
- * stop. `tripStart` is the first day of the trip.
+ * The trip skeleton: the trip, its members, its single stop, a non-account
+ * member and a catalog destination attached to the stop. `tripStart` is the
+ * first day of the trip.
  */
 export function buildTripDocs(now: Date, tripStart: Date): SeedDoc[] {
   const memberUids = SEED_MEMBER_UIDS;
-  const stops = [
-    { id: SEED_STOP_IDS.seattle, name: "Seattle", from: 0, to: 3 },
-    { id: SEED_STOP_IDS.portland, name: "Portland", from: 3, to: 6 },
-    { id: SEED_STOP_IDS.sanFrancisco, name: "San Francisco", from: 6, to: 9 },
-  ];
-  const legs = [
-    {
-      id: SEED_LEG_IDS.seattleToPortland,
-      from: SEED_STOP_IDS.seattle,
-      to: SEED_STOP_IDS.portland,
-      name: "Seattle → Portland",
-      notes: "I-5 south, about three hours.",
-    },
-    {
-      id: SEED_LEG_IDS.portlandToSanFrancisco,
-      from: SEED_STOP_IDS.portland,
-      to: SEED_STOP_IDS.sanFrancisco,
-      name: "Portland → San Francisco",
-      notes: undefined,
-    },
-  ];
+  const tripEnd = addDays(tripStart, SEED_TRIP_NIGHTS);
 
   return [
     {
       path: tripPath,
       data: tripToFirebase({
-        name: "Pacific Coast Road Trip",
+        name: "Seattle Group Trip",
         startDate: tripStart,
-        endDate: addDays(tripStart, 9),
+        endDate: tripEnd,
         createdAt: addDays(now, -14),
         createdBy: SEED_USERS.alex.uid,
         memberUids,
@@ -92,28 +74,16 @@ export function buildTripDocs(now: Date, tripStart: Date): SeedDoc[] {
         memberUids,
       }),
     })),
-    ...stops.map((stop, order) => ({
-      path: `${tripPath}/stops/${stop.id}`,
+    {
+      path: `${tripPath}/stops/${SEED_STOP_ID}`,
       data: stopToFirebase({
-        name: stop.name,
-        startDate: addDays(tripStart, stop.from),
-        endDate: addDays(tripStart, stop.to),
-        order,
+        name: "Seattle",
+        startDate: tripStart,
+        endDate: tripEnd,
+        order: 0,
         memberUids,
       }),
-    })),
-    ...legs.map((leg, order) => ({
-      path: `${tripPath}/legs/${leg.id}`,
-      data: legToFirebase({
-        fromStopId: leg.from,
-        toStopId: leg.to,
-        name: leg.name,
-        notes: leg.notes,
-        order,
-        memberUids,
-        isActive: true,
-      }),
-    })),
+    },
     {
       path: `${tripPath}/nonAccountMembers/${SEED_NON_ACCOUNT_MEMBER_ID}`,
       data: nonAccountMemberToFirebase({
@@ -135,12 +105,12 @@ export function buildTripDocs(now: Date, tripStart: Date): SeedDoc[] {
     {
       // Shape mirrors attachDestinationToStop (src/services/stop-destinations.ts),
       // which writes this doc without a converter.
-      path: `${tripPath}/stops/${SEED_STOP_IDS.seattle}/destinations/seed-dest-pike-place`,
+      path: `${tripPath}/stops/${SEED_STOP_ID}/destinations/seed-dest-pike-place`,
       data: {
         destinationId: "seed-dest-pike-place",
         catalogUid: SEED_USERS.alex.uid,
         name: "Pike Place Market",
-        stopId: SEED_STOP_IDS.seattle,
+        stopId: SEED_STOP_ID,
         stopName: "Seattle",
         tripId: SEED_TRIP_ID,
         memberUids,

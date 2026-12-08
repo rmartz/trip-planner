@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TripRole } from "@/lib/types/trip";
-import { buildSeed, SEED_TRIP_ID, SEED_USERS } from "./index";
+import { buildSeed, SEED_STOP_ID, SEED_TRIP_ID, SEED_USERS } from "./index";
 
 const NOW = new Date("2027-03-01T12:00:00Z");
 const tripPath = `trips/${SEED_TRIP_ID}`;
@@ -14,12 +14,12 @@ function docsUnder(collection: string) {
 }
 
 describe("buildSeed", () => {
-  it("keeps memberUids identical on the trip, members, stops and legs", () => {
+  it("keeps memberUids identical on the trip, members and stops", () => {
     const { docs } = buildSeed(NOW);
     const tripMemberUids = docs.find(({ path }) => path === tripPath)?.data[
       "memberUids"
     ] as string[];
-    const scoped = ["members", "stops", "legs"].flatMap(docsUnder);
+    const scoped = ["members", "stops"].flatMap(docsUnder);
     expect(scoped.map(({ data }) => data["memberUids"] as string[])).toEqual(
       scoped.map(() => tripMemberUids),
     );
@@ -43,15 +43,14 @@ describe("buildSeed", () => {
     expect(planners.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("links every leg to seeded stops", () => {
-    const stopIds = new Set(
-      docsUnder("stops").map(({ path }) => path.split("/").at(-1)),
-    );
-    const legEnds = docsUnder("legs").flatMap(({ data }) => [
-      data["fromStopId"] as string,
-      data["toStopId"] as string,
+  it("seeds a single-destination trip with exactly one stop", () => {
+    expect(docsUnder("stops").map(({ path }) => path)).toEqual([
+      `${tripPath}/stops/${SEED_STOP_ID}`,
     ]);
-    expect(legEnds.every((id) => stopIds.has(id))).toBe(true);
+  });
+
+  it("seeds no legs or transport entries", () => {
+    expect([...docsUnder("legs"), ...docsUnder("transportation")]).toEqual([]);
   });
 
   it("starts the trip after the seed date so it stays upcoming", () => {
@@ -60,6 +59,18 @@ describe("buildSeed", () => {
       trip?.data["startDate"] as { toDate: () => Date }
     ).toDate();
     expect(startDate.getTime()).toBeGreaterThan(NOW.getTime());
+  });
+
+  it("starts the trip at local midnight, like trips the app creates", () => {
+    const trip = buildSeed(NOW).docs.find(({ path }) => path === tripPath);
+    const startDate = (
+      trip?.data["startDate"] as { toDate: () => Date }
+    ).toDate();
+    expect([
+      startDate.getHours(),
+      startDate.getMinutes(),
+      startDate.getSeconds(),
+    ]).toEqual([0, 0, 0]);
   });
 
   it("counts unread notifications per user for the Realtime Database", () => {

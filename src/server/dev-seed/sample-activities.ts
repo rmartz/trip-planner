@@ -6,7 +6,7 @@ import {
   TransportationMode,
 } from "@/lib/types";
 import {
-  SEED_STOP_IDS,
+  SEED_STOP_ID,
   SEED_TRIP_ID,
   type SeedDoc,
   tripPath,
@@ -14,13 +14,11 @@ import {
 
 type SeedActivity = Omit<Activity, "activityId" | "stopId" | "tripId"> & {
   id: string;
-  stopId: string;
 };
 
 const ACTIVITIES: SeedActivity[] = [
   {
     id: "seed-act-pike-place",
-    stopId: SEED_STOP_IDS.seattle,
     name: "Pike Place Market breakfast",
     estimatedDurationMinutes: 90,
     timeOfDaySlot: {
@@ -32,7 +30,6 @@ const ACTIVITIES: SeedActivity[] = [
   },
   {
     id: "seed-act-space-needle",
-    stopId: SEED_STOP_IDS.seattle,
     name: "Space Needle at sunset",
     description: "Timed tickets; book ahead.",
     estimatedDurationMinutes: 120,
@@ -46,16 +43,14 @@ const ACTIVITIES: SeedActivity[] = [
     pinnedSlot: TimeOfDaySlot.Evening,
   },
   {
-    id: "seed-act-powells",
-    stopId: SEED_STOP_IDS.portland,
-    name: "Powell's City of Books",
+    id: "seed-act-mopop",
+    name: "Museum of Pop Culture",
     estimatedDurationMinutes: 120,
     transportationRequired: TransportationMode.PublicTransit,
   },
   {
-    id: "seed-act-multnomah",
-    stopId: SEED_STOP_IDS.portland,
-    name: "Multnomah Falls hike",
+    id: "seed-act-discovery-park",
+    name: "Discovery Park loop hike",
     estimatedDurationMinutes: 240,
     timeOfDaySlot: {
       type: TimeOfDaySlotType.PreferredIn,
@@ -64,9 +59,8 @@ const ACTIVITIES: SeedActivity[] = [
     transportationRequired: TransportationMode.Private,
   },
   {
-    id: "seed-act-alcatraz",
-    stopId: SEED_STOP_IDS.sanFrancisco,
-    name: "Alcatraz tour",
+    id: "seed-act-bainbridge",
+    name: "Ferry to Bainbridge Island",
     estimatedDurationMinutes: 180,
     timeOfDaySlot: {
       type: TimeOfDaySlotType.PreferredIn,
@@ -78,8 +72,8 @@ const ACTIVITIES: SeedActivity[] = [
 ];
 
 export function activityDocs(): SeedDoc[] {
-  return ACTIVITIES.map(({ id, stopId, ...activity }) => ({
-    path: `${tripPath}/stops/${stopId}/activities/${id}`,
+  return ACTIVITIES.map(({ id, ...activity }) => ({
+    path: `${tripPath}/stops/${SEED_STOP_ID}/activities/${id}`,
     data: activityToFirebase(activity, SEED_TRIP_ID),
   }));
 }

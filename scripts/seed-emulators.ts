@@ -16,7 +16,12 @@ import {
   EMULATOR_PROJECT_ID,
 } from "@/lib/firebase/emulator";
 import { getUnreadCountPath } from "@/lib/firebase/schema/unread-count";
-import { buildSeed, SEED_PASSWORD, SEED_TRIP_ID } from "@/server/dev-seed";
+import {
+  buildSeed,
+  SEED_PASSWORD,
+  SEED_STOP_ID,
+  SEED_TRIP_ID,
+} from "@/server/dev-seed";
 
 // Explicit assignment (not ??=) so a stray real host in the shell can't redirect the seed.
 Object.assign(process.env, ADMIN_EMULATOR_ENV);
@@ -26,10 +31,17 @@ const MAX_BATCH_WRITES = 499;
 async function resetEmulators(): Promise<void> {
   const firestore = `http://${ADMIN_EMULATOR_ENV.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${EMULATOR_PROJECT_ID}/databases/(default)/documents`;
   const auth = `http://${ADMIN_EMULATOR_ENV.FIREBASE_AUTH_EMULATOR_HOST}/emulator/v1/projects/${EMULATOR_PROJECT_ID}/accounts`;
-  for (const url of [firestore, auth]) {
+  // Deleting the database root also proves the RTDB emulator is up; the Admin
+  // SDK would otherwise retry forever against a missing emulator.
+  const database = EMULATOR_DATABASE_URL.replace("?", "/.json?");
+  for (const url of [firestore, auth, database]) {
     let response: Response;
     try {
-      response = await fetch(url, { method: "DELETE" });
+      response = await fetch(url, {
+        method: "DELETE",
+        // The RTDB emulator treats the "owner" token as an admin.
+        headers: { Authorization: "Bearer owner" },
+      });
     } catch {
       throw new Error(
         `Could not reach the emulators at ${url}. Start them with \`pnpm emulators\` first.`,
@@ -78,7 +90,6 @@ async function main(): Promise<void> {
     await batch.commit();
   }
 
-  await rtdb.ref().remove();
   await Promise.all(
     Object.entries(seed.unreadCounts).map(([uid, count]) =>
       rtdb.ref(getUnreadCountPath(uid)).set(count),
@@ -96,7 +107,9 @@ async function main(): Promise<void> {
       `  ${user.email.padEnd(28)} ${user.displayName} (${user.role})`,
     );
   }
-  console.log(`Trip: http://localhost:3000/trips/${SEED_TRIP_ID}`);
+  console.log(
+    `Trip: http://localhost:3000/trips/${SEED_TRIP_ID} (stop ${SEED_STOP_ID})`,
+  );
 
   // The Realtime Database client keeps the process alive; close it explicitly.
   rtdb.goOffline();

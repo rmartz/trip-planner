@@ -1,10 +1,15 @@
 import { buildPlanDocs } from "./sample-plans";
-import { addDays, buildTripDocs, type SeedDoc } from "./sample-trip";
+import {
+  addDays,
+  buildTripDocs,
+  localMidnightAfter,
+  type SeedDoc,
+} from "./sample-trip";
 import { SEED_USER_LIST, type SeedUser } from "./seed-users";
 
 export { SEED_PASSWORD, SEED_USER_LIST, SEED_USERS } from "./seed-users";
 export type { SeedUser } from "./seed-users";
-export { SEED_TRIP_ID } from "./sample-trip";
+export { SEED_STOP_ID, SEED_TRIP_ID } from "./sample-trip";
 export type { SeedDoc } from "./sample-trip";
 
 export interface SeedData {
@@ -46,9 +51,9 @@ function countUnread(docs: SeedDoc[]): Record<string, number> {
   return counts;
 }
 
-/** The full emulator seed: a multi-stop group trip with five members. */
+/** The full emulator seed: a single-destination group trip with five members. */
 export function buildSeed(now: Date): SeedData {
-  const tripStart = addDays(now, TRIP_LEAD_DAYS);
+  const tripStart = localMidnightAfter(now, TRIP_LEAD_DAYS);
   const planDocs = buildPlanDocs(now, tripStart);
   const unreadCounts = countUnread(planDocs);
   return {

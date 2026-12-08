@@ -37,7 +37,7 @@ Sign in at `/sign-in` with any seeded email and the password `password`:
 | `morgan@trip-planner.test` | Morgan Lee    | Guest   |
 | `taylor@trip-planner.test` | Taylor Brooks | Guest   |
 
-The trip is at `/trips/seed-pacific-coast`. Inspect or edit data in the
+The trip is at `/trips/seed-seattle-trip`; its one stop is `seed-stop-seattle`. Inspect or edit data in the
 Emulator UI at <http://127.0.0.1:4000>. Emulator data is in memory, so restarting
 `pnpm emulators` clears it; rerun `pnpm emulators:seed` afterwards.
 
@@ -47,7 +47,10 @@ Emulator UI at <http://127.0.0.1:4000>. Emulator data is in memory, so restartin
   (8080) and Realtime Database (9000) emulators and the UI (4000). Firestore
   loads `firestore.rules` and `firestore.indexes.json`; Realtime Database loads
   `database.rules.json`, which lets a signed-in user read only their own
-  `users/{uid}/unreadCount`. All writes go through the Admin SDK, as in
+  `users/{uid}/unreadCount`. It is written for the emulator to mirror the
+  intended production access; the real project's Realtime Database rules are
+  not deployed from this repo, so don't run `firebase deploy` against a real
+  project from here. All writes go through the Admin SDK, as in
   production.
 - `pnpm emulators` runs against the project id `demo-trip-planner`. The `demo-`
   prefix makes it an offline-only project: the emulators never contact a real
@@ -86,28 +89,30 @@ Admin calls all work against the Auth emulator unchanged.
 
 [`pnpm emulators:seed`](../scripts/seed-emulators.md) builds its documents in
 [`src/server/dev-seed/`](../../src/server/dev-seed/index.ts) through the domain
-converters (`tripToFirebase()`, `stopToFirebase()`, `legToFirebase()`,
-`lodgingToFirebase()`, `activityToFirebase()`, `expenseToFirebase()` and the
-rest), so seeded documents match what the app writes. The trip
-**Pacific Coast Road Trip** starts 30 days after the seed runs, so it is always
-upcoming. It has:
+converters (`tripToFirebase()`, `stopToFirebase()`, `lodgingToFirebase()`,
+`activityToFirebase()`, `expenseToFirebase()` and the rest), so seeded documents
+match what the app writes. MVP trips are single-destination, so the trip
+**Seattle Group Trip** has exactly one stop and no legs. It starts 30 days after
+the seed runs, so it is always upcoming, and lasts five nights. It has:
 
 - five account members (two planners, three guests) and one non-account member,
   Riley, proxied by Jordan;
-- three stops (Seattle, Portland, San Francisco) and the two legs between them;
-- lodging records for Seattle and Portland, including a host with spare capacity
-  who invited two guests;
-- transport entries, including a driver offering seats and riders who need one;
-- five proposed activities across the stops, one pinned;
-- four expenses using even, rider and custom splits, some linked to a stop or a
-  leg;
-- availability for three members, a catalog destination attached to Seattle,
+- one stop, Seattle, with its lodging records, including a host with spare
+  capacity who invited two guests and a guest who still needs a place;
+- five proposed activities, one of them pinned;
+- four expenses using even and custom splits, one linked to the stop;
+- availability for three members, a catalog destination attached to the stop,
   and notifications for Jordan, with the matching unread count in Realtime
   Database.
 
-`memberUids` is identical on the trip, member, stop and leg documents, per the
+It seeds no transport entries: today they hang off a leg (`legId`), and
+transport is moving to a trip-level model (#679). Add transport seed data once
+that lands.
+
+`memberUids` is identical on the trip, member and stop documents, per the
 [memberUids fan-out invariant](member-uids-fan-out.md). `src/server/dev-seed`
-specs assert this.
+specs assert this, along with the single stop and the absence of legs and
+transport entries.
 
 ## Relation to debug auth
 

@@ -16,34 +16,34 @@ export const SEED_PASSWORD = "password";
 
 export const SEED_USERS = {
   alex: {
-    uid: "seed-alex",
     displayName: "Alex Rivera",
     email: "alex@trip-planner.test",
     role: TripRole.Planner,
+    uid: "seed-alex",
   },
   jordan: {
-    uid: "seed-jordan",
     displayName: "Jordan Patel",
     email: "jordan@trip-planner.test",
     role: TripRole.Guest,
+    uid: "seed-jordan",
   },
   morgan: {
-    uid: "seed-morgan",
     displayName: "Morgan Lee",
     email: "morgan@trip-planner.test",
     role: TripRole.Guest,
+    uid: "seed-morgan",
   },
   sam: {
-    uid: "seed-sam",
     displayName: "Sam Chen",
     email: "sam@trip-planner.test",
     role: TripRole.Planner,
+    uid: "seed-sam",
   },
   taylor: {
-    uid: "seed-taylor",
     displayName: "Taylor Brooks",
     email: "taylor@trip-planner.test",
     role: TripRole.Guest,
+    uid: "seed-taylor",
   },
 } as const satisfies Record<string, SeedUser>;
 

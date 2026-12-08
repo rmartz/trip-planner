@@ -1,7 +1,7 @@
 import { expenseToFirebase } from "@/lib/firebase/schema/expense";
+import { toDateKey } from "@/lib/dates";
 import { lodgingToFirebase } from "@/lib/firebase/schema/lodging";
 import { notificationToFirebase } from "@/lib/firebase/schema/notification";
-import { transportationEntryToFirebase } from "@/lib/firebase/schema/transportation";
 import { tripAvailabilityToFirebase } from "@/lib/firebase/schema/trip-availability";
 import {
   ExpenseCategory,
@@ -9,14 +9,13 @@ import {
   ExpenseSplitMethod,
   LodgingStatus,
   NotificationType,
-  TransportationStatus,
 } from "@/lib/types";
 import {
   addDays,
-  SEED_LEG_IDS,
   SEED_MEMBER_UIDS,
-  SEED_STOP_IDS,
+  SEED_STOP_ID,
   SEED_TRIP_ID,
+  SEED_TRIP_NIGHTS,
   type SeedDoc,
   tripPath,
 } from "./sample-trip";
@@ -28,89 +27,32 @@ const { alex, jordan, morgan, sam, taylor } = SEED_USERS;
 function lodgingDocs(now: Date): SeedDoc[] {
   const records = [
     {
-      stopId: SEED_STOP_IDS.seattle,
       uid: alex.uid,
       status: LodgingStatus.SecuredCapacity,
       guestCount: 4,
       invitedUids: [jordan.uid, taylor.uid],
     },
     {
-      stopId: SEED_STOP_IDS.seattle,
       uid: sam.uid,
       status: LodgingStatus.SecuredPrivate,
     },
     {
-      stopId: SEED_STOP_IDS.seattle,
       uid: jordan.uid,
       status: LodgingStatus.NeedLodging,
     },
     {
-      stopId: SEED_STOP_IDS.seattle,
       uid: taylor.uid,
       status: LodgingStatus.SharingWith,
       sharingWithUid: alex.uid,
     },
-    {
-      stopId: SEED_STOP_IDS.portland,
-      uid: alex.uid,
-      status: LodgingStatus.SecuredPrivate,
-    },
-    {
-      stopId: SEED_STOP_IDS.portland,
-      uid: sam.uid,
-      status: LodgingStatus.NeedLodging,
-    },
   ];
   return records.map((record) => ({
-    path: `${tripPath}/stops/${record.stopId}/lodging/${record.uid}`,
-    data: lodgingToFirebase({ ...record, updatedAt: addDays(now, -2) }),
-  }));
-}
-
-function transportationDocs(): SeedDoc[] {
-  const entries = [
-    {
-      legId: SEED_LEG_IDS.seattleToPortland,
-      uid: alex.uid,
-      status: TransportationStatus.DrivingWithSeats,
-      seatCount: 3,
-      offeredToUids: [jordan.uid],
-    },
-    {
-      legId: SEED_LEG_IDS.seattleToPortland,
-      uid: jordan.uid,
-      status: TransportationStatus.NeedTransportation,
-    },
-    {
-      legId: SEED_LEG_IDS.seattleToPortland,
-      uid: taylor.uid,
-      status: TransportationStatus.RidingWith,
-      ridingWithUid: alex.uid,
-    },
-    {
-      legId: SEED_LEG_IDS.seattleToPortland,
-      uid: sam.uid,
-      status: TransportationStatus.Driving,
-    },
-    {
-      legId: SEED_LEG_IDS.portlandToSanFrancisco,
-      uid: sam.uid,
-      status: TransportationStatus.FlyingOrOther,
-    },
-    {
-      legId: SEED_LEG_IDS.portlandToSanFrancisco,
-      uid: morgan.uid,
-      status: TransportationStatus.NeedTransportation,
-    },
-  ];
-  return entries.map(({ legId, uid, ...entry }) => ({
-    path: `${tripPath}/transportation/seed-transport-${legId}-${uid}`,
-    // Stored alongside the converter fields, as getTransportationEntriesForTrip reads them.
-    data: {
-      legId,
-      uid,
-      ...transportationEntryToFirebase({ routeName: "I-5", ...entry }),
-    },
+    path: `${tripPath}/stops/${SEED_STOP_ID}/lodging/${record.uid}`,
+    data: lodgingToFirebase({
+      ...record,
+      stopId: SEED_STOP_ID,
+      updatedAt: addDays(now, -2),
+    }),
   }));
 }
 
@@ -126,23 +68,18 @@ function expenseDocs(now: Date): SeedDoc[] {
       splitMethod: ExpenseSplitMethod.Even,
       linkedEntity: {
         type: ExpenseLinkedEntityType.Stop,
-        entityId: SEED_STOP_IDS.seattle,
+        entityId: SEED_STOP_ID,
         label: "Seattle",
       },
     },
     {
-      id: "seed-exp-gas",
-      name: "Gas to Portland",
+      id: "seed-exp-rideshare",
+      name: "Airport rideshare",
       amount: 72.5,
       category: ExpenseCategory.Transport,
       payerUid: alex.uid,
       participantUids: [alex.uid, jordan.uid, taylor.uid],
-      splitMethod: ExpenseSplitMethod.Riders,
-      linkedEntity: {
-        type: ExpenseLinkedEntityType.Leg,
-        entityId: SEED_LEG_IDS.seattleToPortland,
-        label: "Seattle → Portland",
-      },
+      splitMethod: ExpenseSplitMethod.Even,
     },
     {
       id: "seed-exp-dinner",
@@ -179,14 +116,13 @@ function expenseDocs(now: Date): SeedDoc[] {
 }
 
 function availabilityDocs(tripStart: Date): SeedDoc[] {
-  const isoDay = (offset: number) =>
-    addDays(tripStart, offset).toISOString().slice(0, 10);
+  const isoDay = (offset: number) => toDateKey(addDays(tripStart, offset));
   const days = (from: number, to: number) =>
     Array.from({ length: to - from + 1 }, (_, i) => isoDay(from + i));
   return [
-    { uid: alex.uid, dates: days(0, 9) },
-    { uid: sam.uid, dates: days(0, 9) },
-    { uid: jordan.uid, dates: days(0, 6) },
+    { uid: alex.uid, dates: days(0, SEED_TRIP_NIGHTS) },
+    { uid: sam.uid, dates: days(0, SEED_TRIP_NIGHTS) },
+    { uid: jordan.uid, dates: days(0, 3) },
   ].map(({ uid, dates }) => ({
     path: `${tripPath}/availability/${uid}`,
     data: tripAvailabilityToFirebase(dates),
@@ -197,8 +133,8 @@ function notificationDocs(now: Date): SeedDoc[] {
   return [
     {
       uid: jordan.uid,
-      type: NotificationType.TransportOffer,
-      title: "Alex Rivera offered you a seat to Portland",
+      type: NotificationType.SchedulePublished,
+      title: "Sam Chen published the Seattle schedule",
       read: false,
     },
     {
@@ -210,7 +146,7 @@ function notificationDocs(now: Date): SeedDoc[] {
     {
       uid: morgan.uid,
       type: NotificationType.TripInvite,
-      title: "You joined Pacific Coast Road Trip",
+      title: "You joined Seattle Group Trip",
       read: true,
     },
   ].map((notification, index) => ({
@@ -224,11 +160,10 @@ function notificationDocs(now: Date): SeedDoc[] {
   }));
 }
 
-/** Lodging, transport, activities, expenses, availability and notifications for the seeded trip. */
+/** Lodging, activities, expenses, availability and notifications for the seeded trip. */
 export function buildPlanDocs(now: Date, tripStart: Date): SeedDoc[] {
   return [
     ...lodgingDocs(now),
-    ...transportationDocs(),
     ...activityDocs(),
     ...expenseDocs(now),
     ...availabilityDocs(tripStart),
