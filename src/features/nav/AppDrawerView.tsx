@@ -149,11 +149,6 @@ export function AppDrawerView(props: AppDrawerViewProps) {
             />
             <NavItem
               onNavigate={props.onNavigate}
-              label={APP_DRAWER_COPY.navPlanStructure}
-              href={`/trips/${props.activeTrip.tripId}/structure`}
-            />
-            <NavItem
-              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navCandidatePlaces}
               href={`/trips/${props.activeTrip.tripId}/places`}
             />
@@ -186,11 +181,6 @@ export function AppDrawerView(props: AppDrawerViewProps) {
               onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navBalances}
               href={`/trips/${props.activeTrip.tripId}/balances`}
-            />
-            <NavItem
-              onNavigate={props.onNavigate}
-              label={APP_DRAWER_COPY.navArchive}
-              href={`/trips/${props.activeTrip.tripId}/archive`}
             />
 
             <SectionHeading>
