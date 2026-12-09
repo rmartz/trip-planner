@@ -11,10 +11,13 @@ afterEach(() => {
 });
 
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
+vi.mock("next/navigation");
+vi.mock("@/hooks/use-unread-count");
 vi.mock("@/features/trips/use-trips");
 
 import { headers } from "next/headers";
 import { useTrips } from "@/features/trips/use-trips";
+import { HOME_PAGE_COPY } from "./copy";
 
 function mockUserHeader(uid: string | undefined) {
   vi.mocked(headers).mockResolvedValue({
@@ -51,5 +54,19 @@ describe("Home", () => {
     expect(
       screen.getByText(TRIP_DASHBOARD_COPY.quickAccessHeading),
     ).toBeDefined();
+  });
+
+  it("renders the shared app header on the dashboard", async () => {
+    mockUserHeader("user-123");
+    vi.mocked(useTrips).mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: [],
+    } as unknown as ReturnType<typeof useTrips>);
+
+    renderWithProviders(await Home());
+    expect(screen.getByTestId("app-header").textContent).toContain(
+      HOME_PAGE_COPY.title,
+    );
   });
 });

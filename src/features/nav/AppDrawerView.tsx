@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { Trip } from "@/lib/types/trip";
 import { PhasePill } from "@/features/trips";
 import { getTripPhase } from "@/lib/trips/phase";
@@ -9,17 +10,17 @@ import { APP_DRAWER_COPY } from "./AppDrawer.copy";
 interface NavItemProps {
   label: string;
   href: string;
-  route: string;
+  onNavigate?: () => void;
 }
 
-function NavItem({ label, href, route }: NavItemProps) {
+function NavItem({ label, href, onNavigate }: NavItemProps) {
   return (
     <Link
       href={href}
-      className="flex items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-muted"
+      onClick={onNavigate}
+      className="block rounded-md px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
     >
-      <span>{label}</span>
-      <span className="font-mono text-xs text-muted-foreground">{route}</span>
+      {label}
     </Link>
   );
 }
@@ -36,17 +37,22 @@ function SectionHeading({ children }: SectionHeadingProps) {
   );
 }
 
-interface AppDrawerUserScopeProps {
+interface AppDrawerSignOutProps {
   userEmail: string;
-  recentTrips: Trip[];
   onSignOut: () => void;
+  /** Called when a nav link is chosen, so the host can close the drawer. */
+  onNavigate?: () => void;
+  isSigningOut?: boolean;
+  signOutFailed?: boolean;
 }
 
-interface AppDrawerTripScopeProps {
-  userEmail: string;
+interface AppDrawerUserScopeProps extends AppDrawerSignOutProps {
+  upcomingTrips: Trip[];
+}
+
+interface AppDrawerTripScopeProps extends AppDrawerSignOutProps {
   activeTrip: Trip;
   otherTrips: Trip[];
-  onSignOut: () => void;
 }
 
 export type AppDrawerViewProps =
@@ -54,6 +60,9 @@ export type AppDrawerViewProps =
   | ({ scope: "trip" } & AppDrawerTripScopeProps);
 
 export function AppDrawerView(props: AppDrawerViewProps) {
+  const isSigningOut = props.isSigningOut ?? false;
+  const signOutFailed = props.signOutFailed ?? false;
+
   return (
     <nav className="flex h-full flex-col overflow-y-auto">
       <div className="border-b border-border p-4">
@@ -77,42 +86,47 @@ export function AppDrawerView(props: AppDrawerViewProps) {
               {APP_DRAWER_COPY.userSectionHeading}
             </SectionHeading>
             <NavItem
+              onNavigate={props.onNavigate}
+              label={APP_DRAWER_COPY.navHome}
+              href="/"
+            />
+            <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navTrips}
               href="/trips"
-              route="/trips"
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navDestinations}
               href="/destinations"
-              route="/destinations"
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navCalendar}
               href="/calendar"
-              route="/calendar"
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navNotifications}
               href="/notifications"
-              route="/notifications"
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navSettings}
               href="/settings"
-              route="/settings"
             />
 
-            {props.recentTrips.length > 0 && (
+            {props.upcomingTrips.length > 0 && (
               <>
                 <SectionHeading>
-                  {APP_DRAWER_COPY.recentTripsSectionHeading}
+                  {APP_DRAWER_COPY.upcomingTripsSectionHeading}
                 </SectionHeading>
-                {props.recentTrips.map((trip) => (
+                {props.upcomingTrips.map((trip) => (
                   <NavItem
+                    onNavigate={props.onNavigate}
                     key={trip.tripId}
                     label={trip.name}
                     href={`/trips/${trip.tripId}`}
-                    route={`/trips/${trip.tripId}`}
                   />
                 ))}
               </>
@@ -124,75 +138,65 @@ export function AppDrawerView(props: AppDrawerViewProps) {
               {APP_DRAWER_COPY.tripSectionHeading}
             </SectionHeading>
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navTripOverview}
               href={`/trips/${props.activeTrip.tripId}`}
-              route={`/trips/${props.activeTrip.tripId}`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navMembers}
               href={`/trips/${props.activeTrip.tripId}/members`}
-              route={`/trips/${props.activeTrip.tripId}/members`}
             />
             <NavItem
-              label={APP_DRAWER_COPY.navPlanStructure}
-              href={`/trips/${props.activeTrip.tripId}/structure`}
-              route={`/trips/${props.activeTrip.tripId}/structure`}
-            />
-            <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navCandidatePlaces}
               href={`/trips/${props.activeTrip.tripId}/places`}
-              route={`/trips/${props.activeTrip.tripId}/places`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navAvailability}
               href={`/trips/${props.activeTrip.tripId}/availability`}
-              route={`/trips/${props.activeTrip.tripId}/availability`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navLodging}
               href={`/trips/${props.activeTrip.tripId}/lodging`}
-              route={`/trips/${props.activeTrip.tripId}/lodging`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navTransportation}
               href={`/trips/${props.activeTrip.tripId}/transportation`}
-              route={`/trips/${props.activeTrip.tripId}/transportation`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navActivities}
               href={`/trips/${props.activeTrip.tripId}/activities`}
-              route={`/trips/${props.activeTrip.tripId}/activities`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navExpenses}
               href={`/trips/${props.activeTrip.tripId}/expenses`}
-              route={`/trips/${props.activeTrip.tripId}/expenses`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navBalances}
               href={`/trips/${props.activeTrip.tripId}/balances`}
-              route={`/trips/${props.activeTrip.tripId}/balances`}
-            />
-            <NavItem
-              label={APP_DRAWER_COPY.navArchive}
-              href={`/trips/${props.activeTrip.tripId}/archive`}
-              route={`/trips/${props.activeTrip.tripId}/archive`}
             />
 
             <SectionHeading>
               {APP_DRAWER_COPY.switchSectionHeading}
             </SectionHeading>
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.allTrips}
               href="/trips"
-              route="/trips"
             />
             {props.otherTrips.map((trip) => (
               <NavItem
+                onNavigate={props.onNavigate}
                 key={trip.tripId}
                 label={trip.name}
                 href={`/trips/${trip.tripId}`}
-                route={`/trips/${trip.tripId}`}
               />
             ))}
           </>
@@ -200,12 +204,20 @@ export function AppDrawerView(props: AppDrawerViewProps) {
       </div>
 
       <div className="border-t border-border p-4">
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          className="w-full justify-start"
+          disabled={isSigningOut}
           onClick={props.onSignOut}
-          className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
         >
-          {APP_DRAWER_COPY.signOut}
-        </button>
+          {isSigningOut ? APP_DRAWER_COPY.signingOut : APP_DRAWER_COPY.signOut}
+        </Button>
+        {signOutFailed && (
+          <p role="alert" className="mt-2 px-3 text-xs text-red-500">
+            {APP_DRAWER_COPY.signOutError}
+          </p>
+        )}
       </div>
     </nav>
   );

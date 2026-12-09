@@ -55,7 +55,12 @@ export function AppHeader(props: AppHeaderProps) {
           <SheetTitle className="sr-only">
             {APP_HEADER_COPY.navigationSheetTitle}
           </SheetTitle>
-          <AppDrawerView {...props.drawerProps} />
+          <AppDrawerView
+            {...props.drawerProps}
+            onNavigate={() => {
+              setDrawerOpen(false);
+            }}
+          />
         </SheetContent>
       </Sheet>
       <AppHeaderView

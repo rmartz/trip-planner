@@ -4,14 +4,13 @@ import { NotificationType } from "@/lib/types/notification";
 import type { Notification } from "@/lib/types/notification";
 
 const mockPush = vi.fn();
-const mockBack = vi.fn();
 const mockMarkRead = vi.fn();
 const mockMarkAllRead = vi.fn();
 
 let mockNotifications: Notification[] = [];
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ back: mockBack, push: mockPush }),
+  useRouter: () => ({ push: mockPush }),
 }));
 
 vi.mock("@/features/nav/AppShell", () => ({
@@ -52,7 +51,6 @@ afterEach(cleanup);
 
 beforeEach(() => {
   mockPush.mockClear();
-  mockBack.mockClear();
   mockMarkRead.mockClear();
   mockMarkAllRead.mockClear();
   mockNotifications = [];

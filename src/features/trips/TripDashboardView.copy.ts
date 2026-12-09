@@ -1,10 +1,8 @@
 export const TRIP_DASHBOARD_COPY = {
-  appTitle: "Trip Planner",
   activeTripsHeading: "Active",
+  emptyActiveTrips: "No active trips.",
   gapCountLabel: (count: number) =>
     `${String(count)} ${count === 1 ? "gap" : "gaps"}`,
-  notificationsAriaLabel: "Notifications",
-  openMenuAriaLabel: "Open menu",
   pastTripsHeading: "Past",
   quickAccessCalendar: "Calendar",
   quickAccessDestinations: "Destinations",

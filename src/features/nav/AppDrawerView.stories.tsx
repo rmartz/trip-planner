@@ -14,16 +14,36 @@ export const UserScopeEmpty: Story = {
   args: {
     scope: "user",
     userEmail: "traveler@example.com",
-    recentTrips: [],
+    upcomingTrips: [],
     onSignOut: fn(),
   },
 };
 
-export const UserScopeWithRecentTrips: Story = {
+export const UserScopeSigningOut: Story = {
   args: {
     scope: "user",
     userEmail: "traveler@example.com",
-    recentTrips: [
+    upcomingTrips: [],
+    isSigningOut: true,
+    onSignOut: fn(),
+  },
+};
+
+export const UserScopeSignOutFailed: Story = {
+  args: {
+    scope: "user",
+    userEmail: "traveler@example.com",
+    upcomingTrips: [],
+    signOutFailed: true,
+    onSignOut: fn(),
+  },
+};
+
+export const UserScopeWithUpcomingTrips: Story = {
+  args: {
+    scope: "user",
+    userEmail: "traveler@example.com",
+    upcomingTrips: [
       {
         tripId: "trip-1",
         name: "Paris Summer 2025",

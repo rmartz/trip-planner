@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import TripsPage from "./page";
 import { TRIPS_PAGE_COPY } from "./copy";
 import type { Trip } from "@/lib/types/trip";
@@ -9,9 +10,20 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+vi.mock("next/navigation");
+vi.mock("@/hooks/use-unread-count");
 vi.mock("@/features/trips/use-trips");
 
 import { useTrips } from "@/features/trips/use-trips";
+
+function renderPage() {
+  const queryClient = new QueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <TripsPage />
+    </QueryClientProvider>,
+  );
+}
 
 function makeTrip(overrides: Partial<Trip> = {}): Trip {
   return {
@@ -27,7 +39,7 @@ function makeTrip(overrides: Partial<Trip> = {}): Trip {
   };
 }
 
-describe("/trips exists as a separate drilled-in list page", () => {
+describe("/trips is a top-level list page in the shared app shell", () => {
   it("renders the Upcoming section heading", () => {
     vi.mocked(useTrips).mockReturnValue({
       isLoading: false,
@@ -35,7 +47,7 @@ describe("/trips exists as a separate drilled-in list page", () => {
       data: [makeTrip()],
     } as unknown as ReturnType<typeof useTrips>);
 
-    render(<TripsPage />);
+    renderPage();
     expect(screen.getByText(TRIPS_PAGE_COPY.upcomingHeading)).toBeDefined();
   });
 
@@ -53,7 +65,7 @@ describe("/trips exists as a separate drilled-in list page", () => {
       data: [pastTrip],
     } as unknown as ReturnType<typeof useTrips>);
 
-    render(<TripsPage />);
+    renderPage();
     expect(screen.getByText(TRIPS_PAGE_COPY.archivedHeading)).toBeDefined();
   });
 
@@ -64,7 +76,7 @@ describe("/trips exists as a separate drilled-in list page", () => {
       data: [],
     } as unknown as ReturnType<typeof useTrips>);
 
-    render(<TripsPage />);
+    renderPage();
     expect(screen.getByText(TRIPS_PAGE_COPY.pageTitle)).toBeDefined();
   });
 
@@ -75,7 +87,7 @@ describe("/trips exists as a separate drilled-in list page", () => {
       data: undefined,
     } as unknown as ReturnType<typeof useTrips>);
 
-    render(<TripsPage />);
+    renderPage();
     expect(screen.getByText(TRIPS_PAGE_COPY.loadingText)).toBeDefined();
   });
 });
