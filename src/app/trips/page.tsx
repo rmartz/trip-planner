@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeftIcon } from "lucide-react";
+import { AppShell } from "@/features/nav";
 import { PhasePill, useTrips } from "@/features/trips";
 import type { Trip } from "@/lib/types/trip";
 import { getTripPhase } from "@/lib/trips/phase";
@@ -31,42 +31,31 @@ function TripRow({ trip }: TripRowProps) {
   );
 }
 
-export default function TripsPage() {
-  const { data: trips, isLoading, isError } = useTrips();
-  const now = new Date();
+interface TripsPageContentProps {
+  trips: Trip[] | undefined;
+  isLoading: boolean;
+  isError: boolean;
+}
 
+function TripsPageContent({
+  trips,
+  isLoading,
+  isError,
+}: TripsPageContentProps) {
+  const now = new Date();
   const upcoming = trips?.filter((t) => t.endDate >= now) ?? [];
   const archived = trips?.filter((t) => t.endDate < now) ?? [];
 
   if (isLoading) {
-    return (
-      <main className="mx-auto w-full max-w-2xl px-4 py-8">
-        <p className="text-zinc-500">{TRIPS_PAGE_COPY.loadingText}</p>
-      </main>
-    );
+    return <p className="text-zinc-500">{TRIPS_PAGE_COPY.loadingText}</p>;
   }
 
   if (isError) {
-    return (
-      <main className="mx-auto w-full max-w-2xl px-4 py-8">
-        <p className="text-red-500">{TRIPS_PAGE_COPY.errorText}</p>
-      </main>
-    );
+    return <p className="text-red-500">{TRIPS_PAGE_COPY.errorText}</p>;
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-8">
-      <div className="mb-6 flex items-center gap-3">
-        <Link
-          href="/"
-          aria-label="Go back"
-          className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
-        >
-          <ArrowLeftIcon className="h-4 w-4" />
-        </Link>
-        <h1 className="text-xl font-semibold">{TRIPS_PAGE_COPY.pageTitle}</h1>
-      </div>
-
+    <>
       <section className="mb-6">
         <h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
           {TRIPS_PAGE_COPY.upcomingHeading}
@@ -98,6 +87,22 @@ export default function TripsPage() {
           </div>
         </section>
       )}
-    </main>
+    </>
+  );
+}
+
+export default function TripsPage() {
+  const { data: trips, isLoading, isError } = useTrips();
+
+  return (
+    <AppShell header={{ variant: "home", title: TRIPS_PAGE_COPY.pageTitle }}>
+      <main className="mx-auto w-full max-w-2xl px-4 py-8">
+        <TripsPageContent
+          trips={trips}
+          isLoading={isLoading}
+          isError={isError}
+        />
+      </main>
+    </AppShell>
   );
 }

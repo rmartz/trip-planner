@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { Trip } from "@/lib/types/trip";
 import { PhasePill } from "@/features/trips";
 import { getTripPhase } from "@/lib/trips/phase";
@@ -36,17 +37,20 @@ function SectionHeading({ children }: SectionHeadingProps) {
   );
 }
 
-interface AppDrawerUserScopeProps {
+interface AppDrawerSignOutProps {
   userEmail: string;
-  recentTrips: Trip[];
   onSignOut: () => void;
+  isSigningOut?: boolean;
+  signOutFailed?: boolean;
 }
 
-interface AppDrawerTripScopeProps {
-  userEmail: string;
+interface AppDrawerUserScopeProps extends AppDrawerSignOutProps {
+  recentTrips: Trip[];
+}
+
+interface AppDrawerTripScopeProps extends AppDrawerSignOutProps {
   activeTrip: Trip;
   otherTrips: Trip[];
-  onSignOut: () => void;
 }
 
 export type AppDrawerViewProps =
@@ -54,6 +58,9 @@ export type AppDrawerViewProps =
   | ({ scope: "trip" } & AppDrawerTripScopeProps);
 
 export function AppDrawerView(props: AppDrawerViewProps) {
+  const isSigningOut = props.isSigningOut ?? false;
+  const signOutFailed = props.signOutFailed ?? false;
+
   return (
     <nav className="flex h-full flex-col overflow-y-auto">
       <div className="border-b border-border p-4">
@@ -76,6 +83,7 @@ export function AppDrawerView(props: AppDrawerViewProps) {
             <SectionHeading>
               {APP_DRAWER_COPY.userSectionHeading}
             </SectionHeading>
+            <NavItem label={APP_DRAWER_COPY.navHome} href="/" route="/" />
             <NavItem
               label={APP_DRAWER_COPY.navTrips}
               href="/trips"
@@ -200,12 +208,20 @@ export function AppDrawerView(props: AppDrawerViewProps) {
       </div>
 
       <div className="border-t border-border p-4">
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          className="w-full justify-start"
+          disabled={isSigningOut}
           onClick={props.onSignOut}
-          className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
         >
-          {APP_DRAWER_COPY.signOut}
-        </button>
+          {isSigningOut ? APP_DRAWER_COPY.signingOut : APP_DRAWER_COPY.signOut}
+        </Button>
+        {signOutFailed && (
+          <p role="alert" className="mt-2 px-3 text-xs text-destructive">
+            {APP_DRAWER_COPY.signOutError}
+          </p>
+        )}
       </div>
     </nav>
   );

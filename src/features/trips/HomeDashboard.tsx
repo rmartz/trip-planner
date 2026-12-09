@@ -9,7 +9,7 @@ export function HomeDashboard() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex justify-center py-12">
         <p className="text-zinc-500">{HOME_DASHBOARD_COPY.loadingText}</p>
       </div>
     );
@@ -17,7 +17,7 @@ export function HomeDashboard() {
 
   if (isError) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex justify-center py-12">
         <p className="text-red-500">{HOME_DASHBOARD_COPY.errorText}</p>
       </div>
     );

@@ -62,31 +62,6 @@ describe("User home renders the 2x2 Quick Access grid above the active trips lis
   });
 });
 
-describe("Header uses hybrid pattern (hamburger left, notification bell right)", () => {
-  it("renders the hamburger menu button", () => {
-    render(<TripDashboardView activeTrips={[]} pastTrips={[]} />);
-    expect(
-      screen.getByRole("button", {
-        name: TRIP_DASHBOARD_COPY.openMenuAriaLabel,
-      }),
-    ).toBeDefined();
-  });
-
-  it("renders the notification bell button", () => {
-    render(<TripDashboardView activeTrips={[]} pastTrips={[]} />);
-    expect(
-      screen.getByRole("button", {
-        name: TRIP_DASHBOARD_COPY.notificationsAriaLabel,
-      }),
-    ).toBeDefined();
-  });
-
-  it("renders the Trip Planner title in the header", () => {
-    render(<TripDashboardView activeTrips={[]} pastTrips={[]} />);
-    expect(screen.getByText(TRIP_DASHBOARD_COPY.appTitle)).toBeDefined();
-  });
-});
-
 describe("Trip cards surface phase pill, date range with countdown, and avatar stack", () => {
   it("renders the phase pill on an active trip card", () => {
     // Single member + future endDate = Planning phase

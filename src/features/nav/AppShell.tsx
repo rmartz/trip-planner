@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback } from "react";
-import { useRouter } from "next/navigation";
 import { useAuthContext } from "@/components/auth/AuthProvider";
 import { useUnreadCount } from "@/hooks/use-unread-count";
-import { signOut } from "@/services/auth";
+import { useTrips } from "@/features/trips";
 import { AppHeader } from "./AppHeader";
 import type { AppHeaderProps } from "./AppHeader";
+import { useSignOut } from "./use-sign-out";
+
+const RECENT_TRIPS_LIMIT = 5;
 
 interface AppShellHomeProps {
   variant: "home";
@@ -30,14 +31,16 @@ export interface AppShellProps {
 }
 
 export function AppShell({ children, header }: AppShellProps) {
-  const router = useRouter();
   const { user } = useAuthContext();
   const unreadCount = useUnreadCount(user?.uid);
+  const { data: trips = [] } = useTrips();
+  const signOut = useSignOut();
 
-  const handleSignOut = useCallback(async () => {
-    await signOut();
-    router.push("/sign-in");
-  }, [router]);
+  const now = new Date();
+  const recentTrips = trips
+    .filter((trip) => trip.endDate >= now)
+    .sort((a, b) => a.startDate.getTime() - b.startDate.getTime())
+    .slice(0, RECENT_TRIPS_LIMIT);
 
   const headerProps: AppHeaderProps =
     header.variant === "home"
@@ -49,8 +52,12 @@ export function AppShell({ children, header }: AppShellProps) {
           drawerProps: {
             scope: "user",
             userEmail: user?.email ?? "",
-            recentTrips: [],
-            onSignOut: () => void handleSignOut(),
+            recentTrips,
+            isSigningOut: signOut.isPending,
+            signOutFailed: signOut.isError,
+            onSignOut: () => {
+              signOut.mutate();
+            },
           },
         }
       : header;

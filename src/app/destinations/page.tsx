@@ -13,11 +13,13 @@ import type {
   DestinationFormInput,
   ShareablePlanner,
 } from "@/features/destinations";
+import { AppShell } from "@/features/nav";
 import { useTrips } from "@/features/trips";
 import { useAuth } from "@/hooks/use-auth";
 import { TripRole } from "@/lib/types/trip";
 import type { Destination } from "@/lib/types/destination";
 import type { Stop, Trip } from "@/lib/types/trip";
+import { DESTINATIONS_ROUTE_COPY } from "./copy";
 
 interface StopWireFormat {
   stopId: string;
@@ -273,100 +275,104 @@ export default function DestinationsPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-8">
-      {viewState.mode === "detail" ? (
-        <DestinationDetailView
-          destination={viewState.destination}
-          canShare={canShare}
-          onEdit={(dest) => {
-            setViewState({ mode: "edit", destination: dest });
-          }}
-          onBack={() => {
-            setViewState({ mode: "catalog" });
-          }}
-          onShare={() => {
-            handleOpenShare(viewState.destination);
-          }}
-        />
-      ) : viewState.mode === "create" ? (
-        <DestinationFormView
-          mode="create"
-          isSubmitting={isSubmitting}
-          isError={isSubmitError}
-          onSubmit={(input) => {
-            void handleCreate(input);
-          }}
-          onCancel={() => {
-            setViewState({ mode: "catalog" });
-          }}
-        />
-      ) : viewState.mode === "edit" ? (
-        <DestinationFormView
-          mode="edit"
-          initialName={viewState.destination.name}
-          initialSeasonality={viewState.destination.seasonality}
-          isSubmitting={isSubmitting}
-          isError={isSubmitError}
-          onSubmit={(input) => {
-            void handleEdit(viewState.destination, input);
-          }}
-          onCancel={() => {
-            setViewState({ mode: "catalog" });
-          }}
-        />
-      ) : viewState.mode === "attach" ? (
-        <AttachDestinationPickerView
-          destination={viewState.destination}
-          trips={activeTrips}
-          stopsForTrip={stopsForTrip}
-          isLoading={isTripsLoading}
-          isSubmitting={isSubmitting}
-          isError={isSubmitError}
-          onSelectStop={(trip, stop) => {
-            void handleAttachToStop(viewState.destination, trip, stop);
-          }}
-          onCancel={() => {
-            setViewState({ mode: "catalog" });
-          }}
-        />
-      ) : viewState.mode === "share" ? (
-        <ShareDestinationPickerView
-          destination={viewState.destination}
-          planners={coPlanners}
-          isLoading={!membersLoaded}
-          isSubmitting={isSubmitting}
-          isError={isSubmitError}
-          onSelectPlanner={(planner) => {
-            void handleShareToPlanner(viewState.destination, planner);
-          }}
-          onCancel={() => {
-            setViewState({ mode: "catalog" });
-          }}
-        />
-      ) : (
-        <DestinationCatalogView
-          destinations={filteredDestinations}
-          isLoading={isLoading}
-          isError={isError}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onAdd={() => {
-            setViewState({ mode: "create" });
-          }}
-          onView={(dest) => {
-            handleOpenDetail(dest);
-          }}
-          onEdit={(dest) => {
-            setViewState({ mode: "edit", destination: dest });
-          }}
-          onShare={() => {
-            // Share flow: follow-up
-          }}
-          onAttach={(dest) => {
-            handleOpenAttach(dest);
-          }}
-        />
-      )}
-    </main>
+    <AppShell
+      header={{ variant: "home", title: DESTINATIONS_ROUTE_COPY.title }}
+    >
+      <main className="mx-auto w-full max-w-2xl px-4 py-8">
+        {viewState.mode === "detail" ? (
+          <DestinationDetailView
+            destination={viewState.destination}
+            canShare={canShare}
+            onEdit={(dest) => {
+              setViewState({ mode: "edit", destination: dest });
+            }}
+            onBack={() => {
+              setViewState({ mode: "catalog" });
+            }}
+            onShare={() => {
+              handleOpenShare(viewState.destination);
+            }}
+          />
+        ) : viewState.mode === "create" ? (
+          <DestinationFormView
+            mode="create"
+            isSubmitting={isSubmitting}
+            isError={isSubmitError}
+            onSubmit={(input) => {
+              void handleCreate(input);
+            }}
+            onCancel={() => {
+              setViewState({ mode: "catalog" });
+            }}
+          />
+        ) : viewState.mode === "edit" ? (
+          <DestinationFormView
+            mode="edit"
+            initialName={viewState.destination.name}
+            initialSeasonality={viewState.destination.seasonality}
+            isSubmitting={isSubmitting}
+            isError={isSubmitError}
+            onSubmit={(input) => {
+              void handleEdit(viewState.destination, input);
+            }}
+            onCancel={() => {
+              setViewState({ mode: "catalog" });
+            }}
+          />
+        ) : viewState.mode === "attach" ? (
+          <AttachDestinationPickerView
+            destination={viewState.destination}
+            trips={activeTrips}
+            stopsForTrip={stopsForTrip}
+            isLoading={isTripsLoading}
+            isSubmitting={isSubmitting}
+            isError={isSubmitError}
+            onSelectStop={(trip, stop) => {
+              void handleAttachToStop(viewState.destination, trip, stop);
+            }}
+            onCancel={() => {
+              setViewState({ mode: "catalog" });
+            }}
+          />
+        ) : viewState.mode === "share" ? (
+          <ShareDestinationPickerView
+            destination={viewState.destination}
+            planners={coPlanners}
+            isLoading={!membersLoaded}
+            isSubmitting={isSubmitting}
+            isError={isSubmitError}
+            onSelectPlanner={(planner) => {
+              void handleShareToPlanner(viewState.destination, planner);
+            }}
+            onCancel={() => {
+              setViewState({ mode: "catalog" });
+            }}
+          />
+        ) : (
+          <DestinationCatalogView
+            destinations={filteredDestinations}
+            isLoading={isLoading}
+            isError={isError}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onAdd={() => {
+              setViewState({ mode: "create" });
+            }}
+            onView={(dest) => {
+              handleOpenDetail(dest);
+            }}
+            onEdit={(dest) => {
+              setViewState({ mode: "edit", destination: dest });
+            }}
+            onShare={() => {
+              // Share flow: follow-up
+            }}
+            onAttach={(dest) => {
+              handleOpenAttach(dest);
+            }}
+          />
+        )}
+      </main>
+    </AppShell>
   );
 }
