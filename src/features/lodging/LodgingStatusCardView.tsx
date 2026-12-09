@@ -64,7 +64,7 @@ export function LodgingStatusCardView({
   const [draftStatus, setDraftStatus] = useState<SelfLodgingStatus>();
   const [draftGuestCount, setDraftGuestCount] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
+  const [saveError, setSaveError] = useState<string>();
 
   const showForm = currentStatus === undefined || isEditing;
   const parsedGuestCount = Number(draftGuestCount);
@@ -80,18 +80,18 @@ export function LodgingStatusCardView({
   function startEditing() {
     setDraftStatus(isSelfStatus(currentStatus) ? currentStatus : undefined);
     setDraftGuestCount(guestCount !== undefined ? String(guestCount) : "");
-    setSaveFailed(false);
+    setSaveError(undefined);
     setIsEditing(true);
   }
 
   async function save(input: OwnLodgingStatusInput) {
     setIsSaving(true);
-    setSaveFailed(false);
+    setSaveError(undefined);
     try {
       await onSave(input);
       setIsEditing(false);
-    } catch {
-      setSaveFailed(true);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : COPY.saveFailed);
     } finally {
       setIsSaving(false);
     }
@@ -154,8 +154,10 @@ export function LodgingStatusCardView({
               />
             </div>
           )}
-          {saveFailed && (
-            <p className="text-sm text-destructive">{COPY.saveFailed}</p>
+          {saveError !== undefined && (
+            <p role="alert" className="text-sm text-destructive">
+              {saveError}
+            </p>
           )}
           <div className="flex gap-2">
             <Button type="submit" size="sm" disabled={!canSave}>

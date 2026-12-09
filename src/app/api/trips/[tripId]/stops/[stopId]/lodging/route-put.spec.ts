@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 import { LodgingStatus } from "@/lib/types/lodging";
-import { NotFoundError } from "@/services/errors";
+import { NotFoundError, ValidationError } from "@/services/errors";
 
 vi.mock("@/services/lodging", () => ({ getLodgingForStop: vi.fn() }));
 vi.mock("@/services/lodging-status", async (importActual) => ({
@@ -87,7 +87,7 @@ describe("PUT /api/trips/[tripId]/stops/[stopId]/lodging", () => {
 
   it("returns the service's validation message as a 400", async () => {
     vi.mocked(setOwnLodgingStatus).mockRejectedValue(
-      new Error("You already have 2 guests sharing with you"),
+      new ValidationError("You already have 2 guests sharing with you"),
     );
     const response = await PUT(
       makeRequest("uid-1", {
@@ -98,5 +98,12 @@ describe("PUT /api/trips/[tripId]/stops/[stopId]/lodging", () => {
     );
     const data = (await response.json()) as { error: string };
     expect(data.error).toBe("You already have 2 guests sharing with you");
+  });
+
+  it("rethrows unexpected errors instead of reporting them as a 400", async () => {
+    vi.mocked(setOwnLodgingStatus).mockRejectedValue(new Error("boom"));
+    await expect(
+      PUT(makeRequest("uid-1", { status: LodgingStatus.NeedLodging }), PARAMS),
+    ).rejects.toThrow("boom");
   });
 });

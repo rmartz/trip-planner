@@ -24,19 +24,27 @@ most one record at `trips/{tripId}/stops/{stopId}/lodging/{memberId}`.
 ## Writes
 
 All writes go through the API with the Admin SDK. Status and offer writes
-recompute the trip's lodging `gapCount` afterwards; invitations don't change
-it.
+run in a Firestore transaction (so two guests can't take the same last bed,
+and a guest can't accept a host who is stopping hosting), then recompute the
+trip's lodging `gapCount`. The recompute runs after the transaction, so the
+stored count is eventually consistent: a rare concurrent write can leave it
+one write behind until the next lodging write. Invitations don't change it.
+Services raise `ValidationError` for refused requests (400); other errors
+surface as 500.
 
 - `PUT /api/trips/{tripId}/stops/{stopId}/lodging` sets the requester's own
   status (`setOwnLodgingStatus`). Hosting needs a whole-number `guestCount`
   from 1 to 20, and can't be less than the guests already staying. A host who
   stops hosting sends their guests back to `NeedLodging`.
-- `PUT …/lodging/invitees` lets a host invite members who need lodging (the
-  host picker). Newly invited members get a `LodgingOffer` notification.
+- `PUT …/lodging/invitees` lets a host invite account members who need
+  lodging, Planners included (the host picker). Newly invited members get a
+  `LodgingOffer` notification; accepting, declining and a host withdrawing
+  send none yet. A member who declined can be invited again.
 - `POST …/lodging/offers/{hostUid}` with `{ accept }` answers an invitation
   (`respondToLodgingOffer`). Accepting needs `NeedLodging` and a free bed.
   Declining removes the invitation and, if the member was staying with that
-  host, returns them to `NeedLodging`.
+  host, returns them to `NeedLodging`. A guest can always leave the host
+  they're staying with, even after the host edited their invitation list.
 - `PUT …/members/{memberId}/lodging-status` lets a Planner mark a non-account
   member as sorted (`SecuredPrivate`) or not (`NeedLodging`).
 

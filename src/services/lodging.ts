@@ -199,10 +199,6 @@ async function getEligibleInviteeUids(
     membersSnapshot.docs
       .filter((doc) => doc.id !== hostUid)
       .filter(
-        (doc) =>
-          (doc.data()["role"] as string | undefined) !== TripRole.Planner,
-      )
-      .filter(
         (doc) => lodgingStatusByUid.get(doc.id) === LodgingStatus.NeedLodging,
       )
       .map((doc) => doc.id),

@@ -72,17 +72,30 @@ describe("LodgingPageView", () => {
     expect(onRespondToOffer).toHaveBeenCalledWith("uid-host", false);
   });
 
-  it("shows the planner overview instead of offers for Planners", () => {
-    renderView({
-      plannerSummary: {
-        demand: { haveOwn: 1, needLodging: 2, noReply: 0, sharing: 0 },
-        stop: STOP,
-        supply: [],
-      },
-    });
+  const PLANNER_SUMMARY = {
+    demand: { haveOwn: 1, needLodging: 2, noReply: 0, sharing: 0 },
+    stop: STOP,
+    supply: [],
+  };
+
+  it("shows the planner overview for Planners", () => {
+    renderView({ plannerSummary: PLANNER_SUMMARY });
     expect(
       screen.getByText(LODGING_PLANNER_OVERVIEW_COPY.heading),
     ).toBeDefined();
+  });
+
+  it("also shows a Planner the offers they were invited to", () => {
+    renderView({ plannerSummary: PLANNER_SUMMARY });
+    expect(screen.getByText(LODGING_GUEST_OVERVIEW_COPY.heading)).toBeDefined();
+  });
+
+  it("hides the offers section from a Planner with no offers", () => {
+    renderView({
+      guestSummary: { ...GUEST_SUMMARY, offers: [] },
+      plannerSummary: PLANNER_SUMMARY,
+    });
+    expect(screen.queryByText(LODGING_GUEST_OVERVIEW_COPY.heading)).toBeNull();
   });
 
   it("shows an action error", () => {

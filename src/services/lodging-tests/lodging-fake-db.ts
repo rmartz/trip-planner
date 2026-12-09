@@ -129,7 +129,34 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
     },
   };
 
+  interface Writable {
+    get: () => Promise<unknown>;
+    set: (data: DocData) => Promise<void>;
+    update: (data: DocData) => Promise<void>;
+  }
+
   const db = {
+    /** Reads run live; writes apply only once the callback resolves. */
+    runTransaction: async <T>(
+      run: (tx: {
+        get: (ref: { get: () => Promise<unknown> }) => Promise<unknown>;
+        set: (ref: Writable, data: DocData) => void;
+        update: (ref: Writable, data: DocData) => void;
+      }) => Promise<T>,
+    ): Promise<T> => {
+      const writes: (() => Promise<void>)[] = [];
+      const result = await run({
+        get: (ref) => ref.get(),
+        set: (ref, data) => {
+          writes.push(() => ref.set(data));
+        },
+        update: (ref, data) => {
+          writes.push(() => ref.update(data));
+        },
+      });
+      for (const write of writes) await write();
+      return result;
+    },
     batch: () => {
       const writes: (() => Promise<void>)[] = [];
       return {

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { tripMembersQueryOptions } from "@/features/trips";
 import { LodgingHostGuestPickerView } from "./LodgingHostGuestPickerView";
+import { lodgingOverviewQueryKey } from "./use-lodging-overview";
 
 interface LodgingInviteesResponse {
   candidateUids: string[];
@@ -80,6 +81,9 @@ export function LodgingHostGuestPicker({
         }),
         queryClient.invalidateQueries({
           queryKey: ["lodging", tripId, stopId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: lodgingOverviewQueryKey(tripId, stopId),
         }),
       ]);
       setEditedUids(undefined);

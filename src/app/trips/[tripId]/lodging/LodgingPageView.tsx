@@ -68,14 +68,16 @@ export function LodgingPageView({
           </section>
         )}
       </div>
-      {plannerSummary !== undefined ? (
+      {plannerSummary !== undefined && (
         <LodgingPlannerOverviewView
           stops={[plannerSummary]}
           onToggleMemberSortedOwn={(_stopId, memberId, sorted) => {
             onToggleMemberSortedOwn(memberId, sorted);
           }}
         />
-      ) : (
+      )}
+      {/* Planners can need a place too: they see their own offers once invited. */}
+      {(plannerSummary === undefined || guestSummary.offers.length > 0) && (
         <LodgingGuestOverviewView
           stops={[guestSummary]}
           onAcceptOffer={(_stopId, offerId) => {

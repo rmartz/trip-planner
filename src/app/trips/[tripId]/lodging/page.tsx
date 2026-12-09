@@ -70,9 +70,13 @@ export default function LodgingPage({ params }: LodgingPageProps) {
         },
       }}
     >
-      {stop === undefined ? (
+      {stop === undefined || lodgingQuery.isPending ? (
         <p className="p-4 text-sm text-muted-foreground">
           {LODGING_PAGE_COPY.loading}
+        </p>
+      ) : lodgingQuery.isError ? (
+        <p role="alert" className="p-4 text-sm text-destructive">
+          {LODGING_PAGE_COPY.loadFailed}
         </p>
       ) : (
         <LodgingPageView
@@ -93,11 +97,20 @@ export default function LodgingPage({ params }: LodgingPageProps) {
           onRespondToOffer={(hostUid, accept) => {
             void run((id) => actions.respondToOffer(id, hostUid, accept));
           }}
-          onSaveOwnStatus={(input) => actions.saveOwnStatus(stop.stopId, input)}
+          onSaveOwnStatus={async (input) => {
+            setActionError(undefined);
+            await actions.saveOwnStatus(stop.stopId, input);
+          }}
           onToggleMemberSortedOwn={(memberId, sorted) => {
             void run((id) => actions.setMemberSortedOwn(id, memberId, sorted));
           }}
           onToggleSortedOwn={(sorted) => {
+            // Unticking would send a host's guests back to needing a place;
+            // stopping hosting goes through the status card instead.
+            if (!sorted && own?.status === LodgingStatus.SecuredCapacity) {
+              setActionError(LODGING_PAGE_COPY.stopHostingViaCard);
+              return;
+            }
             void run((id) =>
               actions.saveOwnStatus(id, {
                 status: sorted

@@ -93,6 +93,29 @@ describe("respondToLodgingOffer", () => {
     );
   });
 
+  it("lets a guest leave a host who has since dropped their invitation", async () => {
+    const { lodging } = useFakeDb(
+      { invitedUids: [] },
+      {
+        "uid-guest": {
+          sharingWithUid: "uid-host",
+          status: LodgingStatus.SharingWith,
+          updatedAt: STAMP,
+        },
+      },
+    );
+    await respondToLodgingOffer(
+      "uid-guest",
+      "trip-1",
+      "stop-1",
+      "uid-host",
+      false,
+    );
+    expect(lodging.get("uid-guest")?.["status"]).toBe(
+      LodgingStatus.NeedLodging,
+    );
+  });
+
   it("rejects an offer the member was not invited to", async () => {
     useFakeDb({ invitedUids: [] });
     await expect(
