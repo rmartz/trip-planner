@@ -126,7 +126,7 @@ function makeOverview(
   return {
     directions: [
       {
-        demand: { driving: 1, haveOwn: 2, needRide: 3, noReply: 4 },
+        demand: { driving: 1, haveOwn: 2, needRide: 3, noReply: 4, riding: 0 },
         direction: "there",
         drivers: [
           {
@@ -155,7 +155,7 @@ describe("makePlannerDirectionSummaries", () => {
   it("passes demand and gap through", () => {
     const [summary] = makePlannerDirectionSummaries(makeOverview(), MEMBERS);
     expect(summary).toMatchObject({
-      demand: { driving: 1, haveOwn: 2, needRide: 3, noReply: 4 },
+      demand: { driving: 1, haveOwn: 2, needRide: 3, noReply: 4, riding: 0 },
       direction: "there",
       gapCount: 5,
     });

@@ -169,6 +169,7 @@ export function TransportStatusCardView({
               </Label>
               <Input
                 id={`transport-route-${direction}`}
+                maxLength={120}
                 placeholder={COPY.routePlaceholder}
                 value={draftRoute}
                 onChange={(event) => {

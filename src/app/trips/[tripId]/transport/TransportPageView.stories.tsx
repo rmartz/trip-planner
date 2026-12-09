@@ -77,7 +77,7 @@ export const Planner: Story = {
     ],
     plannerDirections: [
       {
-        demand: { driving: 2, haveOwn: 3, needRide: 4, noReply: 1 },
+        demand: { driving: 2, haveOwn: 3, needRide: 4, noReply: 1, riding: 0 },
         direction: "there",
         drivers: [
           {
@@ -95,7 +95,7 @@ export const Planner: Story = {
         ],
       },
       {
-        demand: { driving: 2, haveOwn: 3, needRide: 2, noReply: 1 },
+        demand: { driving: 2, haveOwn: 3, needRide: 2, noReply: 1, riding: 0 },
         direction: "home",
         drivers: [],
         gapCount: 0,

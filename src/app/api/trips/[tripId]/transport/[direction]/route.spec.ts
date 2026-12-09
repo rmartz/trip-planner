@@ -81,6 +81,17 @@ describe("PUT /api/trips/[tripId]/transport/[direction]", () => {
     );
   });
 
+  it("rejects a route note over 120 characters", async () => {
+    const response = await PUT(
+      makeRequest("uid-1", {
+        routeName: "x".repeat(121),
+        status: TransportationStatus.Driving,
+      }),
+      params(),
+    );
+    expect(response.status).toBe(400);
+  });
+
   it("returns the service's validation message as a 400", async () => {
     vi.mocked(setOwnTransportStatus).mockRejectedValue(
       new ValidationError("You already have 2 riders in your car"),

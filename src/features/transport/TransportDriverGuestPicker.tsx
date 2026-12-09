@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { tripMembersQueryOptions } from "@/features/trips";
 import type { TransportDirection } from "@/lib/types/transportation";
 import { TransportDriverGuestPickerView } from "./TransportDriverGuestPickerView";
+import { TRANSPORT_DRIVER_GUEST_PICKER_COPY } from "./TransportDriverGuestPickerView.copy";
 import { transportQueryKeys } from "./use-transport";
 import { useTransportActions } from "./use-transport-actions";
 
@@ -43,6 +44,7 @@ export function TransportDriverGuestPicker({
   // the server last reported.
   const [editedUids, setEditedUids] = useState<ReadonlySet<string>>();
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string>();
 
   const membersQuery = useQuery(tripMembersQueryOptions(tripId));
   const candidatesQuery = useQuery({
@@ -65,14 +67,23 @@ export function TransportDriverGuestPicker({
 
   async function save() {
     setIsSaving(true);
+    setSaveError(undefined);
     try {
       await actions.setSeatOffers(direction, [...selectedUids]);
       setEditedUids(undefined);
     } catch (error) {
-      console.error("Failed to save seat offers:", error);
+      setSaveError(error instanceof Error ? error.message : String(error));
     } finally {
       setIsSaving(false);
     }
+  }
+
+  if (membersQuery.isError || candidatesQuery.isError) {
+    return (
+      <p role="alert" className="p-4 text-sm text-destructive">
+        {TRANSPORT_DRIVER_GUEST_PICKER_COPY.loadFailed}
+      </p>
+    );
   }
 
   if (membersQuery.data === undefined || candidatesQuery.data === undefined) {
@@ -97,6 +108,7 @@ export function TransportDriverGuestPicker({
           return next;
         });
       }}
+      saveError={saveError}
       selectedUids={selectedUids}
     />
   );

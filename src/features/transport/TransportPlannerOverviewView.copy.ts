@@ -6,6 +6,7 @@ export const TRANSPORT_PLANNER_OVERVIEW_COPY = {
   demandHaveOwn: "Own way",
   demandNeedRide: "Need ride",
   demandNoReply: "No reply",
+  demandRiding: "Riding along",
   directionHeadings: {
     home: "Heading home",
     there: "Getting there",

@@ -71,6 +71,21 @@ describe("computeTransportSummary — demand", () => {
     ).toBe(2);
   });
 
+  it("counts members riding in another car as riding", () => {
+    const rider = makeEntry({
+      ridingWithUid: "uid-d",
+      status: TransportationStatus.RidingWith,
+      uid: "uid-r",
+    });
+    expect(
+      computeTransportSummary(
+        "there",
+        [...memberIds, "uid-r"],
+        [...entries, rider],
+      ).demand.riding,
+    ).toBe(1);
+  });
+
   it("counts members with no entry as no reply", () => {
     expect(
       computeTransportSummary("there", memberIds, entries).demand.noReply,

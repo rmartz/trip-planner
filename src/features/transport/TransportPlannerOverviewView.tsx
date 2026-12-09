@@ -78,6 +78,8 @@ function DirectionSection({
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-xs">
             <dt>{COPY.demandNeedRide}</dt>
             <dd className="text-right font-medium">{demand.needRide}</dd>
+            <dt>{COPY.demandRiding}</dt>
+            <dd className="text-right font-medium">{demand.riding}</dd>
             <dt>{COPY.demandDriving}</dt>
             <dd className="text-right font-medium">{demand.driving}</dd>
             <dt>{COPY.demandHaveOwn}</dt>

@@ -213,6 +213,25 @@ describe("setMemberSortedOwnTransport", () => {
     );
   });
 
+  it("un-marking returns the member to no reply", async () => {
+    const { transportation } = useFakeDb({
+      "na-riley_home": {
+        direction: "home",
+        routeName: "",
+        status: TransportationStatus.FlyingOrOther,
+        uid: "na-riley",
+      },
+    });
+    await setMemberSortedOwnTransport(
+      "uid-planner",
+      "trip-1",
+      "home",
+      "na-riley",
+      false,
+    );
+    expect(transportation.has("na-riley_home")).toBe(false);
+  });
+
   it("is Planner-only", async () => {
     useFakeDb({});
     await expect(

@@ -197,17 +197,20 @@ export async function setMemberSortedOwnTransport(
   if (!memberDoc.exists) {
     throw new NotFoundError("Non-account member not found");
   }
-  await tripRef
+  const ref = tripRef
     .collection("transportation")
-    .doc(transportationEntryId(memberId, direction))
-    .set({
-      direction,
-      routeName: "",
-      status: sorted
-        ? TransportationStatus.FlyingOrOther
-        : TransportationStatus.NeedTransportation,
-      uid: memberId,
-      updatedAt: FieldValue.serverTimestamp(),
-    });
+    .doc(transportationEntryId(memberId, direction));
+  // Un-marking returns the member to "no reply" rather than "needs a ride":
+  // seats can't be offered to non-account members, so a need nobody can
+  // fill would leave a gap that never closes.
+  await (sorted
+    ? ref.set({
+        direction,
+        routeName: "",
+        status: TransportationStatus.FlyingOrOther,
+        uid: memberId,
+        updatedAt: FieldValue.serverTimestamp(),
+      })
+    : ref.delete());
   await recomputeTransportGapCount(tripRef);
 }

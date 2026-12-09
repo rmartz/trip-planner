@@ -60,3 +60,9 @@ export const NoGuests: Story = {
     selectedUids: new Set(),
   },
 };
+
+export const SaveFailed: Story = {
+  args: {
+    saveError: "Seats can only be offered to trip members who need a ride",
+  },
+};

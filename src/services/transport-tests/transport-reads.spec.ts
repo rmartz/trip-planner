@@ -51,6 +51,19 @@ describe("getTransportForMember", () => {
     ]);
   });
 
+  it("hides whom else the driver offered seats to", async () => {
+    useFakeDb({
+      "uid-driver_there": {
+        ...DRIVER,
+        offeredToUids: ["uid-rider", "uid-other"],
+      },
+      "uid-rider_there": NEEDS_RIDE,
+    });
+    const { entries } = await getTransportForMember("uid-rider", "trip-1");
+    const driver = entries.find((entry) => entry.uid === "uid-driver");
+    expect(driver?.offeredToUids).toEqual(["uid-rider"]);
+  });
+
   it("hides drivers who did not offer the member a seat", async () => {
     useFakeDb({ "uid-driver_there": DRIVER });
     const { entries } = await getTransportForMember("uid-other", "trip-1");

@@ -28,4 +28,6 @@ export interface TransportDemand {
   haveOwn: number;
   needRide: number;
   noReply: number;
+  /** In another member's car, after claiming a seat. */
+  riding: number;
 }
