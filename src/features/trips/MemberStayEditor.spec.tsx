@@ -63,6 +63,21 @@ describe("MemberStayEditor", () => {
     });
   });
 
+  it("treats a cleared date input as the trip boundary", async () => {
+    const { onSave } = renderEditor({
+      canEdit: true,
+      stay: { arrivalDate: "2027-06-12", departureDate: "2027-06-14" },
+    });
+    openEditor();
+    fireEvent.change(screen.getByLabelText(COPY.arrivalLabel), {
+      target: { value: "" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: COPY.save }));
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith({ departureDate: "2027-06-14" });
+    });
+  });
+
   it("clears both dates with the whole-trip button", async () => {
     const { onSave } = renderEditor({
       canEdit: true,

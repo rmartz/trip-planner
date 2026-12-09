@@ -8,7 +8,6 @@ import type { TripMember } from "@/lib/types/trip";
 import type { NonAccountMember } from "@/lib/types/non-account-member";
 import { TripRole } from "@/lib/types/trip";
 import type { MemberStay } from "@/lib/trips/stay";
-import { toDateKey } from "@/lib/dates";
 import { useTrip } from "@/features/trips";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -135,14 +134,7 @@ export default function MembersPage() {
         inviteToken={inviteToken}
         currentUserRole={currentUserRole}
         currentUserUid={user?.uid}
-        stayRange={
-          trip !== undefined
-            ? {
-                startDate: toDateKey(trip.startDate),
-                endDate: toDateKey(trip.endDate),
-              }
-            : undefined
-        }
+        stayRange={trip !== undefined ? trip.dayRange : undefined}
         accountMembers={data?.accountMembers ?? []}
         nonAccountMembers={data?.nonAccountMembers ?? []}
         isLoading={isLoading}

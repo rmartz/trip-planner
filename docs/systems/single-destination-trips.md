@@ -51,12 +51,22 @@ before the arrival. The members page edits dates with `MemberStayEditor`,
 which stores a date equal to the trip's boundary as absent, so "whole trip"
 keeps following the trip.
 
+Trip dates are stored at the server's local midnight, so the client never
+derives day keys from them. `GET /api/trips/{tripId}` returns `dayRange`
+(`{ startDate, endDate }` as keys computed on the server), the same range the
+service validates against. Use it for any day-based UI.
+
+Nothing claims a non-account member yet. Whatever adds claiming must copy the
+member's stay dates onto the claimant's member document.
+
 `countStayNights(stay, range)` in `src/lib/trips/stay.ts` returns a member's
-nights: the days between their resolved arrival and departure. The usage-share
-lodging split (#682) uses it to weigh members by person-nights.
+nights: the days between their resolved arrival and departure, clamped to the
+trip. The usage-share lodging split (#682) uses it to weigh members by
+person-nights, and must handle a trip where every member stays 0 nights.
 
 ## Expense pre-fill
 
 The expenses list offers one quick-add shortcut, **All trip members**. It
 selects every account and non-account member and links the expense to the
-trip's stop. The per-leg shortcut is no longer shown.
+trip's stop. The expenses API accepts non-account members as participants
+(`getTripParticipantIds`), but the payer must be an account member. The per-leg shortcut is no longer shown.

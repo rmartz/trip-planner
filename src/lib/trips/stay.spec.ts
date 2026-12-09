@@ -13,6 +13,15 @@ describe("resolveStay", () => {
 });
 
 describe("countStayNights", () => {
+  it("ignores stored dates that fall outside the trip", () => {
+    expect(
+      countStayNights(
+        { arrivalDate: "2020-01-01", departureDate: "2099-01-01" },
+        RANGE,
+      ),
+    ).toBe(5);
+  });
+
   it("counts the whole trip when no dates are set", () => {
     expect(countStayNights({}, RANGE)).toBe(5);
   });

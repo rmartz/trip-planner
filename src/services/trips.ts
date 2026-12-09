@@ -32,6 +32,26 @@ export async function getTripMemberUids(tripId: string): Promise<string[]> {
   return [...new Set(snapshot.docs.map((doc) => doc.id).filter(Boolean))];
 }
 
+/**
+ * Everyone who can share an expense: account members plus non-account
+ * members (by `nonAccountMemberId`).
+ */
+export async function getTripParticipantIds(tripId: string): Promise<string[]> {
+  const db = getAdminFirestore();
+  const tripRef = db.collection("trips").doc(tripId);
+  const [members, nonAccountMembers] = await Promise.all([
+    tripRef.collection("members").get(),
+    tripRef.collection("nonAccountMembers").get(),
+  ]);
+  return [
+    ...new Set(
+      [...members.docs, ...nonAccountMembers.docs]
+        .map((doc) => doc.id)
+        .filter(Boolean),
+    ),
+  ];
+}
+
 export async function getTripMemberRole(
   tripId: string,
   uid: string,
