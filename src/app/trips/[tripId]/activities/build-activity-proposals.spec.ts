@@ -12,10 +12,7 @@ import {
 } from "@/lib/types/poll";
 import { TripRole } from "@/lib/types/trip";
 import { ACTIVITIES_TRIP_PAGE_COPY } from "./ActivitiesTripPageView.copy";
-import {
-  buildActivityProposals,
-  findActivityPollOption,
-} from "./build-activity-proposals";
+import { buildActivityProposals } from "./build-activity-proposals";
 
 function makeActivity(overrides: Partial<Activity> = {}): Activity {
   return {
@@ -79,18 +76,6 @@ function build(
     ...overrides,
   });
 }
-
-describe("findActivityPollOption", () => {
-  it("finds the option whose subject is the activity", () => {
-    expect(findActivityPollOption([makePoll()], "act-kayak")?.optionId).toBe(
-      "opt-kayak",
-    );
-  });
-
-  it("returns undefined when no poll links the activity", () => {
-    expect(findActivityPollOption([makePoll()], "act-other")).toBeUndefined();
-  });
-});
 
 describe("buildActivityProposals", () => {
   it("uses the tally counts", () => {

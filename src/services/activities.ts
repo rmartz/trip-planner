@@ -5,9 +5,10 @@ import {
   firebaseToActivity,
 } from "@/lib/firebase/schema/activity";
 import type { Activity, ActivityProposalInput } from "@/lib/types/activity";
+import type { PollOption } from "@/lib/types/poll";
 import { TripRole } from "@/lib/types/trip";
 import { MalformedActivityError, NotFoundError } from "./errors";
-import { addActivityPollOption, prepareActivityPollRelabel } from "./polls";
+import { prepareActivityPollOptionUpsert } from "./polls";
 
 export class ActivityEditForbiddenError extends Error {
   constructor() {
@@ -71,6 +72,14 @@ function stopRef(tripId: string, stopId: string) {
     .doc(stopId);
 }
 
+function activityPollOption(activityId: string, label: string): PollOption {
+  return {
+    optionId: activityId,
+    label,
+    subject: { type: "activity", id: activityId },
+  };
+}
+
 /**
  * Creates an activity proposal on a stop and adds it as an option to the
  * stop's activity poll in one transaction, so every proposal can be voted on.
@@ -89,28 +98,24 @@ export async function createActivityProposal(
   await db.runTransaction(async (transaction) => {
     const stopSnap = await transaction.get(stop);
     if (!stopSnap.exists) throw new NotFoundError(`Stop ${stopId} not found`);
-    await addActivityPollOption(db, transaction, {
-      tripId,
-      stopId,
-      uid,
-      option: {
-        optionId: activityRef.id,
-        label: input.name,
-        subject: { type: "activity", id: activityRef.id },
-      },
-    });
+    const upsertOption = await prepareActivityPollOptionUpsert(
+      db,
+      transaction,
+      { tripId, stopId, uid },
+    );
     transaction.set(activityRef, {
       ...activityToFirebase({ ...input, proposedBy: uid }, tripId),
       createdAt: FieldValue.serverTimestamp(),
     });
+    upsertOption(activityPollOption(activityRef.id, input.name));
   });
 
   return activityRef.id;
 }
 
 /**
- * Replaces an activity's proposal fields and keeps its poll option's label in
- * step. Only the proposer or a Planner may edit. Pinning is left untouched.
+ * Replaces an activity's proposal fields and upserts its poll option, so the
+ * label stays in step and an activity missing from the poll becomes votable. Only the proposer or a Planner may edit. Pinning is left untouched.
  */
 export async function updateActivityProposal(
   uid: string,
@@ -134,10 +139,11 @@ export async function updateActivityProposal(
     if (role !== TripRole.Planner && proposedBy !== uid) {
       throw new ActivityEditForbiddenError();
     }
-    const relabel = await prepareActivityPollRelabel(db, transaction, {
-      tripId,
-      stopId,
-    });
+    const upsertOption = await prepareActivityPollOptionUpsert(
+      db,
+      transaction,
+      { tripId, stopId, uid },
+    );
 
     const removals = Object.fromEntries(
       OPTIONAL_PROPOSAL_FIELDS.filter(
@@ -148,6 +154,6 @@ export async function updateActivityProposal(
       ...removals,
       ...activityToFirebase(input, tripId),
     });
-    relabel(activityId, input.name);
+    upsertOption(activityPollOption(activityId, input.name));
   });
 }

@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FieldValue } from "firebase-admin/firestore";
 import { PollBallotType, PollStatus } from "@/lib/types/poll";
 import type { PollOption } from "@/lib/types/poll";
-import {
-  activityPollId,
-  addActivityPollOption,
-  prepareActivityPollRelabel,
-} from "../polls";
+import { prepareActivityPollOptionUpsert } from "../polls";
 import { makeFakeFirestore, writeTo } from "./fake-firestore";
 
 const POLL_PATH = "trips/trip-7/polls/activities-stop-3";
@@ -26,24 +22,40 @@ function makeStoredPoll(options: PollOption[]) {
   };
 }
 
-describe("activityPollId", () => {
-  it("derives the poll id from the stop id", () => {
-    expect(activityPollId("stop-42")).toBe("activities-stop-42");
-  });
-});
+const ARGS = { tripId: "trip-7", stopId: "stop-3", uid: "uid-proposer" };
 
-describe("addActivityPollOption", () => {
+describe("prepareActivityPollOptionUpsert", () => {
   const newOption = makePollOption("act-new", "Whale watching");
+
+  it("reads the poll before returning the writer", async () => {
+    const fake = makeFakeFirestore({});
+
+    await prepareActivityPollOptionUpsert(fake.db, fake.tx, ARGS);
+
+    expect(fake.transaction.get.mock.calls.map(([ref]) => ref.path)).toEqual([
+      POLL_PATH,
+    ]);
+  });
+
+  it("does not write until the writer is called", async () => {
+    const fake = makeFakeFirestore({
+      [POLL_PATH]: makeStoredPoll([makePollOption("act-1", "Old label")]),
+    });
+
+    await prepareActivityPollOptionUpsert(fake.db, fake.tx, ARGS);
+
+    expect(fake.transaction.update).not.toHaveBeenCalled();
+  });
 
   it("creates the stop's poll with the option when it does not exist", async () => {
     const fake = makeFakeFirestore({});
 
-    await addActivityPollOption(fake.db, fake.tx, {
-      tripId: "trip-7",
-      stopId: "stop-3",
-      uid: "uid-proposer",
-      option: newOption,
-    });
+    const upsert = await prepareActivityPollOptionUpsert(
+      fake.db,
+      fake.tx,
+      ARGS,
+    );
+    upsert(newOption);
 
     expect(writeTo(fake.transaction.set, POLL_PATH)).toStrictEqual({
       title: "Activities",
@@ -58,28 +70,28 @@ describe("addActivityPollOption", () => {
   it("does not update anything when it creates the poll", async () => {
     const fake = makeFakeFirestore({});
 
-    await addActivityPollOption(fake.db, fake.tx, {
-      tripId: "trip-7",
-      stopId: "stop-3",
-      uid: "uid-proposer",
-      option: newOption,
-    });
+    const upsert = await prepareActivityPollOptionUpsert(
+      fake.db,
+      fake.tx,
+      ARGS,
+    );
+    upsert(newOption);
 
     expect(fake.transaction.update).not.toHaveBeenCalled();
   });
 
-  it("appends the option to an existing poll", async () => {
+  it("appends a missing option to an existing poll", async () => {
     const existing = makePollOption("act-old", "Ferry ride");
     const fake = makeFakeFirestore({
       [POLL_PATH]: makeStoredPoll([existing]),
     });
 
-    await addActivityPollOption(fake.db, fake.tx, {
-      tripId: "trip-7",
-      stopId: "stop-3",
-      uid: "uid-proposer",
-      option: newOption,
-    });
+    const upsert = await prepareActivityPollOptionUpsert(
+      fake.db,
+      fake.tx,
+      ARGS,
+    );
+    upsert(newOption);
 
     expect(writeTo(fake.transaction.update, POLL_PATH)).toEqual({
       options: [existing, newOption],
@@ -91,45 +103,17 @@ describe("addActivityPollOption", () => {
       [POLL_PATH]: makeStoredPoll([makePollOption("act-old", "Ferry ride")]),
     });
 
-    await addActivityPollOption(fake.db, fake.tx, {
-      tripId: "trip-7",
-      stopId: "stop-3",
-      uid: "uid-proposer",
-      option: newOption,
-    });
+    const upsert = await prepareActivityPollOptionUpsert(
+      fake.db,
+      fake.tx,
+      ARGS,
+    );
+    upsert(newOption);
 
     expect(fake.transaction.set).not.toHaveBeenCalled();
   });
-});
 
-describe("prepareActivityPollRelabel", () => {
-  it("reads the poll before returning the writer", async () => {
-    const fake = makeFakeFirestore({});
-
-    await prepareActivityPollRelabel(fake.db, fake.tx, {
-      tripId: "trip-7",
-      stopId: "stop-3",
-    });
-
-    expect(fake.transaction.get.mock.calls.map(([ref]) => ref.path)).toEqual([
-      POLL_PATH,
-    ]);
-  });
-
-  it("does not write until the writer is called", async () => {
-    const fake = makeFakeFirestore({
-      [POLL_PATH]: makeStoredPoll([makePollOption("act-1", "Old label")]),
-    });
-
-    await prepareActivityPollRelabel(fake.db, fake.tx, {
-      tripId: "trip-7",
-      stopId: "stop-3",
-    });
-
-    expect(fake.transaction.update).not.toHaveBeenCalled();
-  });
-
-  it("relabels only the matching option", async () => {
+  it("relabels only the matching option when it is already on the poll", async () => {
     const other = makePollOption("act-2", "Untouched");
     const fake = makeFakeFirestore({
       [POLL_PATH]: makeStoredPoll([
@@ -138,26 +122,15 @@ describe("prepareActivityPollRelabel", () => {
       ]),
     });
 
-    const relabel = await prepareActivityPollRelabel(fake.db, fake.tx, {
-      tripId: "trip-7",
-      stopId: "stop-3",
-    });
-    relabel("act-1", "New label");
+    const upsert = await prepareActivityPollOptionUpsert(
+      fake.db,
+      fake.tx,
+      ARGS,
+    );
+    upsert(makePollOption("act-1", "New label"));
 
     expect(writeTo(fake.transaction.update, POLL_PATH)).toEqual({
       options: [makePollOption("act-1", "New label"), other],
     });
-  });
-
-  it("writes nothing when the stop has no poll", async () => {
-    const fake = makeFakeFirestore({});
-
-    const relabel = await prepareActivityPollRelabel(fake.db, fake.tx, {
-      tripId: "trip-7",
-      stopId: "stop-3",
-    });
-    relabel("act-1", "New label");
-
-    expect(fake.transaction.update).not.toHaveBeenCalled();
   });
 });

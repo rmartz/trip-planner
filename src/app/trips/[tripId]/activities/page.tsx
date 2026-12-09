@@ -15,13 +15,11 @@ import { useCastVote, usePolls } from "@/features/polls";
 import { useTrip, useTripMembers } from "@/features/trips";
 import { useAuth } from "@/hooks/use-auth";
 import { useStops } from "@/hooks/use-stops";
+import { findActivityPollOption } from "@/lib/polls/activity-poll";
 import type { ActivityProposalInput } from "@/lib/types/activity";
 import { ActivitiesTripPageView } from "./ActivitiesTripPageView";
 import { ACTIVITIES_TRIP_PAGE_COPY } from "./ActivitiesTripPageView.copy";
-import {
-  buildActivityProposals,
-  findActivityPollOption,
-} from "./build-activity-proposals";
+import { buildActivityProposals } from "./build-activity-proposals";
 
 const COPY = ACTIVITIES_TRIP_PAGE_COPY;
 
@@ -72,7 +70,11 @@ export default function ActivitiesTripPage() {
   };
 
   const handleSubmit = (input: ActivityProposalInput) => {
-    if (editing !== undefined) {
+    if (form.mode === "edit") {
+      if (editing === undefined) {
+        closeForm();
+        return;
+      }
       updateActivity.mutate(
         { activityId: editing.activityId, input, stopId: editing.stopId },
         { onSuccess: closeForm },

@@ -207,14 +207,40 @@ describe("updateActivityProposal", () => {
     });
   });
 
-  it("still updates the activity when the stop has no poll", async () => {
+  it("adds the option when the poll does not have it yet", async () => {
+    const fake = useStore({
+      [ACTIVITY_PATH]: storedActivity,
+      [POLL_PATH]: { ...storedPoll, options: [storedPoll.options[1]] },
+    });
+
+    await update("uid-proposer", TripRole.Guest);
+
+    expect(writeTo(fake.transaction.update, POLL_PATH)).toEqual({
+      options: [
+        { optionId: "act-6", label: "Neighbor" },
+        {
+          optionId: "act-5",
+          label: "New name",
+          subject: { type: "activity", id: "act-5" },
+        },
+      ],
+    });
+  });
+
+  it("creates the stop's poll when there is none", async () => {
     const fake = useStore({ [ACTIVITY_PATH]: storedActivity });
 
     await update("uid-proposer", TripRole.Guest);
 
-    expect(fake.transaction.update.mock.calls.map(([ref]) => ref.path)).toEqual(
-      [ACTIVITY_PATH],
-    );
+    expect(writeTo(fake.transaction.set, POLL_PATH)).toMatchObject({
+      options: [
+        {
+          optionId: "act-5",
+          label: "New name",
+          subject: { type: "activity", id: "act-5" },
+        },
+      ],
+    });
   });
 
   it("finishes every read before its first write", async () => {

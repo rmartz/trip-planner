@@ -218,9 +218,15 @@ describe("ActivitiesTripPageView — loaded state", () => {
         onVote={vi.fn()}
       />,
     );
-    expect(screen.getByRole("button", { name: "Yes" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "Maybe" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "No" })).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: VOTE_ROW_COPY.yesLabel }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: VOTE_ROW_COPY.maybeLabel }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: VOTE_ROW_COPY.noLabel }),
+    ).toBeDefined();
   });
 
   it("invokes onVote with the proposal id and selected vote when a VoteRow button is clicked", () => {

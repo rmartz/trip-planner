@@ -87,8 +87,9 @@ const ACTIVITIES: SeedActivity[] = [
 ];
 
 /**
- * Votes on the stop's activity poll, keyed by voter. Sam and Riley (non-account)
- * have not voted, so the tallies show an unvoted member.
+ * Votes on the stop's activity poll, keyed by voter. Sam (an account Planner)
+ * has not voted, so the tallies show an unvoted member; Riley is a non-account
+ * member and cannot vote.
  */
 const BALLOTS: Record<string, Record<string, InterestVote>> = {
   [SEED_USERS.alex.uid]: {

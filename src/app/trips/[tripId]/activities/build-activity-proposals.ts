@@ -1,10 +1,7 @@
 import { slotLabel } from "@/lib/activity-labels";
 import type { Activity } from "@/lib/types/activity";
-import type {
-  PollWithTally,
-  YesMaybeNoOptionTally,
-  YesMaybeNoVoters,
-} from "@/lib/types/poll";
+import { findActivityPollOption } from "@/lib/polls/activity-poll";
+import type { PollWithTally, YesMaybeNoVoters } from "@/lib/types/poll";
 import { TripRole } from "@/lib/types/trip";
 import type { TripMemberOption } from "@/features/trips";
 import type {
@@ -14,36 +11,6 @@ import type {
 import { ACTIVITIES_TRIP_PAGE_COPY } from "./ActivitiesTripPageView.copy";
 
 const COPY = ACTIVITIES_TRIP_PAGE_COPY;
-
-export interface ActivityPollOption {
-  pollId: string;
-  optionId: string;
-  tally: YesMaybeNoOptionTally | undefined;
-  viewerVote: PollWithTally["viewerVotes"][string] | undefined;
-}
-
-/** The poll option that stands for `activityId`, if any poll links it. */
-export function findActivityPollOption(
-  polls: PollWithTally[],
-  activityId: string,
-): ActivityPollOption | undefined {
-  for (const poll of polls) {
-    const option = poll.options.find(
-      (candidate) =>
-        candidate.subject?.type === "activity" &&
-        candidate.subject.id === activityId,
-    );
-    if (option !== undefined) {
-      return {
-        pollId: poll.pollId,
-        optionId: option.optionId,
-        tally: poll.tally.find((entry) => entry.optionId === option.optionId),
-        viewerVote: poll.viewerVotes[option.optionId],
-      };
-    }
-  }
-  return undefined;
-}
 
 interface BuildActivityProposalsArgs {
   activities: Activity[];

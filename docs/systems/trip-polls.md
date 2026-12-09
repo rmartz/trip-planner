@@ -31,11 +31,14 @@ without relying on id conventions. Converters live in
 ## Activities on a poll
 
 Each stop's activities share one poll with the deterministic id
-`activities-{stopId}` (`activityPollId` in `src/services/polls.ts`).
+`activities-{stopId}` (`activityPollId` in `src/lib/polls/activity-poll.ts`).
 `createActivityProposal` creates the activity and adds its option in one
 transaction, creating the poll on the first proposal. The option id is the
-activity id. `updateActivityProposal` relabels the option in the same
-transaction as the edit. Only the proposer or a Planner may edit.
+activity id. `updateActivityProposal` upserts the option in the same
+transaction as the edit: it relabels the option, or adds it (creating the poll
+if needed) for an activity that predates its poll. Only the proposer or a
+Planner may edit. Clients find an activity's option by its `subject` with
+`findActivityPollOption`, also in `src/lib/polls/activity-poll.ts`.
 
 ## Votes and tallies
 

@@ -21,8 +21,6 @@ import {
 } from "@/lib/types/poll";
 import { NotFoundError } from "./errors";
 
-export { activityPollId };
-
 export class PollClosedError extends Error {
   constructor(pollId: string) {
     super(`Poll ${pollId} is closed`);
@@ -42,64 +40,49 @@ function pollsCollection(db: Firestore, tripId: string) {
 }
 
 /**
- * Inside `transaction`, adds an activity's option to its stop's poll, creating
- * the poll on first use. Reads happen before writes, as transactions require,
- * so callers must not have written in `transaction` yet.
+ * Reads a stop's activity poll for `transaction` and returns a writer that
+ * upserts one option: it creates the poll on first use, appends the option if
+ * it is missing, or relabels it. Split so the caller can finish its own reads
+ * first, as transactions require reads before writes.
  */
-export async function addActivityPollOption(
+export async function prepareActivityPollOptionUpsert(
   db: Firestore,
   transaction: Transaction,
-  args: { tripId: string; stopId: string; uid: string; option: PollOption },
-): Promise<void> {
+  args: { tripId: string; stopId: string; uid: string },
+): Promise<(option: PollOption) => void> {
   const pollRef = pollsCollection(db, args.tripId).doc(
     activityPollId(args.stopId),
   );
   const pollSnap = await transaction.get(pollRef);
-  if (!pollSnap.exists) {
-    transaction.set(pollRef, {
-      ...pollToFirebase({
-        title: ACTIVITY_POLL_TITLE,
-        ballotType: PollBallotType.YesMaybeNo,
-        status: PollStatus.Open,
-        options: [args.option],
-        createdBy: args.uid,
-      }),
-      createdAt: FieldValue.serverTimestamp(),
-    });
-    return;
-  }
-  const poll = firebaseToPoll(pollSnap.id, args.tripId, pollSnap.data() ?? {});
-  transaction.update(pollRef, {
-    options: pollToFirebase({
-      ...poll,
-      options: [...poll.options, args.option],
-    }).options,
-  });
-}
-
-/**
- * Reads an activity poll for `transaction`; returns a writer that relabels one
- * option. Split so the caller can finish its own reads first.
- */
-export async function prepareActivityPollRelabel(
-  db: Firestore,
-  transaction: Transaction,
-  args: { tripId: string; stopId: string },
-): Promise<(optionId: string, label: string) => void> {
-  const pollRef = pollsCollection(db, args.tripId).doc(
-    activityPollId(args.stopId),
-  );
-  const pollSnap = await transaction.get(pollRef);
-  return (optionId, label) => {
-    if (!pollSnap.exists) return;
+  return (option) => {
+    if (!pollSnap.exists) {
+      transaction.set(pollRef, {
+        ...pollToFirebase({
+          title: ACTIVITY_POLL_TITLE,
+          ballotType: PollBallotType.YesMaybeNo,
+          status: PollStatus.Open,
+          options: [option],
+          createdBy: args.uid,
+        }),
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      return;
+    }
     const poll = firebaseToPoll(
       pollSnap.id,
       args.tripId,
       pollSnap.data() ?? {},
     );
-    const options = poll.options.map((option) =>
-      option.optionId === optionId ? { ...option, label } : option,
+    const exists = poll.options.some(
+      ({ optionId }) => optionId === option.optionId,
     );
+    const options = exists
+      ? poll.options.map((existing) =>
+          existing.optionId === option.optionId
+            ? { ...existing, label: option.label }
+            : existing,
+        )
+      : [...poll.options, option];
     transaction.update(pollRef, {
       options: pollToFirebase({ ...poll, options }).options,
     });

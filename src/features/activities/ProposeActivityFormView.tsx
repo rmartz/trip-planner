@@ -8,6 +8,7 @@ import {
   type ProposeActivityOptionalFieldsValues,
   ProposeActivityOptionalFieldsView,
 } from "./ProposeActivityOptionalFieldsView";
+import { parseProposalForm, type ProposalFormErrors } from "./proposal-form";
 import { SCREEN_ACTIVITIES_COPY } from "./ScreenActivities.copy";
 import {
   MAX_PROPOSAL_DESCRIPTION_LENGTH,
@@ -68,9 +69,7 @@ export function ProposeActivityFormView({
       costPerPerson: numberField(initialValues?.costPerPerson),
       transport: initialValues?.transportationRequired ?? "",
     });
-  const [nameError, setNameError] = useState<string | undefined>();
-  const [durationError, setDurationError] = useState<string | undefined>();
-  const [groupSizeError, setGroupSizeError] = useState<string | undefined>();
+  const [errors, setErrors] = useState<ProposalFormErrors>({});
 
   function handleSlotToggle(slot: TimeOfDaySlot) {
     setSelectedSlots((prev) =>
@@ -80,62 +79,16 @@ export function ProposeActivityFormView({
 
   function handleSubmit(e: React.SyntheticEvent) {
     e.preventDefault();
-    setNameError(undefined);
-    setDurationError(undefined);
-    setGroupSizeError(undefined);
-    const { costPerPerson, groupSizeMax, groupSizeMin, transport } =
-      optionalFields;
-
-    let hasError = false;
-
-    if (!name.trim()) {
-      setNameError(SCREEN_ACTIVITIES_COPY.nameRequired);
-      hasError = true;
-    }
-
-    const durationNum = durationMinutes !== "" ? Number(durationMinutes) : 0;
-    if (durationNum < 1 || !Number.isInteger(durationNum)) {
-      setDurationError(SCREEN_ACTIVITIES_COPY.durationRequired);
-      hasError = true;
-    }
-
-    const minNum = groupSizeMin !== "" ? Number(groupSizeMin) : undefined;
-    const maxNum = groupSizeMax !== "" ? Number(groupSizeMax) : undefined;
-    if (
-      (minNum !== undefined && maxNum !== undefined && minNum > maxNum) ||
-      [minNum, maxNum].some(
-        (size) => size !== undefined && (size < 1 || !Number.isInteger(size)),
-      )
-    ) {
-      setGroupSizeError(SCREEN_ACTIVITIES_COPY.groupSizeInvalid);
-      hasError = true;
-    }
-
-    if (hasError) {
-      return;
-    }
-
-    const timeOfDaySlot =
-      selectedSlots.length > 0
-        ? { type: slotType, slots: selectedSlots }
-        : undefined;
-
-    const groupSize =
-      minNum !== undefined || maxNum !== undefined
-        ? { min: minNum, max: maxNum }
-        : undefined;
-
-    const costNum = costPerPerson !== "" ? Number(costPerPerson) : undefined;
-
-    onSubmit({
-      name: name.trim(),
-      ...(description.trim() !== "" ? { description: description.trim() } : {}),
-      estimatedDurationMinutes: durationNum,
-      ...(timeOfDaySlot !== undefined ? { timeOfDaySlot } : {}),
-      ...(groupSize !== undefined ? { groupSize } : {}),
-      ...(costNum !== undefined ? { costPerPerson: costNum } : {}),
-      ...(transport !== "" ? { transportationRequired: transport } : {}),
+    const result = parseProposalForm({
+      name,
+      description,
+      durationMinutes,
+      selectedSlots,
+      slotType,
+      optionalFields,
     });
+    setErrors(result.ok ? {} : result.errors);
+    if (result.ok) onSubmit(result.input);
   }
 
   return (
@@ -159,7 +112,9 @@ export function ProposeActivityFormView({
           maxLength={MAX_PROPOSAL_NAME_LENGTH}
           placeholder={SCREEN_ACTIVITIES_COPY.namePlaceholder}
         />
-        {nameError && <p className="text-sm text-destructive">{nameError}</p>}
+        {errors.name && (
+          <p className="text-sm text-destructive">{errors.name}</p>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -191,8 +146,8 @@ export function ProposeActivityFormView({
             setDurationMinutes(e.target.value);
           }}
         />
-        {durationError && (
-          <p className="text-sm text-destructive">{durationError}</p>
+        {errors.duration && (
+          <p className="text-sm text-destructive">{errors.duration}</p>
         )}
       </div>
 
@@ -246,7 +201,9 @@ export function ProposeActivityFormView({
       <ProposeActivityOptionalFieldsView
         values={optionalFields}
         onChange={setOptionalFields}
-        {...(groupSizeError !== undefined ? { groupSizeError } : {})}
+        {...(errors.groupSize !== undefined
+          ? { groupSizeError: errors.groupSize }
+          : {})}
       />
 
       <div className="flex gap-2 pt-2">
