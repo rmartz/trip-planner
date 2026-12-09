@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/firebase/admin", () => ({ getAdminFirestore: vi.fn() }));
-vi.mock("../legs", () => ({ getLegsForTrip: vi.fn() }));
-vi.mock("../transportation", () => ({
-  computeLegSummary: vi.fn(),
-  getTransportationEntriesForTrip: vi.fn(),
-}));
 
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { getTripParticipantIds } from "../trips";

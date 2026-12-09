@@ -6,14 +6,8 @@ import {
   tripMemberToFirebase,
   tripToFirebase,
 } from "@/lib/firebase/schema/trip";
-import { computeTransportGapCount } from "@/lib/trips/transport";
 import { TripRole } from "@/lib/types/trip";
 import type { Trip } from "@/lib/types/trip";
-import { getLegsForTrip } from "./legs";
-import {
-  computeLegSummary,
-  getTransportationEntriesForTrip,
-} from "./transportation";
 
 export async function getTripById(tripId: string): Promise<Trip | undefined> {
   const db = getAdminFirestore();
@@ -140,30 +134,4 @@ export async function createTripForUser(
   await batch.commit();
 
   return tripRef.id;
-}
-
-export async function recomputeTransportGapCount(
-  tripId: string,
-): Promise<void> {
-  const [legs, entries, memberUids] = await Promise.all([
-    getLegsForTrip(tripId),
-    getTransportationEntriesForTrip(tripId),
-    getTripMemberUids(tripId),
-  ]);
-
-  const entriesByLegId = new Map<string, typeof entries>();
-  for (const entry of entries) {
-    const bucket = entriesByLegId.get(entry.legId) ?? [];
-    bucket.push(entry);
-    entriesByLegId.set(entry.legId, bucket);
-  }
-
-  const legSummaries = legs.map((leg) => {
-    const legEntries = entriesByLegId.get(leg.legId) ?? [];
-    return computeLegSummary(memberUids, legEntries, {});
-  });
-  const transportGapCount = computeTransportGapCount(legSummaries);
-
-  const db = getAdminFirestore();
-  await db.collection("trips").doc(tripId).update({ transportGapCount });
 }
