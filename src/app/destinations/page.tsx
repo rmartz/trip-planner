@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AttachDestinationPickerView,
   DestinationCatalogView,
@@ -180,39 +180,34 @@ export default function DestinationsPage() {
     )
       return;
     inFlightMemberTripIds.current.add(trip.tripId);
+    let members: TripMemberWireFormat[] = [];
     try {
       const response = await fetch(`/api/trips/${trip.tripId}/members`);
-      if (!response.ok) return;
-      const data = (await response.json()) as TripMembersResponse;
-      setMembersByTripId((prev) => ({
-        ...prev,
-        [trip.tripId]: data.accountMembers,
-      }));
+      if (response.ok) {
+        members = ((await response.json()) as TripMembersResponse)
+          .accountMembers;
+      }
     } catch {
-      // members remain unloaded
+      // A failed fetch counts as no members, so the views stop loading.
     } finally {
+      setMembersByTripId((prev) => ({ ...prev, [trip.tripId]: members }));
       inFlightMemberTripIds.current.delete(trip.tripId);
     }
   }
 
-  function handleOpenDetail(destination: Destination) {
-    setViewState({ mode: "detail", destination });
+  // Runs after every render rather than on open, so trips that finish loading
+  // after the view opens still get their members; loadMembersForTrip dedupes.
+  useEffect(() => {
+    if (viewState.mode !== "detail" && viewState.mode !== "share") return;
     for (const trip of activeTrips) {
       void loadMembersForTrip(trip);
     }
-  }
+  });
 
   function handleOpenAttach(destination: Destination) {
     setViewState({ mode: "attach", destination });
     for (const trip of activeTrips) {
       void loadStopsForTrip(trip);
-    }
-  }
-
-  function handleOpenShare(destination: Destination) {
-    setViewState({ mode: "share", destination });
-    for (const trip of activeTrips) {
-      void loadMembersForTrip(trip);
     }
   }
 
@@ -290,7 +285,10 @@ export default function DestinationsPage() {
               setViewState({ mode: "catalog" });
             }}
             onShare={() => {
-              handleOpenShare(viewState.destination);
+              setViewState({
+                mode: "share",
+                destination: viewState.destination,
+              });
             }}
           />
         ) : viewState.mode === "create" ? (
@@ -338,7 +336,7 @@ export default function DestinationsPage() {
           <ShareDestinationPickerView
             destination={viewState.destination}
             planners={coPlanners}
-            isLoading={!membersLoaded}
+            isLoading={isTripsLoading || !membersLoaded}
             isSubmitting={isSubmitting}
             isError={isSubmitError}
             onSelectPlanner={(planner) => {
@@ -359,13 +357,13 @@ export default function DestinationsPage() {
               setViewState({ mode: "create" });
             }}
             onView={(dest) => {
-              handleOpenDetail(dest);
+              setViewState({ mode: "detail", destination: dest });
             }}
             onEdit={(dest) => {
               setViewState({ mode: "edit", destination: dest });
             }}
             onShare={(dest) => {
-              handleOpenShare(dest);
+              setViewState({ mode: "share", destination: dest });
             }}
             onAttach={(dest) => {
               handleOpenAttach(dest);

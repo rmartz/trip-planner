@@ -111,7 +111,9 @@ export function TripDashboardView({
           )}
         </h2>
         {activeTrips.length === 0 ? (
-          <p className="text-sm text-zinc-400">No active trips.</p>
+          <p className="text-sm text-zinc-400">
+            {TRIP_DASHBOARD_COPY.emptyActiveTrips}
+          </p>
         ) : (
           <div className="flex flex-col gap-2">
             {activeTrips.map((trip) => (

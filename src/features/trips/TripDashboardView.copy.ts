@@ -1,5 +1,6 @@
 export const TRIP_DASHBOARD_COPY = {
   activeTripsHeading: "Active",
+  emptyActiveTrips: "No active trips.",
   gapCountLabel: (count: number) =>
     `${String(count)} ${count === 1 ? "gap" : "gaps"}`,
   pastTripsHeading: "Past",
