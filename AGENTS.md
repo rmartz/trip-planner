@@ -154,6 +154,7 @@ per-domain migration order are tracked in #454.
 ### Framework
 
 - Next.js with App Router (not Pages Router).
+- **Read the bundled docs before writing Next.js code.** The installed version may differ from your training data. Version-matched docs ship in `node_modules/next/dist/docs/` (search `llms.txt` there by topic). `next.config.ts` sets `agentRules: false` and `experimental.agentUpgrade: false`, so `next dev` doesn't write its own managed blocks into this file. Don't re-enable them, and leave `experimental.agentFeedback` off, since each of these would dirty every worktree. (`agentUpgrade: false` also turns off Next's security-advisory reminders. Dependabot covers Next.js security bumps.)
 - UI components: ShadCN UI. Do not install other component libraries.
 - Styling: Tailwind CSS (comes with ShadCN). No CSS modules or styled-components.
 
