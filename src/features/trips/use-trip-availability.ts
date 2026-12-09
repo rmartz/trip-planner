@@ -88,6 +88,9 @@ export function useSetMyTripAvailability(tripId: string, uid: string) {
       return { previous };
     },
     onError: (_error, _availableDates, context) => {
+      // A later save is still queued and its optimistic state is newer than
+      // this snapshot; leave it, and let the final refetch reconcile.
+      if (queryClient.isMutating({ mutationKey }) > 1) return;
       queryClient.setQueryData(queryKey, context?.previous);
     },
     onSettled: () => {
