@@ -41,7 +41,7 @@ export function AppShellHomeHeader({
       drawerProps={{
         scope: "user",
         userEmail: user?.email ?? "",
-        recentTrips: upcomingTrips,
+        upcomingTrips,
         isSigningOut: signOut.isPending,
         signOutFailed: signOut.isError,
         onSignOut: () => {

@@ -47,7 +47,7 @@ interface AppDrawerSignOutProps {
 }
 
 interface AppDrawerUserScopeProps extends AppDrawerSignOutProps {
-  recentTrips: Trip[];
+  upcomingTrips: Trip[];
 }
 
 interface AppDrawerTripScopeProps extends AppDrawerSignOutProps {
@@ -116,12 +116,12 @@ export function AppDrawerView(props: AppDrawerViewProps) {
               href="/settings"
             />
 
-            {props.recentTrips.length > 0 && (
+            {props.upcomingTrips.length > 0 && (
               <>
                 <SectionHeading>
                   {APP_DRAWER_COPY.upcomingTripsSectionHeading}
                 </SectionHeading>
-                {props.recentTrips.map((trip) => (
+                {props.upcomingTrips.map((trip) => (
                   <NavItem
                     onNavigate={props.onNavigate}
                     key={trip.tripId}

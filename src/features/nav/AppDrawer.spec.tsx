@@ -31,7 +31,7 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
@@ -43,7 +43,7 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
@@ -55,7 +55,7 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="traveler@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
@@ -67,19 +67,19 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
     expect(screen.getByText(APP_DRAWER_COPY.navTrips)).toBeDefined();
   });
 
-  it("renders recent trips section heading when trips exist", () => {
+  it("renders the upcoming trips section heading when trips exist", () => {
     render(
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[makeTrip()]}
+        upcomingTrips={[makeTrip()]}
         onSignOut={vi.fn()}
       />,
     );
@@ -93,7 +93,7 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[makeTrip({ name: "Tokyo Adventure" })]}
+        upcomingTrips={[makeTrip({ name: "Tokyo Adventure" })]}
         onSignOut={vi.fn()}
       />,
     );
@@ -208,7 +208,7 @@ describe("AppDrawer trip scope renders the active trip phase pill", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
@@ -222,7 +222,7 @@ describe("AppDrawer user scope links home", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
@@ -239,7 +239,7 @@ describe("AppDrawer sign-out states", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={onSignOut}
       />,
     );
@@ -254,7 +254,7 @@ describe("AppDrawer sign-out states", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         isSigningOut
         onSignOut={vi.fn()}
       />,
@@ -269,7 +269,7 @@ describe("AppDrawer sign-out states", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         signOutFailed
         onSignOut={vi.fn()}
       />,
@@ -287,7 +287,7 @@ describe("AppDrawer reports navigation", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onNavigate={onNavigate}
         onSignOut={vi.fn()}
       />,

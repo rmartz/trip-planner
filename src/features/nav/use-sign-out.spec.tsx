@@ -1,15 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-vi.mock("next/navigation");
 vi.mock("@/services/auth");
+vi.mock("./hard-navigate");
 
-import { useRouter } from "next/navigation";
 import { deleteSession, signOut } from "@/services/auth";
+import { hardNavigate } from "./hard-navigate";
 import { useSignOut } from "./use-sign-out";
-
-const mockReplace = vi.fn();
 
 interface QueryWrapperProps {
   children: React.ReactNode;
@@ -23,12 +21,6 @@ function wrapper({ children }: QueryWrapperProps) {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
 }
-
-beforeEach(() => {
-  vi.mocked(useRouter).mockReturnValue({
-    replace: mockReplace,
-  } as unknown as ReturnType<typeof useRouter>);
-});
 
 afterEach(() => {
   cleanup();
@@ -63,7 +55,7 @@ describe("useSignOut", () => {
     result.current.mutate();
 
     await waitFor(() => {
-      expect(mockReplace).toHaveBeenCalledWith("/sign-in");
+      expect(hardNavigate).toHaveBeenCalledWith("/sign-in");
     });
   });
 
@@ -87,6 +79,6 @@ describe("useSignOut", () => {
     await waitFor(() => {
       expect(result.current.isError).toBe(true);
     });
-    expect(mockReplace).not.toHaveBeenCalled();
+    expect(hardNavigate).not.toHaveBeenCalled();
   });
 });

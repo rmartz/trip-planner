@@ -364,8 +364,8 @@ export default function DestinationsPage() {
             onEdit={(dest) => {
               setViewState({ mode: "edit", destination: dest });
             }}
-            onShare={() => {
-              // Share flow: follow-up
+            onShare={(dest) => {
+              handleOpenShare(dest);
             }}
             onAttach={(dest) => {
               handleOpenAttach(dest);

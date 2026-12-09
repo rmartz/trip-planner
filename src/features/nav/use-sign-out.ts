@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { deleteSession, signOut } from "@/services/auth";
+import { hardNavigate } from "./hard-navigate";
 
 async function endSession(): Promise<void> {
   // Clear the server session cookie first: the proxy authenticates every
@@ -12,11 +12,10 @@ async function endSession(): Promise<void> {
 }
 
 export function useSignOut() {
-  const router = useRouter();
   return useMutation({
     mutationFn: endSession,
     onSuccess: () => {
-      router.replace("/sign-in");
+      hardNavigate("/sign-in");
     },
   });
 }
