@@ -15,6 +15,8 @@ export interface TransportDriverGuestPickerViewProps {
   isSubmitting: boolean;
   onSave: () => void;
   onToggleGuest: (uid: string) => void;
+  /** The server's reason the last save failed, shown until the next save. */
+  saveError?: string;
   selectedUids: ReadonlySet<string>;
 }
 
@@ -23,6 +25,7 @@ export function TransportDriverGuestPickerView({
   isSubmitting,
   onSave,
   onToggleGuest,
+  saveError,
   selectedUids,
 }: TransportDriverGuestPickerViewProps) {
   return (
@@ -53,6 +56,12 @@ export function TransportDriverGuestPickerView({
             </li>
           ))}
         </ul>
+      )}
+
+      {saveError !== undefined && (
+        <p role="alert" className="text-sm text-destructive">
+          {saveError}
+        </p>
       )}
 
       <Button type="button" disabled={isSubmitting} onClick={onSave}>

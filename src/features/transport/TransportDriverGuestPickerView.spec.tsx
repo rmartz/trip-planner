@@ -138,4 +138,21 @@ describe("TransportDriverGuestPickerView — save button", () => {
     const btn = screen.getByRole("button", { name: COPY.saveButton });
     expect((btn as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it("shows the server's reason when a save failed", () => {
+    render(
+      <TransportDriverGuestPickerView
+        guests={[makeGuest()]}
+        selectedUids={new Set()}
+        onToggleGuest={vi.fn()}
+        onSave={vi.fn()}
+        isSubmitting={false}
+        saveError="Seats can only be offered to trip members who need a ride"
+      />,
+    );
+
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Seats can only be offered to trip members who need a ride",
+    );
+  });
 });

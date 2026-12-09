@@ -31,6 +31,10 @@ export function makeTransportFakeDb(seed: TransportFakeDbSeed) {
   function entryRef(id: string) {
     return {
       id,
+      delete: () => {
+        transportation.delete(id);
+        return Promise.resolve();
+      },
       get: () =>
         Promise.resolve({
           data: () => transportation.get(id),

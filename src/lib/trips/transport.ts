@@ -78,6 +78,7 @@ export function computeTransportSummary(
     haveOwn: countStatus(TransportationStatus.FlyingOrOther),
     needRide: countStatus(TransportationStatus.NeedTransportation),
     noReply: members.size - current.length,
+    riding: countStatus(TransportationStatus.RidingWith),
   };
 
   const drivers = current

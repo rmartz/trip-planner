@@ -13,7 +13,7 @@ function makeSummary(
   overrides: Partial<TransportPlannerDirectionSummary> = {},
 ): TransportPlannerDirectionSummary {
   return {
-    demand: { driving: 1, haveOwn: 2, needRide: 3, noReply: 4 },
+    demand: { driving: 1, haveOwn: 2, needRide: 3, noReply: 4, riding: 0 },
     direction: "there",
     drivers: [],
     gapCount: 0,
@@ -54,7 +54,13 @@ describe("TransportPlannerOverviewView", () => {
     renderView({
       directions: [
         makeSummary({
-          demand: { driving: 0, haveOwn: 0, needRide: 7, noReply: 0 },
+          demand: {
+            driving: 0,
+            haveOwn: 0,
+            needRide: 7,
+            noReply: 0,
+            riding: 0,
+          },
         }),
       ],
     });
@@ -67,7 +73,13 @@ describe("TransportPlannerOverviewView", () => {
     renderView({
       directions: [
         makeSummary({
-          demand: { driving: 0, haveOwn: 0, needRide: 0, noReply: 5 },
+          demand: {
+            driving: 0,
+            haveOwn: 0,
+            needRide: 0,
+            noReply: 5,
+            riding: 0,
+          },
         }),
       ],
     });

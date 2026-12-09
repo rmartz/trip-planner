@@ -38,7 +38,7 @@ const NO_OFFERS: TransportGuestDirectionSummary[] = [
 
 const PLANNER_DIRECTIONS: TransportPlannerDirectionSummary[] = [
   {
-    demand: { driving: 1, haveOwn: 2, needRide: 3, noReply: 0 },
+    demand: { driving: 1, haveOwn: 2, needRide: 3, noReply: 0, riding: 0 },
     direction: "there",
     drivers: [],
     gapCount: 3,

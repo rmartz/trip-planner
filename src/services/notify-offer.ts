@@ -82,12 +82,12 @@ export async function writeNotificationsForLodgingUpdate(
  */
 export async function writeNotificationsForTransportOffer(
   tripId: string,
-  legName: string,
+  directionLabel: string,
   newlyOfferedUids: string[],
 ): Promise<void> {
   await writeOfferNotifications(
     tripId,
-    legName,
+    directionLabel,
     newlyOfferedUids,
     NotificationType.TransportOffer,
   );

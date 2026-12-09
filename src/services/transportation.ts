@@ -88,7 +88,15 @@ export async function getTransportForMember(
     );
   });
   return {
-    entries: [...own, ...visibleDrivers],
+    // Other members' offers stay private: a driver's entry shows only
+    // whether this member was offered a seat.
+    entries: [
+      ...own,
+      ...visibleDrivers.map((driver) => ({
+        ...driver,
+        offeredToUids: (driver.offeredToUids ?? []).filter((id) => id === uid),
+      })),
+    ],
     seatsLeftByEntryId: Object.fromEntries(
       visibleDrivers.map((driver) => [
         driver.entryId,

@@ -8,6 +8,8 @@ import {
   type SelfTransportStatus,
 } from "@/lib/trips/transport";
 
+const MAX_ROUTE_NAME_LENGTH = 120;
+
 interface RouteContext {
   params: Promise<{ tripId: string; direction: string }>;
 }
@@ -57,9 +59,15 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       { status: 400 },
     );
   }
-  if (body.routeName !== undefined && typeof body.routeName !== "string") {
+  if (
+    body.routeName !== undefined &&
+    (typeof body.routeName !== "string" ||
+      body.routeName.length > MAX_ROUTE_NAME_LENGTH)
+  ) {
     return NextResponse.json(
-      { error: "routeName must be a string" },
+      {
+        error: `routeName must be a string of at most ${String(MAX_ROUTE_NAME_LENGTH)} characters`,
+      },
       { status: 400 },
     );
   }

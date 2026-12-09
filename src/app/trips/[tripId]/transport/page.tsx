@@ -30,7 +30,7 @@ export default function TransportPage({ params }: TransportPageProps) {
   const { tripId } = use(params);
   const router = useRouter();
   const { user } = useAuth();
-  const { role } = useTripStop(tripId);
+  const { isError: stopsFailed, role } = useTripStop(tripId);
   const isPlanner = role === TripRole.Planner;
   const transportQuery = useMemberTransport(tripId);
   // Guests never request the Planner overview, so they get no 403.
@@ -68,15 +68,17 @@ export default function TransportPage({ params }: TransportPageProps) {
         },
       }}
     >
-      {role === undefined ||
-      transportQuery.isPending ||
-      (isPlanner && overviewQuery.isPending) ? (
-        <p className="p-4 text-sm text-muted-foreground">
-          {TRANSPORT_PAGE_COPY.loading}
-        </p>
-      ) : transportQuery.isError || (isPlanner && overviewQuery.isError) ? (
+      {stopsFailed ||
+      transportQuery.isError ||
+      (isPlanner && overviewQuery.isError) ? (
         <p role="alert" className="p-4 text-sm text-destructive">
           {TRANSPORT_PAGE_COPY.loadFailed}
+        </p>
+      ) : role === undefined ||
+        transportQuery.isPending ||
+        (isPlanner && overviewQuery.isPending) ? (
+        <p className="p-4 text-sm text-muted-foreground">
+          {TRANSPORT_PAGE_COPY.loading}
         </p>
       ) : (
         <TransportPageView
