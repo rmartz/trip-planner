@@ -23,3 +23,6 @@ Cross-cutting subsystems that span several files. Return here from the
 - [Single-Destination Trips and Member Stays](single-destination-trips.md) —
   how each trip gets one stop that the UI resolves automatically, and the
   optional per-member arrival/departure dates behind person-nights.
+- [Lodging Status, Offers and Gap Count](lodging.md) — how members set their
+  own lodging status, how hosts offer spare beds and guests answer, and how
+  demand, supply and the trip's lodging gap count are computed.
