@@ -49,6 +49,13 @@ export const NoPlanners: Story = {
   },
 };
 
+export const LoadError: Story = {
+  args: {
+    planners: [],
+    isLoadError: true,
+  },
+};
+
 export const ErrorState: Story = {
   args: {
     isError: true,

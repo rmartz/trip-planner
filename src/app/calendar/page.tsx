@@ -5,7 +5,7 @@ import { AddRangeModal, CalendarPageView } from "@/features/calendar";
 import { useUnavailableRanges } from "@/hooks/use-unavailable-ranges";
 import { useTrips } from "@/features/trips";
 import { AppShell } from "@/features/nav";
-import { CALENDAR_ROUTE_COPY } from "./copy";
+import { CALENDAR_PAGE_COPY } from "@/features/calendar/CalendarPageView.copy";
 
 export default function CalendarPage() {
   const today = new Date();
@@ -41,7 +41,7 @@ export default function CalendarPage() {
   }
 
   return (
-    <AppShell header={{ variant: "home", title: CALENDAR_ROUTE_COPY.title }}>
+    <AppShell header={{ variant: "home", title: CALENDAR_PAGE_COPY.pageTitle }}>
       <CalendarPageView
         currentMonth={currentMonth}
         ranges={ranges}

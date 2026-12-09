@@ -1,3 +1,3 @@
-export const DESTINATIONS_ROUTE_COPY = {
+export const DESTINATIONS_PAGE_COPY = {
   title: "Destinations",
 } as const;

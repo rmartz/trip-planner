@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   AttachDestinationPickerView,
   DestinationCatalogView,
@@ -8,6 +8,7 @@ import {
   DestinationFormView,
   ShareDestinationPickerView,
   useDestinations,
+  useTripMembers,
 } from "@/features/destinations";
 import type {
   DestinationFormInput,
@@ -19,7 +20,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { TripRole } from "@/lib/types/trip";
 import type { Destination } from "@/lib/types/destination";
 import type { Stop, Trip } from "@/lib/types/trip";
-import { DESTINATIONS_ROUTE_COPY } from "./copy";
+import { DESTINATIONS_PAGE_COPY } from "./copy";
 
 interface StopWireFormat {
   stopId: string;
@@ -29,16 +30,6 @@ interface StopWireFormat {
   endDate: string;
   order: number;
   memberUids: string[];
-}
-
-interface TripMemberWireFormat {
-  uid: string;
-  role: TripRole;
-  displayName: string | undefined;
-}
-
-interface TripMembersResponse {
-  accountMembers: TripMemberWireFormat[];
 }
 
 type ViewState =
@@ -51,21 +42,26 @@ type ViewState =
 
 export default function DestinationsPage() {
   const { data: destinations, isLoading, isError, refetch } = useDestinations();
-  const { data: trips, isLoading: isTripsLoading } = useTrips();
+  const {
+    data: trips,
+    isError: isTripsError,
+    isLoading: isTripsLoading,
+  } = useTrips();
   const { user } = useAuth();
   const [viewState, setViewState] = useState<ViewState>({ mode: "catalog" });
   const [searchQuery, setSearchQuery] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitError, setIsSubmitError] = useState(false);
   const [stopsForTrip, setStopsForTrip] = useState<Record<string, Stop[]>>({});
-  const [membersByTripId, setMembersByTripId] = useState<
-    Record<string, TripMemberWireFormat[]>
-  >({});
   const inFlightTripIds = useRef<Set<string>>(new Set());
-  const inFlightMemberTripIds = useRef<Set<string>>(new Set());
 
   const now = new Date();
   const activeTrips = (trips ?? []).filter((t) => t.endDate >= now);
+  const members = useTripMembers(
+    activeTrips.map((t) => t.tripId),
+    viewState.mode === "detail" || viewState.mode === "share",
+  );
+  const { membersByTripId } = members;
 
   const filteredDestinations = (destinations ?? []).filter((d) =>
     d.name.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -100,10 +96,8 @@ export default function DestinationsPage() {
     }
   }
 
-  const membersLoaded = activeTrips.every(
-    (t) => membersByTripId[t.tripId] !== undefined,
-  );
-  const canShare = membersLoaded && plannerTripIds.length > 0;
+  const canShare =
+    !isTripsLoading && !members.isLoading && plannerTripIds.length > 0;
 
   async function handleCreate(input: DestinationFormInput) {
     setIsSubmitting(true);
@@ -173,37 +167,6 @@ export default function DestinationsPage() {
     }
   }
 
-  async function loadMembersForTrip(trip: Trip) {
-    if (
-      membersByTripId[trip.tripId] !== undefined ||
-      inFlightMemberTripIds.current.has(trip.tripId)
-    )
-      return;
-    inFlightMemberTripIds.current.add(trip.tripId);
-    let members: TripMemberWireFormat[] = [];
-    try {
-      const response = await fetch(`/api/trips/${trip.tripId}/members`);
-      if (response.ok) {
-        members = ((await response.json()) as TripMembersResponse)
-          .accountMembers;
-      }
-    } catch {
-      // A failed fetch counts as no members, so the views stop loading.
-    } finally {
-      setMembersByTripId((prev) => ({ ...prev, [trip.tripId]: members }));
-      inFlightMemberTripIds.current.delete(trip.tripId);
-    }
-  }
-
-  // Runs after every render rather than on open, so trips that finish loading
-  // after the view opens still get their members; loadMembersForTrip dedupes.
-  useEffect(() => {
-    if (viewState.mode !== "detail" && viewState.mode !== "share") return;
-    for (const trip of activeTrips) {
-      void loadMembersForTrip(trip);
-    }
-  });
-
   function handleOpenAttach(destination: Destination) {
     setViewState({ mode: "attach", destination });
     for (const trip of activeTrips) {
@@ -270,9 +233,7 @@ export default function DestinationsPage() {
   }
 
   return (
-    <AppShell
-      header={{ variant: "home", title: DESTINATIONS_ROUTE_COPY.title }}
-    >
+    <AppShell header={{ variant: "home", title: DESTINATIONS_PAGE_COPY.title }}>
       <main className="mx-auto w-full max-w-2xl px-4 py-8">
         {viewState.mode === "detail" ? (
           <DestinationDetailView
@@ -336,7 +297,8 @@ export default function DestinationsPage() {
           <ShareDestinationPickerView
             destination={viewState.destination}
             planners={coPlanners}
-            isLoading={isTripsLoading || !membersLoaded}
+            isLoading={isTripsLoading || members.isLoading}
+            isLoadError={isTripsError || members.isError}
             isSubmitting={isSubmitting}
             isError={isSubmitError}
             onSelectPlanner={(planner) => {

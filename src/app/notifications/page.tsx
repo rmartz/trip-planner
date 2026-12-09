@@ -23,11 +23,8 @@ export default function NotificationsPage() {
   return (
     <AppShell
       header={{
-        variant: "drilled",
+        variant: "home",
         title: NOTIFICATIONS_LIST_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.back();
-        },
       }}
     >
       <NotificationsListPageView

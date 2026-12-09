@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import DestinationsPage from "./page";
 import { DESTINATION_CATALOG_COPY } from "@/features/destinations/DestinationCatalog.copy";
 import { SHARE_DESTINATION_PICKER_COPY } from "@/features/destinations/ShareDestinationPickerView.copy";
@@ -58,6 +59,23 @@ function mockTrips(trips: Trip[] | undefined) {
   } as unknown as ReturnType<typeof useTrips>);
 }
 
+function renderPage() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const page = () => (
+    <QueryClientProvider client={queryClient}>
+      <DestinationsPage />
+    </QueryClientProvider>
+  );
+  const view = render(page());
+  return {
+    rerender: () => {
+      view.rerender(page());
+    },
+  };
+}
+
 function setUp() {
   vi.mocked(useAuth).mockReturnValue({
     user: { uid: "uid-alex" },
@@ -79,7 +97,7 @@ describe("Destinations catalog Share", () => {
   it("opens the share picker for the chosen destination", () => {
     setUp();
     mockTrips([]);
-    render(<DestinationsPage />);
+    renderPage();
     fireEvent.click(screen.getByText(DESTINATION_CATALOG_COPY.shareButton));
     expect(
       screen.getByText(SHARE_DESTINATION_PICKER_COPY.heading),
@@ -89,30 +107,50 @@ describe("Destinations catalog Share", () => {
   it("shows loading while trips are still loading", () => {
     setUp();
     mockTrips(undefined);
-    render(<DestinationsPage />);
+    renderPage();
     fireEvent.click(screen.getByText(DESTINATION_CATALOG_COPY.shareButton));
     expect(
       screen.getByText(SHARE_DESTINATION_PICKER_COPY.loadingText),
     ).toBeDefined();
   });
 
-  it("fetches members for trips that load after the picker opens", () => {
-    const fetchMock = setUp();
+  it("loads members for trips that arrive after the picker opens", async () => {
+    setUp();
     mockTrips(undefined);
-    const { rerender } = render(<DestinationsPage />);
+    const { rerender } = renderPage();
     fireEvent.click(screen.getByText(DESTINATION_CATALOG_COPY.shareButton));
     mockTrips([makeTrip()]);
-    rerender(<DestinationsPage />);
-    expect(fetchMock).toHaveBeenCalledWith("/api/trips/trip-1/members");
+    rerender();
+    expect(
+      await screen.findByText(SHARE_DESTINATION_PICKER_COPY.noPlannersText),
+    ).toBeDefined();
   });
 
-  it("stops loading when a member fetch fails", async () => {
+  it("shows a load error when a member fetch fails", async () => {
     const fetchMock = setUp();
     fetchMock.mockImplementation(() =>
       Promise.resolve(new Response("", { status: 500 })),
     );
     mockTrips([makeTrip()]);
-    render(<DestinationsPage />);
+    renderPage();
+    fireEvent.click(screen.getByText(DESTINATION_CATALOG_COPY.shareButton));
+    expect(
+      await screen.findByText(SHARE_DESTINATION_PICKER_COPY.loadErrorText),
+    ).toBeDefined();
+  });
+
+  it("retries a failed member load when the picker is reopened", async () => {
+    const fetchMock = setUp();
+    fetchMock.mockImplementationOnce(() =>
+      Promise.resolve(new Response("", { status: 500 })),
+    );
+    mockTrips([makeTrip()]);
+    renderPage();
+    fireEvent.click(screen.getByText(DESTINATION_CATALOG_COPY.shareButton));
+    await screen.findByText(SHARE_DESTINATION_PICKER_COPY.loadErrorText);
+    fireEvent.click(
+      screen.getByText(SHARE_DESTINATION_PICKER_COPY.cancelButton),
+    );
     fireEvent.click(screen.getByText(DESTINATION_CATALOG_COPY.shareButton));
     expect(
       await screen.findByText(SHARE_DESTINATION_PICKER_COPY.noPlannersText),
