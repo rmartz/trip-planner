@@ -106,28 +106,6 @@ describe("ShareDestinationPickerView — planner list", () => {
       screen.getByText(SHARE_DESTINATION_PICKER_COPY.noPlannersText),
     ).toBeDefined();
   });
-
-  it("renders the load error instead of the empty state", () => {
-    render(
-      <ShareDestinationPickerView
-        destination={makeDestination()}
-        planners={[]}
-        isLoading={false}
-        isSubmitting={false}
-        isError={false}
-        isLoadError={true}
-        onSelectPlanner={vi.fn()}
-        onCancel={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByText(SHARE_DESTINATION_PICKER_COPY.loadErrorText),
-    ).toBeDefined();
-    expect(
-      screen.queryByText(SHARE_DESTINATION_PICKER_COPY.noPlannersText),
-    ).toBeNull();
-  });
 });
 
 describe("ShareDestinationPickerView — selecting a planner", () => {

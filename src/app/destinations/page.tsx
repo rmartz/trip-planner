@@ -8,7 +8,6 @@ import {
   DestinationFormView,
   ShareDestinationPickerView,
   useDestinations,
-  useTripMembers,
 } from "@/features/destinations";
 import type {
   DestinationFormInput,
@@ -32,6 +31,16 @@ interface StopWireFormat {
   memberUids: string[];
 }
 
+interface TripMemberWireFormat {
+  uid: string;
+  role: TripRole;
+  displayName: string | undefined;
+}
+
+interface TripMembersResponse {
+  accountMembers: TripMemberWireFormat[];
+}
+
 type ViewState =
   | { mode: "catalog" }
   | { mode: "detail"; destination: Destination }
@@ -42,26 +51,21 @@ type ViewState =
 
 export default function DestinationsPage() {
   const { data: destinations, isLoading, isError, refetch } = useDestinations();
-  const {
-    data: trips,
-    isError: isTripsError,
-    isLoading: isTripsLoading,
-  } = useTrips();
+  const { data: trips, isLoading: isTripsLoading } = useTrips();
   const { user } = useAuth();
   const [viewState, setViewState] = useState<ViewState>({ mode: "catalog" });
   const [searchQuery, setSearchQuery] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitError, setIsSubmitError] = useState(false);
   const [stopsForTrip, setStopsForTrip] = useState<Record<string, Stop[]>>({});
+  const [membersByTripId, setMembersByTripId] = useState<
+    Record<string, TripMemberWireFormat[]>
+  >({});
   const inFlightTripIds = useRef<Set<string>>(new Set());
+  const inFlightMemberTripIds = useRef<Set<string>>(new Set());
 
   const now = new Date();
   const activeTrips = (trips ?? []).filter((t) => t.endDate >= now);
-  const members = useTripMembers(
-    activeTrips.map((t) => t.tripId),
-    viewState.mode === "detail" || viewState.mode === "share",
-  );
-  const { membersByTripId } = members;
 
   const filteredDestinations = (destinations ?? []).filter((d) =>
     d.name.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -96,8 +100,10 @@ export default function DestinationsPage() {
     }
   }
 
-  const canShare =
-    !isTripsLoading && !members.isLoading && plannerTripIds.length > 0;
+  const membersLoaded = activeTrips.every(
+    (t) => membersByTripId[t.tripId] !== undefined,
+  );
+  const canShare = membersLoaded && plannerTripIds.length > 0;
 
   async function handleCreate(input: DestinationFormInput) {
     setIsSubmitting(true);
@@ -167,10 +173,46 @@ export default function DestinationsPage() {
     }
   }
 
+  async function loadMembersForTrip(trip: Trip) {
+    if (
+      membersByTripId[trip.tripId] !== undefined ||
+      inFlightMemberTripIds.current.has(trip.tripId)
+    )
+      return;
+    inFlightMemberTripIds.current.add(trip.tripId);
+    try {
+      const response = await fetch(`/api/trips/${trip.tripId}/members`);
+      if (!response.ok) return;
+      const data = (await response.json()) as TripMembersResponse;
+      setMembersByTripId((prev) => ({
+        ...prev,
+        [trip.tripId]: data.accountMembers,
+      }));
+    } catch {
+      // members remain unloaded
+    } finally {
+      inFlightMemberTripIds.current.delete(trip.tripId);
+    }
+  }
+
+  function handleOpenDetail(destination: Destination) {
+    setViewState({ mode: "detail", destination });
+    for (const trip of activeTrips) {
+      void loadMembersForTrip(trip);
+    }
+  }
+
   function handleOpenAttach(destination: Destination) {
     setViewState({ mode: "attach", destination });
     for (const trip of activeTrips) {
       void loadStopsForTrip(trip);
+    }
+  }
+
+  function handleOpenShare(destination: Destination) {
+    setViewState({ mode: "share", destination });
+    for (const trip of activeTrips) {
+      void loadMembersForTrip(trip);
     }
   }
 
@@ -246,10 +288,7 @@ export default function DestinationsPage() {
               setViewState({ mode: "catalog" });
             }}
             onShare={() => {
-              setViewState({
-                mode: "share",
-                destination: viewState.destination,
-              });
+              handleOpenShare(viewState.destination);
             }}
           />
         ) : viewState.mode === "create" ? (
@@ -297,8 +336,7 @@ export default function DestinationsPage() {
           <ShareDestinationPickerView
             destination={viewState.destination}
             planners={coPlanners}
-            isLoading={isTripsLoading || members.isLoading}
-            isLoadError={isTripsError || members.isError}
+            isLoading={!membersLoaded}
             isSubmitting={isSubmitting}
             isError={isSubmitError}
             onSelectPlanner={(planner) => {
@@ -319,13 +357,13 @@ export default function DestinationsPage() {
               setViewState({ mode: "create" });
             }}
             onView={(dest) => {
-              setViewState({ mode: "detail", destination: dest });
+              handleOpenDetail(dest);
             }}
             onEdit={(dest) => {
               setViewState({ mode: "edit", destination: dest });
             }}
-            onShare={(dest) => {
-              setViewState({ mode: "share", destination: dest });
+            onShare={() => {
+              // Share flow: follow-up
             }}
             onAttach={(dest) => {
               handleOpenAttach(dest);

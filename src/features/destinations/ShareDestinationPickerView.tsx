@@ -15,7 +15,6 @@ export interface ShareDestinationPickerViewProps {
   isLoading: boolean;
   isSubmitting: boolean;
   isError: boolean;
-  isLoadError?: boolean;
   onSelectPlanner: (planner: ShareablePlanner) => void;
   onCancel: () => void;
 }
@@ -26,7 +25,6 @@ export function ShareDestinationPickerView({
   isLoading,
   isSubmitting,
   isError,
-  isLoadError = false,
   onSelectPlanner,
   onCancel,
 }: ShareDestinationPickerViewProps) {
@@ -46,13 +44,7 @@ export function ShareDestinationPickerView({
         </p>
       )}
 
-      {!isLoading && isLoadError && (
-        <p role="alert" className="text-sm text-red-500">
-          {SHARE_DESTINATION_PICKER_COPY.loadErrorText}
-        </p>
-      )}
-
-      {!isLoading && !isLoadError && planners.length === 0 && (
+      {!isLoading && planners.length === 0 && (
         <p className="text-zinc-500 dark:text-zinc-400">
           {SHARE_DESTINATION_PICKER_COPY.noPlannersText}
         </p>

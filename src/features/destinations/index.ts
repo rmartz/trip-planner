@@ -7,4 +7,3 @@ export * from "./ScreenDestinationsTripView";
 export * from "./ShareDestinationPickerView";
 export * from "./use-destinations";
 export * from "./use-trip-destinations";
-export * from "./use-trip-members";
