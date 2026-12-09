@@ -20,3 +20,10 @@ export class MalformedActivityError extends Error {
     this.name = "MalformedActivityError";
   }
 }
+
+export class NotTripMemberError extends Error {
+  constructor(message = "Only trip members can perform this action") {
+    super(message);
+    this.name = "NotTripMemberError";
+  }
+}

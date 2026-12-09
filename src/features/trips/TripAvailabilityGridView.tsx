@@ -50,7 +50,7 @@ function DateCell({
     <div
       role="button"
       tabIndex={0}
-      aria-label={`Toggle availability for ${label}`}
+      aria-label={TRIP_AVAILABILITY_GRID_COPY.toggleCellLabel(label)}
       aria-pressed={isMine}
       data-testid={`avail-input-cell-${key}`}
       data-mine={isMine ? "true" : "false"}
@@ -96,10 +96,10 @@ export interface TripAvailabilityGridViewProps {
   dates: Date[];
   /** The current user's selected available dates (YYYY-MM-DD keys). */
   myAvailableDates: ReadonlySet<string>;
-  /** Map of YYYY-MM-DD → number of planners available on that date. */
+  /** Map of YYYY-MM-DD → number of members available on that date. */
   memberCountByDate: Record<string, number>;
-  /** Total number of planners on the trip. */
-  plannerCount: number;
+  /** Total number of trip members who can respond. */
+  memberCount: number;
   isLoading: boolean;
   /** Called with the array of date keys that were toggled. */
   onToggleDates: (dateKeys: string[]) => void;
@@ -109,7 +109,7 @@ export function TripAvailabilityGridView({
   dates,
   myAvailableDates,
   memberCountByDate,
-  plannerCount,
+  memberCount,
   isLoading,
   onToggleDates,
 }: TripAvailabilityGridViewProps) {
@@ -170,7 +170,7 @@ export function TripAvailabilityGridView({
                   key={key}
                   date={date}
                   isMine={myAvailableDates.has(key)}
-                  heat={heatLabel(count, plannerCount)}
+                  heat={heatLabel(count, memberCount)}
                   onDragStart={handleDragStart}
                   onDragEnter={handleDragEnter}
                   onDragEnd={handleDragEnd}

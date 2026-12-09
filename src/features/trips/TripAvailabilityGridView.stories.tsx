@@ -23,7 +23,7 @@ const meta: Meta<typeof TripAvailabilityGridView> = {
       "2025-06-15": 0,
       "2025-06-16": 3,
     },
-    plannerCount: 3,
+    memberCount: 3,
     isLoading: false,
     onToggleDates: fn(),
   },

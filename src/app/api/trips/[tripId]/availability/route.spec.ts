@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { X_USER_ID_HEADER } from "@/lib/constants";
-import { PlannerOnlyError } from "@/services/errors";
+import { NotTripMemberError } from "@/services/errors";
 import { TripRole } from "@/lib/types/trip";
 import type { TripAvailability } from "@/lib/types/trip-availability";
 
@@ -215,13 +215,15 @@ describe("PUT /api/trips/[tripId]/availability — validation", () => {
 });
 
 describe("PUT /api/trips/[tripId]/availability — authorization", () => {
-  it("returns 403 when caller is not a Planner", async () => {
+  it("returns 403 when caller is not a trip member", async () => {
     vi.mocked(setMyTripAvailability).mockRejectedValue(
-      new PlannerOnlyError("Only Planners can set availability for a trip"),
+      new NotTripMemberError(
+        "Only trip members can set availability for a trip",
+      ),
     );
 
     const response = await PUT(
-      makePutRequest("uid-guest", { availableDates: ["2025-06-10"] }),
+      makePutRequest("uid-outsider", { availableDates: ["2025-06-10"] }),
       ROUTE_CONTEXT,
     );
     expect(response.status).toBe(403);

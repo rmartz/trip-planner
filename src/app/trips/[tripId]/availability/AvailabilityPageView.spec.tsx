@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { AvailabilityPageView } from "./AvailabilityPageView";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  AvailabilityPageView,
+  type AvailabilityPageViewProps,
+} from "./AvailabilityPageView";
 import { AVAILABILITY_PAGE_COPY } from "./AvailabilityPageView.copy";
-import { SCREEN_AVAILABILITY_COPY } from "@/features/trips/ScreenAvailabilityView.copy";
+import { AVAILABILITY_RESPONSES_COPY } from "@/features/trips/AvailabilityResponsesView.copy";
 import type { Trip } from "@/lib/types/trip";
+import type { TripAvailability } from "@/lib/types/trip-availability";
 import type { UnavailableRange } from "@/lib/types/unavailable-range";
 
 afterEach(() => {
@@ -25,6 +29,17 @@ function makeTrip(overrides: Partial<Trip> = {}): Trip {
   };
 }
 
+function makeTripAvailability(
+  overrides: Partial<TripAvailability> = {},
+): TripAvailability {
+  return {
+    uid: "uid-1",
+    tripId: "trip-1",
+    availableDates: [],
+    ...overrides,
+  };
+}
+
 function makeRange(
   overrides: Partial<UnavailableRange> = {},
 ): UnavailableRange {
@@ -38,135 +53,161 @@ function makeRange(
   };
 }
 
-describe("AvailabilityPageView — loading state", () => {
+function renderView(overrides: Partial<AvailabilityPageViewProps> = {}) {
+  return render(
+    <AvailabilityPageView
+      trip={makeTrip()}
+      currentUid="uid-1"
+      availability={[]}
+      members={[]}
+      currentUserTrips={[]}
+      currentUserRanges={[]}
+      isLoading={false}
+      isError={false}
+      saveStatus="idle"
+      onSaveMyDates={vi.fn()}
+      {...overrides}
+    />,
+  );
+}
+
+describe("AvailabilityPageView — page states", () => {
   it("renders the loading text when isLoading is true", () => {
-    render(
-      <AvailabilityPageView
-        trip={undefined}
-        currentUserTrips={[]}
-        currentUserRanges={[]}
-        isLoading={true}
-        isError={false}
-      />,
-    );
+    renderView({ trip: undefined, isLoading: true });
     expect(screen.getByText(AVAILABILITY_PAGE_COPY.loadingText)).toBeDefined();
   });
-});
 
-describe("AvailabilityPageView — error state", () => {
   it("renders the error text when isError is true", () => {
-    render(
-      <AvailabilityPageView
-        trip={undefined}
-        currentUserTrips={[]}
-        currentUserRanges={[]}
-        isLoading={false}
-        isError={true}
-      />,
-    );
+    renderView({ trip: undefined, isError: true });
     expect(screen.getByText(AVAILABILITY_PAGE_COPY.errorText)).toBeDefined();
   });
-});
 
-describe("AvailabilityPageView — not-found state", () => {
-  it("renders the not-found text when trip is undefined and not loading/erroring", () => {
-    render(
-      <AvailabilityPageView
-        trip={undefined}
-        currentUserTrips={[]}
-        currentUserRanges={[]}
-        isLoading={false}
-        isError={false}
-      />,
-    );
+  it("renders the not-found text when trip is undefined", () => {
+    renderView({ trip: undefined });
     expect(screen.getByText(AVAILABILITY_PAGE_COPY.notFoundText)).toBeDefined();
   });
 });
 
-describe("AvailabilityPageView — heatmap rendering", () => {
-  it("renders one date cell per day in the trip's date range", () => {
-    render(
-      <AvailabilityPageView
-        trip={makeTrip()}
-        currentUserTrips={[]}
-        currentUserRanges={[]}
-        isLoading={false}
-        isError={false}
-      />,
+describe("AvailabilityPageView — group heatmap uses saved availability", () => {
+  it("counts every member who marked a date as available", () => {
+    renderView({
+      availability: [
+        makeTripAvailability({
+          uid: "uid-1",
+          availableDates: ["2025-06-10", "2025-06-11"],
+        }),
+        makeTripAvailability({ uid: "uid-2", availableDates: ["2025-06-10"] }),
+      ],
+    });
+    expect(screen.getByTestId("avail-cell-2025-06-10").textContent).toContain(
+      "2/3",
     );
-    // Trip Jun 10–13 → 4 cells
-    expect(screen.getByTestId("avail-cell-2025-06-10")).toBeDefined();
-    expect(screen.getByTestId("avail-cell-2025-06-11")).toBeDefined();
-    expect(screen.getByTestId("avail-cell-2025-06-12")).toBeDefined();
-    expect(screen.getByTestId("avail-cell-2025-06-13")).toBeDefined();
   });
 
-  it("renders the legend section once data is loaded", () => {
-    render(
-      <AvailabilityPageView
-        trip={makeTrip()}
-        currentUserTrips={[]}
-        currentUserRanges={[]}
-        isLoading={false}
-        isError={false}
-      />,
+  it("treats a date nobody marked as zero free", () => {
+    renderView({
+      availability: [
+        makeTripAvailability({ uid: "uid-2", availableDates: ["2025-06-10"] }),
+      ],
+    });
+    expect(screen.getByTestId("avail-cell-2025-06-13").textContent).toContain(
+      "0/3",
     );
-    expect(
-      screen.getByText(SCREEN_AVAILABILITY_COPY.legendAllFree),
-    ).toBeDefined();
   });
 
-  it("renders the best-windows section heading once data is loaded", () => {
-    render(
-      <AvailabilityPageView
-        trip={makeTrip()}
-        currentUserTrips={[]}
-        currentUserRanges={[]}
-        isLoading={false}
-        isError={false}
-      />,
+  it("ignores availability from someone who is no longer a member", () => {
+    renderView({
+      availability: [
+        makeTripAvailability({
+          uid: "uid-gone",
+          availableDates: ["2025-06-10"],
+        }),
+      ],
+    });
+    expect(screen.getByTestId("avail-cell-2025-06-10").textContent).toContain(
+      "0/3",
     );
+  });
+
+  it("names members who have not responded", () => {
+    renderView({
+      availability: [makeTripAvailability({ uid: "uid-1" })],
+      members: [
+        { uid: "uid-1", displayName: "Alex" },
+        { uid: "uid-2", displayName: "Jordan" },
+        { uid: "uid-3", displayName: "Morgan" },
+      ],
+    });
+    expect(screen.getByTestId("availability-responses").textContent).toContain(
+      `${AVAILABILITY_RESPONSES_COPY.waitingOnPrefix}Jordan, Morgan`,
+    );
+  });
+
+  it("marks a date as conflicting when a personal block overlaps another trip", () => {
+    renderView({
+      currentUserTrips: [makeTrip({ tripId: "trip-other" })],
+      currentUserRanges: [makeRange()],
+    });
     expect(
-      screen.getByText(SCREEN_AVAILABILITY_COPY.bestWindowsSectionTitle),
-    ).toBeDefined();
+      screen.getByTestId("avail-cell-2025-06-11").dataset["conflict"],
+    ).toBe("true");
   });
 });
 
-describe("AvailabilityPageView — free count aggregation from current user's ranges", () => {
-  it("subtracts one from the free count on dates inside the current user's unavailable range", () => {
-    // Trip Jun 10–13, 3 members. Current user is unavailable Jun 11–12.
-    // Expected: Jun 10 = 3/3, Jun 11 = 2/3, Jun 12 = 2/3, Jun 13 = 3/3.
-    render(
-      <AvailabilityPageView
-        trip={makeTrip()}
-        currentUserTrips={[]}
-        currentUserRanges={[makeRange()]}
-        isLoading={false}
-        isError={false}
-      />,
-    );
-    const cellInBlock = screen.getByTestId("avail-cell-2025-06-11");
-    // The free-count label format is "free/total"
-    expect(cellInBlock.textContent).toContain("2/3");
-
-    const cellOutsideBlock = screen.getByTestId("avail-cell-2025-06-10");
-    expect(cellOutsideBlock.textContent).toContain("3/3");
+describe("AvailabilityPageView — my availability", () => {
+  it("shows the viewer's saved dates as selected", () => {
+    renderView({
+      availability: [
+        makeTripAvailability({ uid: "uid-1", availableDates: ["2025-06-12"] }),
+      ],
+    });
+    expect(
+      screen.getByTestId("avail-input-cell-2025-06-12").dataset["mine"],
+    ).toBe("true");
   });
-});
 
-describe("AvailabilityPageView — conflict overlay for current user", () => {
-  it("marks a date as conflicting when the user has a personal block overlapping the trip", () => {
-    // Personal block Jun 11–12 overlaps trip Jun 10–13 → conflicts on those dates.
-    render(
-      <AvailabilityPageView
-        trip={makeTrip()}
-        currentUserTrips={[makeTrip()]}
-        currentUserRanges={[makeRange()]}
-        isLoading={false}
-        isError={false}
-      />,
+  it("saves the viewer's dates with a tapped date added", () => {
+    const onSaveMyDates = vi.fn();
+    renderView({
+      availability: [
+        makeTripAvailability({ uid: "uid-1", availableDates: ["2025-06-12"] }),
+      ],
+      onSaveMyDates,
+    });
+    const cell = screen.getByTestId("avail-input-cell-2025-06-10");
+    fireEvent.pointerDown(cell);
+    fireEvent.pointerUp(cell);
+    expect(onSaveMyDates).toHaveBeenCalledWith(["2025-06-10", "2025-06-12"]);
+  });
+
+  it("saves the viewer's dates with a tapped selected date removed", () => {
+    const onSaveMyDates = vi.fn();
+    renderView({
+      availability: [
+        makeTripAvailability({
+          uid: "uid-1",
+          availableDates: ["2025-06-10", "2025-06-12"],
+        }),
+      ],
+      onSaveMyDates,
+    });
+    const cell = screen.getByTestId("avail-input-cell-2025-06-12");
+    fireEvent.pointerDown(cell);
+    fireEvent.pointerUp(cell);
+    expect(onSaveMyDates).toHaveBeenCalledWith(["2025-06-10"]);
+  });
+
+  it("shows the save error message when a save fails", () => {
+    renderView({ saveStatus: "error" });
+    expect(screen.getByTestId("availability-save-status").textContent).toBe(
+      AVAILABILITY_PAGE_COPY.saveErrorText,
     );
-    const cell = screen.getByTestId("avail-cell-2025-06-11");
-    expect(cell.dataset["conflict"]).toBe("true");
+  });
+
+  it("shows the saving message while a save is in flight", () => {
+    renderView({ saveStatus: "saving" });
+    expect(screen.getByTestId("availability-save-status").textContent).toBe(
+      AVAILABILITY_PAGE_COPY.savingText,
+    );
   });
 });
