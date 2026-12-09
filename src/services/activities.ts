@@ -140,9 +140,9 @@ export async function updateActivityProposal(
     });
 
     const removals = Object.fromEntries(
-      OPTIONAL_PROPOSAL_FIELDS.filter((field) => input[field] === undefined).map(
-        (field) => [field, FieldValue.delete()],
-      ),
+      OPTIONAL_PROPOSAL_FIELDS.filter(
+        (field) => input[field] === undefined,
+      ).map((field) => [field, FieldValue.delete()]),
     );
     transaction.update(activityRef, {
       ...removals,

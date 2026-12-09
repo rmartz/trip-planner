@@ -27,7 +27,7 @@ const proposalInputSchema = z
       })
       .refine(
         ({ max, min }) => min === undefined || max === undefined || min <= max,
-        { message: "groupSize.min must not exceed groupSize.max" },
+        { error: "groupSize.min must not exceed groupSize.max" },
       )
       .optional(),
     costPerPerson: z.number().nonnegative().optional(),

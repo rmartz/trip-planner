@@ -14,8 +14,8 @@ import { tallyYesMaybeNo } from "@/lib/polls/tally";
 import type { InterestVote } from "@/lib/types/interest-vote";
 import {
   PollBallotType,
-  PollStatus,
   type PollOption,
+  PollStatus,
   type PollWithTally,
 } from "@/lib/types/poll";
 import { NotFoundError } from "./errors";
@@ -74,8 +74,10 @@ export async function addActivityPollOption(
   }
   const poll = firebaseToPoll(pollSnap.id, args.tripId, pollSnap.data() ?? {});
   transaction.update(pollRef, {
-    options: pollToFirebase({ ...poll, options: [...poll.options, args.option] })
-      .options,
+    options: pollToFirebase({
+      ...poll,
+      options: [...poll.options, args.option],
+    }).options,
   });
 }
 
@@ -94,7 +96,11 @@ export async function prepareActivityPollRelabel(
   const pollSnap = await transaction.get(pollRef);
   return (optionId, label) => {
     if (!pollSnap.exists) return;
-    const poll = firebaseToPoll(pollSnap.id, args.tripId, pollSnap.data() ?? {});
+    const poll = firebaseToPoll(
+      pollSnap.id,
+      args.tripId,
+      pollSnap.data() ?? {},
+    );
     const options = poll.options.map((option) =>
       option.optionId === optionId ? { ...option, label } : option,
     );

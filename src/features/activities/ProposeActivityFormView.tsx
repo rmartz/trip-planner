@@ -18,6 +18,14 @@ export interface ProposeActivityFormViewProps {
   onSubmit: (input: ActivityProposalInput) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
+  /** Prefills the form to edit an existing proposal. */
+  initialValues?: ActivityProposalInput;
+  /** Shown under the buttons when saving failed. */
+  submitError?: string;
+}
+
+function numberField(value: number | undefined): string {
+  return value !== undefined ? String(value) : "";
 }
 
 const TIME_OF_DAY_OPTIONS: { value: TimeOfDaySlot; label: string }[] = [
@@ -51,18 +59,35 @@ export function ProposeActivityFormView({
   onSubmit,
   onCancel,
   isSubmitting = false,
+  initialValues,
+  submitError,
 }: ProposeActivityFormViewProps) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [durationMinutes, setDurationMinutes] = useState("60");
-  const [selectedSlots, setSelectedSlots] = useState<TimeOfDaySlot[]>([]);
-  const [slotType, setSlotType] = useState<TimeOfDaySlotType>(
-    TimeOfDaySlotType.PreferredIn,
+  const isEdit = initialValues !== undefined;
+  const [name, setName] = useState(initialValues?.name ?? "");
+  const [description, setDescription] = useState(
+    initialValues?.description ?? "",
   );
-  const [groupSizeMin, setGroupSizeMin] = useState("");
-  const [groupSizeMax, setGroupSizeMax] = useState("");
-  const [costPerPerson, setCostPerPerson] = useState("");
-  const [transport, setTransport] = useState<TransportationMode | "">("");
+  const [durationMinutes, setDurationMinutes] = useState(
+    numberField(initialValues?.estimatedDurationMinutes ?? 60),
+  );
+  const [selectedSlots, setSelectedSlots] = useState<TimeOfDaySlot[]>(
+    initialValues?.timeOfDaySlot?.slots ?? [],
+  );
+  const [slotType, setSlotType] = useState<TimeOfDaySlotType>(
+    initialValues?.timeOfDaySlot?.type ?? TimeOfDaySlotType.PreferredIn,
+  );
+  const [groupSizeMin, setGroupSizeMin] = useState(
+    numberField(initialValues?.groupSize?.min),
+  );
+  const [groupSizeMax, setGroupSizeMax] = useState(
+    numberField(initialValues?.groupSize?.max),
+  );
+  const [costPerPerson, setCostPerPerson] = useState(
+    numberField(initialValues?.costPerPerson),
+  );
+  const [transport, setTransport] = useState<TransportationMode | "">(
+    initialValues?.transportationRequired ?? "",
+  );
   const [nameError, setNameError] = useState<string | undefined>();
   const [durationError, setDurationError] = useState<string | undefined>();
 
@@ -122,7 +147,9 @@ export function ProposeActivityFormView({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-4">
       <h2 className="text-lg font-semibold">
-        {SCREEN_ACTIVITIES_COPY.proposalFormTitle}
+        {isEdit
+          ? SCREEN_ACTIVITIES_COPY.editFormTitle
+          : SCREEN_ACTIVITIES_COPY.proposalFormTitle}
       </h2>
 
       <div className="flex flex-col gap-1.5">
@@ -290,12 +317,19 @@ export function ProposeActivityFormView({
 
       <div className="flex gap-2 pt-2">
         <Button type="submit" disabled={isSubmitting}>
-          {SCREEN_ACTIVITIES_COPY.submitButton}
+          {isEdit
+            ? SCREEN_ACTIVITIES_COPY.saveButton
+            : SCREEN_ACTIVITIES_COPY.submitButton}
         </Button>
         <Button type="button" variant="outline" onClick={onCancel}>
           {SCREEN_ACTIVITIES_COPY.cancelButton}
         </Button>
       </div>
+      {submitError !== undefined && (
+        <p role="alert" className="text-sm text-destructive">
+          {submitError}
+        </p>
+      )}
     </form>
   );
 }

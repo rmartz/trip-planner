@@ -358,7 +358,7 @@ describe("ActivitiesTripPageView — planner role: by-name inset visible", () =>
     ).toBeDefined();
   });
 
-  it("does not show vote buttons when role is planner", () => {
+  it("shows vote buttons alongside the breakdown for planners", () => {
     render(
       <ActivitiesTripPageView
         proposals={[makeProposal({ proposalId: "p-1" })]}
@@ -368,9 +368,9 @@ describe("ActivitiesTripPageView — planner role: by-name inset visible", () =>
         onVote={vi.fn()}
       />,
     );
-    expect(screen.queryByRole("button", { name: "Yes" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Maybe" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "No" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Yes" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Maybe" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "No" })).toBeDefined();
   });
 });
 

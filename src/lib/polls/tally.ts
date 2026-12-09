@@ -20,7 +20,11 @@ export function tallyYesMaybeNo(
   ballots: YesMaybeNoBallot[],
 ): YesMaybeNoOptionTally[] {
   return options.map(({ optionId }) => {
-    const voters = { yes: [] as string[], maybe: [] as string[], no: [] as string[] };
+    const voters = {
+      yes: [] as string[],
+      maybe: [] as string[],
+      no: [] as string[],
+    };
     for (const ballot of ballots) {
       const vote = ballot.votes[optionId];
       if (vote !== undefined) voters[vote].push(ballot.uid);

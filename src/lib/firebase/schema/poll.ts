@@ -8,9 +8,7 @@ import { toDate, toEnumWithDefault } from "./helpers";
 const pollOptionSchema = z.object({
   optionId: z.string(),
   label: z.string(),
-  subject: z
-    .object({ type: z.literal("activity"), id: z.string() })
-    .optional(),
+  subject: z.object({ type: z.literal("activity"), id: z.string() }).optional(),
 });
 
 function toPollOptions(value: unknown): PollOption[] {

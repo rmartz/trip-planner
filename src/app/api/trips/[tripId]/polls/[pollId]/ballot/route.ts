@@ -18,7 +18,7 @@ const ballotBodySchema = z.object({
   votes: z
     .record(z.string().min(1), z.enum(InterestVote))
     .refine((votes) => Object.keys(votes).length > 0, {
-      message: "votes must not be empty",
+      error: "votes must not be empty",
     }),
 });
 
