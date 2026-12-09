@@ -12,8 +12,6 @@ the repo's conventions. Return here from the
   `deployment/schema.yml`.
 - [migrate-member-uids](migrate-member-uids.md) — backfill the `memberUids`
   array on trip documents.
-- [backfill-transport-gap-count](backfill-transport-gap-count.md) — backfill the
-  computed `transportGapCount` field on trip documents.
 - [seed-test-profiles](seed-test-profiles.md) — idempotent seeder for the
   synthetic debug-auth profiles in the staging Firebase project.
 - [seed-emulators](seed-emulators.md) — wipe the local Firebase emulators and

@@ -2,9 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { AppShell } from "@/features/nav";
-import { useTransportSummaries } from "@/features/transport";
 import { useTrip } from "@/features/trips";
-import { computeTransportGapCount } from "@/lib/trips/transport";
 import { TripOverviewPageView } from "./TripOverviewPageView";
 
 export default function TripOverviewPage() {
@@ -13,17 +11,6 @@ export default function TripOverviewPage() {
   const tripId = params.tripId;
 
   const { data: trip, isLoading, isError } = useTrip(tripId);
-  const {
-    data: summariesData,
-    isError: isSummariesError,
-    isLoading: isSummariesLoading,
-  } = useTransportSummaries(tripId);
-
-  const transportGapCount =
-    !isSummariesError && !isSummariesLoading && summariesData !== undefined
-      ? computeTransportGapCount(summariesData.summaries)
-      : undefined;
-
   return (
     <AppShell
       header={{
@@ -39,7 +26,7 @@ export default function TripOverviewPage() {
         isLoading={isLoading}
         isError={isError}
         lodgingGapCount={trip?.gapCount}
-        transportGapCount={transportGapCount}
+        transportGapCount={trip?.transportGapCount}
       />
     </AppShell>
   );

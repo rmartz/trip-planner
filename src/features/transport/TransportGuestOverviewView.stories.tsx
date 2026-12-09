@@ -1,54 +1,39 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
-import type { Leg } from "@/lib/types/trip";
 import {
-  type TransportGuestLegSummary,
+  type TransportGuestDirectionSummary,
   TransportGuestOverviewView,
   type TransportSeatOffer,
 } from "./TransportGuestOverviewView";
 
-function makeLeg(overrides: Partial<Leg> = {}): Leg {
-  return {
-    legId: "leg-1",
-    tripId: "trip-1",
-    fromStopId: "stop-1",
-    toStopId: "stop-2",
-    name: "Austin → Wimberley",
-    order: 0,
-    memberUids: ["uid-1"],
-    isActive: true,
-    ...overrides,
-  };
-}
-
-function makeSeatOffer(
+function makeOffer(
   overrides: Partial<TransportSeatOffer> = {},
 ): TransportSeatOffer {
   return {
-    offerId: "offer-1",
     driverName: "Marco",
-    driverUid: "driver-uid-1",
-    routeName: "Marco's car",
-    seatCount: 3,
+    driverUid: "driver-1",
+    routeName: "Coast road",
+    seatsLeft: 3,
+    status: "pending",
     ...overrides,
   };
 }
 
-function makeLegSummary(
-  overrides: Partial<TransportGuestLegSummary> = {},
-): TransportGuestLegSummary {
-  return {
-    leg: makeLeg(),
-    offers: [makeSeatOffer()],
-    ...overrides,
-  };
+function makeDirection(
+  overrides: Partial<TransportGuestDirectionSummary> = {},
+): TransportGuestDirectionSummary {
+  return { direction: "there", offers: [makeOffer()], ...overrides };
 }
 
 const meta: Meta<typeof TransportGuestOverviewView> = {
   component: TransportGuestOverviewView,
   args: {
-    legs: [makeLegSummary()],
+    directions: [
+      makeDirection(),
+      makeDirection({ direction: "home", offers: [] }),
+    ],
     onClaimSeat: fn(),
+    onDeclineSeat: fn(),
   },
 };
 
@@ -56,54 +41,47 @@ export default meta;
 
 type Story = StoryObj<typeof TransportGuestOverviewView>;
 
-export const Default: Story = {};
+export const PendingOffer: Story = {};
 
-export const MultipleOffers: Story = {
+export const Riding: Story = {
   args: {
-    legs: [
-      makeLegSummary({
-        offers: [
-          makeSeatOffer({
-            offerId: "offer-1",
-            driverName: "Marco",
-            routeName: "Marco's car",
-            seatCount: 3,
-          }),
-          makeSeatOffer({
-            offerId: "offer-2",
-            driverName: "Tara",
-            driverUid: "driver-uid-2",
-            routeName: "Tara's SUV",
-            seatCount: 5,
-          }),
-        ],
-      }),
+    directions: [
+      makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+      makeDirection({ direction: "home", offers: [] }),
     ],
   },
 };
 
-export const MultipleLegs: Story = {
+export const CarFull: Story = {
   args: {
-    legs: [
-      makeLegSummary({
-        leg: makeLeg({ legId: "l1", name: "Austin → Wimberley" }),
+    directions: [makeDirection({ offers: [makeOffer({ seatsLeft: 0 })] })],
+  },
+};
+
+export const MultipleOffers: Story = {
+  args: {
+    directions: [
+      makeDirection({
+        offers: [
+          makeOffer(),
+          makeOffer({
+            driverName: "Priya",
+            driverUid: "driver-2",
+            routeName: "",
+            seatsLeft: 1,
+          }),
+        ],
       }),
-      makeLegSummary({
-        leg: makeLeg({ legId: "l2", name: "Wimberley → San Antonio" }),
-        offers: [],
-      }),
+      makeDirection({ direction: "home" }),
     ],
   },
 };
 
 export const NoOffers: Story = {
   args: {
-    legs: [makeLegSummary({ offers: [] })],
-  },
-};
-
-export const Empty: Story = {
-  args: {
-    legs: [],
+    directions: [
+      makeDirection({ offers: [] }),
+      makeDirection({ direction: "home", offers: [] }),
+    ],
   },
 };

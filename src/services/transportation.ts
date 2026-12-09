@@ -1,230 +1,143 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { firebaseToTransportationEntry } from "@/lib/firebase/schema/transportation";
 import {
+  computeTransportSummary,
+  countRiders,
+  type TransportDirectionSummary,
+} from "@/lib/trips/transport";
+import {
+  TRANSPORT_DIRECTIONS,
   type TransportationEntry,
   TransportationStatus,
-  type TransportCarOffer,
-  type TransportLegDemand,
-  TransportOfferVisibility,
 } from "@/lib/types/transportation";
-import { NotFoundError } from "./errors";
-import { getLegById } from "./legs";
-import { writeNotificationsForTransportOffer } from "./notify-offer";
+import { TripRole } from "@/lib/types/trip";
+import { PlannerOnlyError } from "./errors";
+import { getTripRefForMember } from "./lodging-overview";
 
+type DocumentReference = FirebaseFirestore.DocumentReference;
+
+/** Direction-keyed entries for the trip; legacy leg-keyed docs are skipped. */
 export async function getTransportationEntriesForTrip(
   tripId: string,
 ): Promise<TransportationEntry[]> {
-  const db = getAdminFirestore();
-  const snapshot = await db
+  const snapshot = await getAdminFirestore()
     .collection("trips")
     .doc(tripId)
     .collection("transportation")
     .get();
-  return snapshot.docs.map((doc) => {
-    const data = doc.data();
-    return firebaseToTransportationEntry(
-      doc.id,
-      data["legId"] as string,
-      data["uid"] as string,
-      data,
+  return snapshot.docs
+    .map((doc) => firebaseToTransportationEntry(doc.id, doc.data()))
+    .filter((entry): entry is TransportationEntry => entry !== undefined);
+}
+
+/** Account and non-account member ids: everyone transport demand counts. */
+async function getTripMemberIds(tripRef: DocumentReference) {
+  const [members, nonAccountMembers] = await Promise.all([
+    tripRef.collection("members").get(),
+    tripRef.collection("nonAccountMembers").get(),
+  ]);
+  return {
+    memberIds: [...members.docs, ...nonAccountMembers.docs].map(
+      (doc) => doc.id,
+    ),
+    nonAccountMemberIds: nonAccountMembers.docs.map((doc) => doc.id),
+  };
+}
+
+/** Recomputes the trip's `transportGapCount`: both directions' gaps summed. */
+export async function recomputeTransportGapCount(
+  tripRef: DocumentReference,
+): Promise<void> {
+  const [{ memberIds }, entries] = await Promise.all([
+    getTripMemberIds(tripRef),
+    getTransportationEntriesForTrip(tripRef.id),
+  ]);
+  const transportGapCount = TRANSPORT_DIRECTIONS.reduce(
+    (total, direction) =>
+      total + computeTransportSummary(direction, memberIds, entries).gapCount,
+    0,
+  );
+  await tripRef.update({ transportGapCount });
+}
+
+export interface MemberTransport {
+  entries: TransportationEntry[];
+  /** Free seats per visible driver entry, keyed by entry id. */
+  seatsLeftByEntryId: Record<string, number>;
+}
+
+/**
+ * What a member sees: their own entries, plus the drivers who offered them a
+ * seat (while they need a ride) or whose car they're riding in, with each
+ * driver's free seats.
+ */
+export async function getTransportForMember(
+  uid: string,
+  tripId: string,
+): Promise<MemberTransport> {
+  await getTripRefForMember(uid, tripId);
+  const entries = await getTransportationEntriesForTrip(tripId);
+  const own = entries.filter((entry) => entry.uid === uid);
+  const visibleDrivers = entries.filter((driver) => {
+    if (driver.status !== TransportationStatus.DrivingWithSeats) return false;
+    const mine = own.find((entry) => entry.direction === driver.direction);
+    return (
+      mine?.ridingWithUid === driver.uid ||
+      (mine?.status === TransportationStatus.NeedTransportation &&
+        (driver.offeredToUids ?? []).includes(uid))
     );
   });
-}
-
-export { resolveDisplayNames as resolveDriverDisplayNames } from "./members";
-
-export function computeLegSummary(
-  memberUids: string[],
-  entries: TransportationEntry[],
-  displayNameByUid: Record<string, string | undefined>,
-): { demand: TransportLegDemand; supply: TransportCarOffer[] } {
-  const memberUidSet = new Set(memberUids);
-  const memberEntries = entries.filter((e) => memberUidSet.has(e.uid));
-  const entryUids = new Set(memberEntries.map((e) => e.uid));
-
-  const demand: TransportLegDemand = {
-    driving: 0,
-    needRide: 0,
-    noReply: memberUids.filter((uid) => !entryUids.has(uid)).length,
-    skipLeg: 0,
-  };
-
-  for (const entry of memberEntries) {
-    if (
-      entry.status === TransportationStatus.Driving ||
-      entry.status === TransportationStatus.DrivingWithSeats
-    ) {
-      demand.driving++;
-    } else if (entry.status === TransportationStatus.NeedTransportation) {
-      demand.needRide++;
-    } else if (entry.status === TransportationStatus.FlyingOrOther) {
-      demand.skipLeg++;
-    }
-  }
-
-  const ridersPerDriverUid = new Map<string, number>();
-  for (const entry of memberEntries) {
-    if (
-      entry.status === TransportationStatus.RidingWith &&
-      entry.ridingWithUid !== undefined
-    ) {
-      ridersPerDriverUid.set(
-        entry.ridingWithUid,
-        (ridersPerDriverUid.get(entry.ridingWithUid) ?? 0) + 1,
-      );
-    }
-  }
-
-  const supply: TransportCarOffer[] = memberEntries
-    .filter((e) => e.status === TransportationStatus.DrivingWithSeats)
-    .map((e) => {
-      const inviteeCount = ridersPerDriverUid.get(e.uid) ?? 0;
-      return {
-        driverName: displayNameByUid[e.uid] ?? e.uid,
-        ...(inviteeCount > 0 ? { inviteeCount } : {}),
-        routeName: e.routeName,
-        seatCount: Math.max((e.seatCount ?? 0) - inviteeCount, 0),
-        visibility:
-          inviteeCount > 0
-            ? TransportOfferVisibility.InviteOnly
-            : TransportOfferVisibility.Public,
-      };
-    });
-
-  return { demand, supply };
-}
-
-export interface SeatOfferCandidates {
-  candidateUids: string[];
-  offeredToUids: string[];
-}
-
-export async function getSeatOfferCandidates(
-  driverUid: string,
-  tripId: string,
-  legId: string,
-): Promise<SeatOfferCandidates> {
-  const { data } = await getSeatOfferingEntry(driverUid, tripId, legId);
-  const candidateUids = await getEligibleOffereeUids(driverUid, tripId, legId);
-
   return {
-    candidateUids: Array.from(candidateUids),
-    offeredToUids: getOfferedUidsFromEntry(data).filter((uid) =>
-      candidateUids.has(uid),
+    // Other members' offers stay private: a driver's entry shows only
+    // whether this member was offered a seat.
+    entries: [
+      ...own,
+      ...visibleDrivers.map((driver) => ({
+        ...driver,
+        offeredToUids: (driver.offeredToUids ?? []).filter((id) => id === uid),
+      })),
+    ],
+    seatsLeftByEntryId: Object.fromEntries(
+      visibleDrivers.map((driver) => [
+        driver.entryId,
+        Math.max(
+          0,
+          (driver.seatCount ?? 0) -
+            countRiders(
+              driver.uid,
+              entries.filter((entry) => entry.direction === driver.direction),
+            ),
+        ),
+      ]),
     ),
   };
 }
 
-export async function setSeatOffer(
-  driverUid: string,
-  tripId: string,
-  legId: string,
-  offeredToUids: string[],
-): Promise<void> {
-  const { ref, data } = await getSeatOfferingEntry(driverUid, tripId, legId);
-  const previousOfferedUids = new Set(getOfferedUidsFromEntry(data));
-
-  const uniqueOfferedUids = Array.from(new Set(offeredToUids));
-  const eligibleOffereeUids = await getEligibleOffereeUids(
-    driverUid,
-    tripId,
-    legId,
-  );
-
-  if (!uniqueOfferedUids.every((uid) => eligibleOffereeUids.has(uid))) {
-    throw new Error(
-      "All offered guests must be trip members who need transportation for this leg.",
-    );
-  }
-
-  await ref.update({
-    offeredToUids: uniqueOfferedUids,
-    updatedAt: FieldValue.serverTimestamp(),
-  });
-
-  const newlyOfferedUids = uniqueOfferedUids.filter(
-    (uid) => !previousOfferedUids.has(uid),
-  );
-  if (newlyOfferedUids.length > 0) {
-    try {
-      const leg = await getLegById(tripId, legId);
-      await writeNotificationsForTransportOffer(
-        tripId,
-        leg?.name ?? "",
-        newlyOfferedUids,
-      );
-    } catch {
-      // A notification failure must never break the seat-offer update itself.
-    }
-  }
+export interface TransportOverview {
+  directions: TransportDirectionSummary[];
+  entries: TransportationEntry[];
+  nonAccountMemberIds: string[];
 }
 
-async function getSeatOfferingEntry(
-  driverUid: string,
+/** Demand and supply for both directions, with every entry. Planners only. */
+export async function getTransportOverview(
+  uid: string,
   tripId: string,
-  legId: string,
-): Promise<{
-  ref: FirebaseFirestore.DocumentReference;
-  data: Record<string, unknown>;
-}> {
-  const db = getAdminFirestore();
-  const snapshot = await db
-    .collection("trips")
-    .doc(tripId)
-    .collection("transportation")
-    .where("legId", "==", legId)
-    .where("uid", "==", driverUid)
-    .get();
-
-  const doc = snapshot.docs[0];
-  if (!doc) {
-    throw new NotFoundError("Transportation entry not found for this driver.");
+): Promise<TransportOverview> {
+  const tripRef = await getTripRefForMember(uid, tripId);
+  const memberDoc = await tripRef.collection("members").doc(uid).get();
+  if (memberDoc.data()?.["role"] !== TripRole.Planner) {
+    throw new PlannerOnlyError();
   }
-
-  const data = doc.data();
-  if (data["status"] !== TransportationStatus.DrivingWithSeats) {
-    throw new Error(
-      "Only drivers offering seats can surface availability to guests.",
-    );
-  }
-
-  return { ref: doc.ref, data };
-}
-
-async function getEligibleOffereeUids(
-  driverUid: string,
-  tripId: string,
-  legId: string,
-): Promise<Set<string>> {
-  const db = getAdminFirestore();
-  const snapshot = await db
-    .collection("trips")
-    .doc(tripId)
-    .collection("transportation")
-    .where("legId", "==", legId)
-    .get();
-
-  return new Set(
-    snapshot.docs
-      .filter(
-        (doc) =>
-          doc.data()["status"] === TransportationStatus.NeedTransportation,
-      )
-      .map((doc) => doc.data()["uid"] as string)
-      .filter((uid) => uid !== driverUid),
-  );
-}
-
-function getOfferedUidsFromEntry(data: Record<string, unknown>): string[] {
-  const offeredToUids = data["offeredToUids"];
-
-  if (
-    !Array.isArray(offeredToUids) ||
-    !offeredToUids.every((uid): uid is string => typeof uid === "string")
-  ) {
-    return [];
-  }
-
-  return offeredToUids;
+  const [{ memberIds, nonAccountMemberIds }, entries] = await Promise.all([
+    getTripMemberIds(tripRef),
+    getTransportationEntriesForTrip(tripId),
+  ]);
+  return {
+    directions: TRANSPORT_DIRECTIONS.map((direction) =>
+      computeTransportSummary(direction, memberIds, entries),
+    ),
+    entries,
+    nonAccountMemberIds,
+  };
 }

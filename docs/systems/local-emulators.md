@@ -100,20 +100,20 @@ the seed runs, so it is always upcoming, and lasts five nights. It has:
   leave early (see [member stays](single-destination-trips.md#member-stays));
 - one stop, Seattle, with its lodging records, including a host with spare
   capacity who invited two guests and a guest who still needs a place;
+- transport for both directions (see [transport](transport.md)): getting
+  there, Sam drives with seats, Taylor rides along and Jordan has a seat
+  offer; heading home, Jordan still needs a ride, so the stored transport gap
+  is 1;
 - five proposed activities, one of them pinned;
 - four expenses using even and custom splits, one linked to the stop;
 - availability for three members, a catalog destination attached to the stop,
   two unread notifications for Jordan (with the matching unread count in
   Realtime Database) and a read one for Morgan.
 
-It seeds no transport entries: today they hang off a leg (`legId`), and
-transport is moving to a trip-level model (#679). Add transport seed data once
-that lands.
-
 `memberUids` is identical on the trip, member and stop documents, per the
 [memberUids fan-out invariant](member-uids-fan-out.md). `src/server/dev-seed`
-specs assert this, along with the single stop and the absence of legs and
-transport entries.
+specs assert this, along with the single stop, the absence of legs, and that
+the trip's stored `transportGapCount` matches the seeded transport entries.
 
 ## Relation to debug auth
 

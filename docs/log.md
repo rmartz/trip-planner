@@ -7,6 +7,11 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-08** — Added the [Transport There and Home](systems/transport.md)
+  System page (#679): transport keyed by trip and direction instead of leg,
+  seat offers and claims, and per-direction gap counts. Removed the
+  leg-based `backfill-transport-gap-count` Script page with its script, and
+  noted the seeded transport in [local emulators](systems/local-emulators.md).
 - **2026-12-08** — Added the
   [Lodging Status, Offers and Gap Count](systems/lodging.md) System page
   (#679): guest self-entry, host offers, accept/decline, Planner demand and
