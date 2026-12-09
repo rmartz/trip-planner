@@ -2,67 +2,29 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { LodgingGuestOfferStatus } from "@/features/lodging/LodgingGuestOverviewView";
 import { LodgingStatus } from "@/lib/types/lodging";
 import { type Stop, TripRole } from "@/lib/types/trip";
 
 vi.mock("react", async () => {
   const actual = await vi.importActual<typeof import("react")>("react");
-
-  return {
-    ...actual,
-    use: () => ({ tripId: "trip-1" }),
-  };
+  return { ...actual, use: () => ({ tripId: "trip-1" }) };
 });
 
-vi.mock("@/hooks/use-auth", () => ({
-  useAuth: vi.fn(),
-}));
-
-vi.mock("@/hooks/use-stops", () => ({
-  useStops: vi.fn(),
-}));
-
-vi.mock("@/features/trips/use-trip-members", () => ({
-  tripMembersQueryOptions: vi.fn(() => ({
-    queryFn: vi.fn(),
-    queryKey: ["trip-members", "trip-1"],
-  })),
-}));
-
-vi.mock("@/features/lodging/use-stop-lodging", () => ({
-  stopLodgingQueryOptions: vi.fn((_tripId: string, stopId: string) => ({
-    queryFn: vi.fn(),
-    queryKey: ["lodging", "trip-1", stopId],
-  })),
-}));
+vi.mock("@/hooks/use-auth", () => ({ useAuth: vi.fn() }));
+vi.mock("@/hooks/use-stops", () => ({ useStops: vi.fn() }));
 
 vi.mock("@/features/nav/AppShell", () => ({
   AppShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ back: vi.fn() }),
-}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn() }) }));
 
-const guestOverviewSpy = vi.fn();
-
-vi.mock("@/features/lodging/LodgingGuestOverviewView", () => ({
-  LodgingGuestOfferStatus: {
-    Accepted: "accepted",
-    Declined: "declined",
-    Pending: "pending",
+const viewSpy = vi.fn();
+vi.mock("./LodgingPageView", () => ({
+  LodgingPageView: (props: Record<string, unknown>) => {
+    viewSpy(props);
+    return <div>{props["hostPicker"] as ReactNode}</div>;
   },
-  LodgingGuestOverviewView: (props: unknown) => {
-    guestOverviewSpy(props);
-    return <div data-testid="lodging-guest-overview" />;
-  },
-}));
-
-vi.mock("@/features/lodging/LodgingPlannerOverviewView", () => ({
-  LodgingPlannerOverviewView: () => (
-    <div data-testid="lodging-planner-overview" />
-  ),
 }));
 
 vi.mock("@/features/lodging/LodgingHostGuestPicker", () => ({
@@ -75,135 +37,85 @@ vi.mock("@tanstack/react-query", async () => {
   const actual = await vi.importActual<typeof import("@tanstack/react-query")>(
     "@tanstack/react-query",
   );
-
-  return {
-    ...actual,
-    useQueries: vi.fn(),
-    useQuery: vi.fn(),
-  };
+  return { ...actual, useQuery: vi.fn() };
 });
 
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useStops } from "@/hooks/use-stops";
 import LodgingPage from "./page";
-import { useQueries, useQuery } from "@tanstack/react-query";
 
 afterEach(() => {
   cleanup();
-  guestOverviewSpy.mockReset();
   vi.clearAllMocks();
 });
 
-function makeStop(overrides: Partial<Stop> = {}): Stop {
-  return {
-    stopId: "stop-1",
-    tripId: "trip-1",
-    name: "Austin",
-    startDate: new Date("2025-06-01T00:00:00.000Z"),
-    endDate: new Date("2025-06-02T00:00:00.000Z"),
-    order: 0,
-    memberUids: ["uid-host", "uid-guest"],
-    ...overrides,
-  };
-}
+const STOP: Stop = {
+  endDate: new Date("2027-01-12T00:00:00.000Z"),
+  memberUids: ["uid-host", "uid-guest"],
+  name: "Seattle",
+  order: 0,
+  startDate: new Date("2027-01-07T00:00:00.000Z"),
+  stopId: "stop-1",
+  tripId: "trip-1",
+};
 
-function renderWithQueryClient() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
+function setup(uid: string, records: unknown[], role = TripRole.Guest) {
+  vi.mocked(useAuth).mockReturnValue({ user: { uid } } as never);
+  vi.mocked(useStops).mockReturnValue({
+    data: { role, stops: [STOP] },
+  } as never);
+  vi.mocked(useQuery).mockImplementation(((options: {
+    queryKey: readonly unknown[];
+  }) => {
+    const key = options.queryKey[0];
+    if (key === "lodging") return { data: records };
+    if (key === "trip-members") {
+      return { data: [{ displayName: "Sam", uid: "uid-host" }] };
+    }
+    return { data: undefined };
+  }) as never);
 
-  return render(
-    <QueryClientProvider client={queryClient}>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
       <LodgingPage params={Promise.resolve({ tripId: "trip-1" })} />
     </QueryClientProvider>,
   );
 }
 
+function lastViewProps() {
+  return viewSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+}
+
 describe("LodgingPage", () => {
-  it("renders a host guest picker for stops where the current user has secured capacity", () => {
-    vi.mocked(useAuth).mockReturnValue({
-      loading: false,
-      profile: undefined,
-      user: { uid: "uid-host" },
-    } as never);
-    vi.mocked(useStops).mockReturnValue({
-      data: {
-        role: TripRole.Guest,
-        stops: [makeStop()],
-      },
-    } as never);
-    vi.mocked(useQuery).mockReturnValue({
-      data: [],
-    } as never);
-    vi.mocked(useQueries).mockReturnValue([
+  it("shows the host guest picker while the member is hosting", () => {
+    setup("uid-host", [
       {
-        data: [
-          {
-            uid: "uid-host",
-            stopId: "stop-1",
-            status: LodgingStatus.SecuredCapacity,
-            updatedAt: new Date("2025-06-03T00:00:00.000Z"),
-          },
-        ],
+        guestCount: 2,
+        status: LodgingStatus.SecuredCapacity,
+        stopId: "stop-1",
+        uid: "uid-host",
+        updatedAt: new Date(),
       },
-    ] as never);
-
-    renderWithQueryClient();
-
+    ]);
     expect(screen.getByTestId("picker-stop-1")).toBeDefined();
   });
 
-  it("passes visible secured-capacity offers through to the guest overview", () => {
-    vi.mocked(useAuth).mockReturnValue({
-      loading: false,
-      profile: undefined,
-      user: { uid: "uid-guest" },
-    } as never);
-    vi.mocked(useStops).mockReturnValue({
-      data: {
-        role: TripRole.Guest,
-        stops: [makeStop()],
-      },
-    } as never);
-    vi.mocked(useQuery).mockReturnValue({
-      data: [
-        {
-          uid: "uid-host",
-          displayName: "Alex",
-        },
-      ],
-    } as never);
-    vi.mocked(useQueries).mockReturnValue([
+  it("names the host a member is staying with", () => {
+    setup("uid-guest", [
       {
-        data: [
-          {
-            guestCount: 2,
-            stopId: "stop-1",
-            uid: "uid-host",
-            status: LodgingStatus.SecuredCapacity,
-            updatedAt: new Date("2025-06-03T00:00:00.000Z"),
-          },
-        ],
+        sharingWithUid: "uid-host",
+        status: LodgingStatus.SharingWith,
+        stopId: "stop-1",
+        uid: "uid-guest",
+        updatedAt: new Date(),
       },
-    ] as never);
+    ]);
+    expect(lastViewProps()["sharingWithName"]).toBe("Sam");
+  });
 
-    renderWithQueryClient();
-
-    expect(guestOverviewSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        stops: [
-          expect.objectContaining({
-            offers: [
-              expect.objectContaining({
-                bedCount: 2,
-                hostName: "Alex",
-                offerLabel: "Austin",
-                status: LodgingGuestOfferStatus.Pending,
-              }),
-            ],
-          }),
-        ],
-      }),
-    );
+  it("gives Guests no planner summary", () => {
+    setup("uid-guest", []);
+    expect(lastViewProps()["plannerSummary"]).toBeUndefined();
   });
 });

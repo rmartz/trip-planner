@@ -1,0 +1,79 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import type { OwnLodgingStatusInput } from "@/lib/trips/lodging";
+
+async function sendJson(url: string, method: string, body: unknown) {
+  const response = await fetch(url, {
+    body: JSON.stringify(body),
+    headers: { "Content-Type": "application/json" },
+    method,
+  });
+  if (!response.ok) {
+    let message = `Request failed (${String(response.status)})`;
+    try {
+      const data = (await response.json()) as { error?: string };
+      message = data.error ?? message;
+    } catch {
+      // Keep the status-based message when the body isn't JSON.
+    }
+    throw new Error(message);
+  }
+}
+
+/**
+ * Lodging writes for the current member. Each resolves once the server has
+ * saved the change and the lodging, overview and trip queries are refreshed;
+ * it rejects with the server's message on failure.
+ */
+export function useLodgingActions(tripId: string) {
+  const queryClient = useQueryClient();
+
+  async function refresh(stopId: string) {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["lodging", tripId, stopId] }),
+      queryClient.invalidateQueries({
+        queryKey: ["lodging-overview", tripId, stopId],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["lodging-invitees", tripId, stopId],
+      }),
+      queryClient.invalidateQueries({ queryKey: ["trip", tripId] }),
+    ]);
+  }
+
+  return {
+    respondToOffer: async (
+      stopId: string,
+      hostUid: string,
+      accept: boolean,
+    ) => {
+      await sendJson(
+        `/api/trips/${tripId}/stops/${stopId}/lodging/offers/${hostUid}`,
+        "POST",
+        { accept },
+      );
+      await refresh(stopId);
+    },
+    saveOwnStatus: async (stopId: string, input: OwnLodgingStatusInput) => {
+      await sendJson(
+        `/api/trips/${tripId}/stops/${stopId}/lodging`,
+        "PUT",
+        input,
+      );
+      await refresh(stopId);
+    },
+    setMemberSortedOwn: async (
+      stopId: string,
+      memberId: string,
+      sortedOwn: boolean,
+    ) => {
+      await sendJson(
+        `/api/trips/${tripId}/stops/${stopId}/members/${memberId}/lodging-status`,
+        "PUT",
+        { sortedOwn },
+      );
+      await refresh(stopId);
+    },
+  };
+}

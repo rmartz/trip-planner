@@ -1,4 +1,6 @@
 export const LODGING_PAGE_COPY = {
-  pageTitle: "Lodging overview",
-  plannerOnlyMessage: "Lodging overview is only available to Planners.",
+  actionFailed: (reason: string) => `Couldn't update lodging: ${reason}`,
+  hostPickerHeading: "Invite members to stay with you",
+  loading: "Loading lodging…",
+  pageTitle: "Lodging",
 } as const;

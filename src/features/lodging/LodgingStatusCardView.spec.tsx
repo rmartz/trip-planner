@@ -1,279 +1,121 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { LodgingStatusCardView } from "./LodgingStatusCardView";
-import { LODGING_STATUS_CARD_COPY } from "./LodgingStatusCardView.copy";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { LodgingStatus } from "@/lib/types/lodging";
 import type { Stop } from "@/lib/types/trip";
+import {
+  LodgingStatusCardView,
+  type LodgingStatusCardViewProps,
+} from "./LodgingStatusCardView";
+import { LODGING_STATUS_CARD_COPY as COPY } from "./LodgingStatusCardView.copy";
 
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
+afterEach(cleanup);
 
 function makeStop(overrides: Partial<Stop> = {}): Stop {
   return {
     stopId: "stop-1",
     tripId: "trip-1",
-    name: "Austin",
-    startDate: new Date("2025-06-01T00:00:00Z"),
-    endDate: new Date("2025-06-02T00:00:00Z"),
-    order: 1,
+    name: "Seattle",
+    startDate: new Date("2027-01-07T00:00:00Z"),
+    endDate: new Date("2027-01-12T00:00:00Z"),
+    order: 0,
     memberUids: ["user-1"],
     ...overrides,
   };
 }
 
-describe("LodgingStatusCardView — renders stop name", () => {
-  it("displays the stop name in the card header", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop({ name: "Wimberley" })}
-        currentStatus={undefined}
-        onStatusChange={vi.fn()}
-      />,
-    );
+function renderCard(overrides: Partial<LodgingStatusCardViewProps> = {}) {
+  const onSave = vi.fn<LodgingStatusCardViewProps["onSave"]>(() =>
+    Promise.resolve(),
+  );
+  render(
+    <LodgingStatusCardView
+      currentStatus={undefined}
+      onSave={onSave}
+      stop={makeStop()}
+      {...overrides}
+    />,
+  );
+  return { onSave };
+}
 
-    expect(screen.getByText("Wimberley")).toBeDefined();
+describe("LodgingStatusCardView", () => {
+  it("offers only the statuses a member picks for themselves", () => {
+    renderCard();
+    expect(screen.getAllByRole("radio").length).toBe(3);
   });
-});
 
-describe("LodgingStatusCardView — renders all four radio options when no status set", () => {
-  it("renders the Need a place option", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={undefined}
-        onStatusChange={vi.fn()}
-      />,
-    );
+  it("saves a chosen status", async () => {
+    const { onSave } = renderCard();
+    fireEvent.click(screen.getByLabelText(COPY.securedPrivateLabel));
+    fireEvent.click(screen.getByRole("button", { name: COPY.save }));
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith({
+        status: LodgingStatus.SecuredPrivate,
+      });
+    });
+  });
 
+  it("asks a host for their spare beds and saves them", async () => {
+    const { onSave } = renderCard();
+    fireEvent.click(screen.getByLabelText(COPY.securedCapacityLabel));
+    fireEvent.change(screen.getByLabelText(COPY.guestCountLabel), {
+      target: { value: "3" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: COPY.save }));
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith({
+        guestCount: 3,
+        status: LodgingStatus.SecuredCapacity,
+      });
+    });
+  });
+
+  it("blocks hosting without a spare bed count", () => {
+    renderCard();
+    fireEvent.click(screen.getByLabelText(COPY.securedCapacityLabel));
+    const save = screen.getByRole("button", { name: COPY.save });
+    expect((save as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("summarizes a host's spare beds", () => {
+    renderCard({
+      currentStatus: LodgingStatus.SecuredCapacity,
+      guestCount: 2,
+    });
+    expect(screen.getByText(COPY.hostingSummary(2))).toBeDefined();
+  });
+
+  it("names the host a member is staying with", () => {
+    renderCard({
+      currentStatus: LodgingStatus.SharingWith,
+      sharingWithName: "Sam",
+    });
+    expect(screen.getByText(COPY.sharingWithLabel("Sam"))).toBeDefined();
+  });
+
+  it("opens the form prefilled from the current status", () => {
+    renderCard({
+      currentStatus: LodgingStatus.SecuredCapacity,
+      guestCount: 2,
+    });
+    fireEvent.click(screen.getByRole("button", { name: COPY.edit }));
     expect(
-      screen.getByText(LODGING_STATUS_CARD_COPY.needLodgingLabel),
-    ).toBeDefined();
+      screen.getByLabelText<HTMLInputElement>(COPY.guestCountLabel).value,
+    ).toBe("2");
   });
 
-  it("renders the Have my own option", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={undefined}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByText(LODGING_STATUS_CARD_COPY.securedPrivateLabel),
-    ).toBeDefined();
-  });
-
-  it("renders the Want to share option", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={undefined}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByText(LODGING_STATUS_CARD_COPY.sharingWithLabel),
-    ).toBeDefined();
-  });
-
-  it("renders the Hosting option", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={undefined}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByText(LODGING_STATUS_CARD_COPY.securedCapacityLabel),
-    ).toBeDefined();
-  });
-});
-
-describe("LodgingStatusCardView — compact display when status already set", () => {
-  it("shows compact status pill for NeedLodging", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={LodgingStatus.NeedLodging}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByText(LODGING_STATUS_CARD_COPY.needLodgingLabel),
-    ).toBeDefined();
-    expect(screen.queryByRole("radio")).toBeNull();
-  });
-
-  it("shows compact status pill for SecuredPrivate", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={LodgingStatus.SecuredPrivate}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByText(LODGING_STATUS_CARD_COPY.securedPrivateLabel),
-    ).toBeDefined();
-    expect(screen.queryByRole("radio")).toBeNull();
-  });
-
-  it("shows compact status pill for SharingWith", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={LodgingStatus.SharingWith}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByText(LODGING_STATUS_CARD_COPY.sharingWithLabel),
-    ).toBeDefined();
-    expect(screen.queryByRole("radio")).toBeNull();
-  });
-
-  it("shows compact status pill for SecuredCapacity", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={LodgingStatus.SecuredCapacity}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByText(LODGING_STATUS_CARD_COPY.securedCapacityLabel),
-    ).toBeDefined();
-    expect(screen.queryByRole("radio")).toBeNull();
-  });
-});
-
-describe("LodgingStatusCardView — tap to edit compact card", () => {
-  it("shows radio options after clicking compact card", () => {
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={LodgingStatus.SecuredPrivate}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    fireEvent.click(screen.getByText(LODGING_STATUS_CARD_COPY.tapToEditLabel));
-
-    expect(screen.getAllByRole("radio").length).toBe(4);
-  });
-
-  it("returns to compact pill when currentStatus transitions from undefined to defined", () => {
-    const { rerender } = render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={LodgingStatus.SecuredPrivate}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    fireEvent.click(screen.getByText(LODGING_STATUS_CARD_COPY.tapToEditLabel));
-    expect(screen.getAllByRole("radio").length).toBe(4);
-
-    rerender(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={undefined}
-        onStatusChange={vi.fn()}
-      />,
-    );
-    expect(screen.getAllByRole("radio").length).toBe(4);
-
-    rerender(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={LodgingStatus.SecuredCapacity}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    expect(screen.queryByRole("radio")).toBeNull();
-    expect(
-      screen.getByText(LODGING_STATUS_CARD_COPY.securedCapacityLabel),
-    ).toBeDefined();
-  });
-});
-
-describe("LodgingStatusCardView — onStatusChange called on radio selection", () => {
-  it("calls onStatusChange with NeedLodging when that option is clicked", () => {
-    const onStatusChange = vi.fn();
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={undefined}
-        onStatusChange={onStatusChange}
-      />,
-    );
-
-    fireEvent.click(
-      screen.getByLabelText(LODGING_STATUS_CARD_COPY.needLodgingLabel),
-    );
-
-    expect(onStatusChange).toHaveBeenCalledWith(LodgingStatus.NeedLodging);
-  });
-
-  it("calls onStatusChange with SecuredPrivate when that option is clicked", () => {
-    const onStatusChange = vi.fn();
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={undefined}
-        onStatusChange={onStatusChange}
-      />,
-    );
-
-    fireEvent.click(
-      screen.getByLabelText(LODGING_STATUS_CARD_COPY.securedPrivateLabel),
-    );
-
-    expect(onStatusChange).toHaveBeenCalledWith(LodgingStatus.SecuredPrivate);
-  });
-
-  it("calls onStatusChange with SharingWith when that option is clicked", () => {
-    const onStatusChange = vi.fn();
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={undefined}
-        onStatusChange={onStatusChange}
-      />,
-    );
-
-    fireEvent.click(
-      screen.getByLabelText(LODGING_STATUS_CARD_COPY.sharingWithLabel),
-    );
-
-    expect(onStatusChange).toHaveBeenCalledWith(LodgingStatus.SharingWith);
-  });
-
-  it("calls onStatusChange with SecuredCapacity when that option is clicked", () => {
-    const onStatusChange = vi.fn();
-    render(
-      <LodgingStatusCardView
-        stop={makeStop()}
-        currentStatus={undefined}
-        onStatusChange={onStatusChange}
-      />,
-    );
-
-    fireEvent.click(
-      screen.getByLabelText(LODGING_STATUS_CARD_COPY.securedCapacityLabel),
-    );
-
-    expect(onStatusChange).toHaveBeenCalledWith(LodgingStatus.SecuredCapacity);
+  it("shows an error when saving fails", async () => {
+    renderCard({ onSave: () => Promise.reject(new Error("nope")) });
+    fireEvent.click(screen.getByLabelText(COPY.needLodgingLabel));
+    fireEvent.click(screen.getByRole("button", { name: COPY.save }));
+    await waitFor(() => {
+      expect(screen.getByText(COPY.saveFailed)).toBeDefined();
+    });
   });
 });

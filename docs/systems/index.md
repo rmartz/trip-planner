@@ -26,3 +26,6 @@ Cross-cutting subsystems that span several files. Return here from the
 - [Trip Polls and Activity Votes](trip-polls.md) — the trip-scoped
   Yes/Maybe/No poll, one poll per stop backing activity proposals, and how
   votes are cast, tallied and read.
+- [Lodging Status, Offers and Gap Count](lodging.md) — how members set their
+  own lodging status, how hosts offer spare beds and guests answer, and how
+  demand, supply and the trip's lodging gap count are computed.

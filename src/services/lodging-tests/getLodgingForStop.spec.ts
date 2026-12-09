@@ -151,4 +151,29 @@ describe("getLodgingForStop", () => {
       "uid-viewer",
     );
   });
+
+  it("returns own record and the host's record when sharing with a host", async () => {
+    memberGet.mockResolvedValue({ exists: true });
+    stopGet.mockResolvedValue({ exists: true });
+    ownDocGet.mockResolvedValue({
+      exists: true,
+      id: "uid-host",
+      data: () => ({}),
+    });
+    vi.mocked(firebaseToLodging)
+      .mockReturnValueOnce(
+        makeRecord({
+          uid: "uid-viewer",
+          status: LodgingStatus.SharingWith,
+          sharingWithUid: "uid-host",
+        }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({ uid: "uid-host", status: LodgingStatus.SecuredCapacity }),
+      );
+
+    const records = await getLodgingForStop("uid-viewer", "trip-1", "stop-1");
+
+    expect(records.map((r) => r.uid)).toEqual(["uid-viewer", "uid-host"]);
+  });
 });

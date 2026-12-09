@@ -23,6 +23,10 @@ timestamp: 2026-06-18
   [Local Firebase Emulators](systems/local-emulators.md) on finding Java,
   signing out before a reseed, and running a second set of emulators.
 - **2026-12-08** — Added the
+  [Lodging Status, Offers and Gap Count](systems/lodging.md) System page
+  (#679): guest self-entry, host offers, accept/decline, Planner demand and
+  supply, and the lodging gap count.
+- **2026-12-08** — Added the
   [Single-Destination Trips and Member Stays](systems/single-destination-trips.md)
   System page (#678): the auto-created single stop, `useTripStop`, member
   arrival/departure dates and the person-nights helper.
