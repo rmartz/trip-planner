@@ -72,6 +72,15 @@ function VoterNameGroup({ label, names }: VoterNameGroupProps) {
   );
 }
 
+function hasVoters(
+  voterNames: ActivityProposalVoterNames | undefined,
+): voterNames is ActivityProposalVoterNames {
+  return (
+    voterNames !== undefined &&
+    voterNames.yes.length + voterNames.maybe.length + voterNames.no.length > 0
+  );
+}
+
 interface PlannerByNameInsetProps {
   voterNames: ActivityProposalVoterNames;
 }
@@ -187,7 +196,7 @@ export function ActivitiesTripPageView({
                     }}
                   />
                 )}
-                {isPlanner && proposal.voterNames !== undefined && (
+                {isPlanner && hasVoters(proposal.voterNames) && (
                   <PlannerByNameInset voterNames={proposal.voterNames} />
                 )}
               </li>

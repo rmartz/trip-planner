@@ -7,6 +7,9 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-08** — Added the [Trip Polls and Activity Votes](systems/trip-polls.md)
+  System page (#680) and noted the seeded activity poll and ballots in
+  [Local Firebase Emulators](systems/local-emulators.md).
 - **2026-12-07** — Added local Firebase emulator development (#677): the
   [Local Firebase Emulators](systems/local-emulators.md) System page and the
   [seed-emulators](scripts/seed-emulators.md) Script page, which cover

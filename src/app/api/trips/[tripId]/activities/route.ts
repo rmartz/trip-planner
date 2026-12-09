@@ -45,8 +45,9 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Bad Request" }, { status: 400 });
   }
 
-  const { stopId, ...proposal } = body as Record<string, unknown>;
-  if (typeof stopId !== "string" || !stopId.trim()) {
+  const { stopId: rawStopId, ...proposal } = body as Record<string, unknown>;
+  const stopId = typeof rawStopId === "string" ? rawStopId.trim() : "";
+  if (!stopId) {
     return NextResponse.json({ error: "stopId is required" }, { status: 400 });
   }
   const parsed = parseActivityProposalInput(proposal);

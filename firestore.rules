@@ -36,7 +36,10 @@ service cloud.firestore {
       }
     }
 
-    // Trip and all subcollections — member-only read; all writes go through Admin SDK
+    // Trip and all subcollections — member-only read; all writes go through Admin SDK.
+    // Subcollections not matched below (polls and their ballots, stop activities)
+    // carry no memberUids and are read only through API routes, so clients are
+    // denied by default. See docs/systems/trip-polls.md.
     match /trips/{tripId} {
       allow read: if isTripMemberFromResource();
       allow write: if false;

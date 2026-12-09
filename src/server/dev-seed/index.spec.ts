@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { TripRole } from "@/lib/types/trip";
-import { buildSeed, SEED_STOP_ID, SEED_TRIP_ID, SEED_USERS } from "./index";
+import {
+  buildSeed,
+  SEED_STOP_ID,
+  SEED_TRIP_ID,
+  SEED_USER_LIST,
+  SEED_USERS,
+} from "./index";
 
 const NOW = new Date("2027-03-01T12:00:00Z");
 const tripPath = `trips/${SEED_TRIP_ID}`;
@@ -80,5 +86,63 @@ describe("buildSeed", () => {
   it("writes a unique path for every document", () => {
     const paths = buildSeed(NOW).docs.map(({ path }) => path);
     expect(new Set(paths).size).toBe(paths.length);
+  });
+});
+
+describe("buildSeed activity poll", () => {
+  const pollPath = `${tripPath}/polls/activities-${SEED_STOP_ID}`;
+  const activityPrefix = `${tripPath}/stops/${SEED_STOP_ID}/activities/`;
+
+  function activityDocs() {
+    return buildSeed(NOW).docs.filter(
+      ({ path }) =>
+        path.startsWith(activityPrefix) && path.split("/").length === 6,
+    );
+  }
+
+  function pollOptions() {
+    const poll = buildSeed(NOW).docs.find(({ path }) => path === pollPath);
+    return poll?.data["options"] as {
+      optionId: string;
+      subject?: { type: string; id: string };
+    }[];
+  }
+
+  it("has one option per seeded activity, keyed by the activity id", () => {
+    const activityIds = activityDocs().map(({ path }) =>
+      path.slice(activityPrefix.length),
+    );
+    expect(pollOptions().map(({ optionId }) => optionId)).toEqual(activityIds);
+  });
+
+  it("points each option's subject at its activity", () => {
+    expect(pollOptions().map(({ subject }) => subject)).toEqual(
+      pollOptions().map(({ optionId }) => ({ type: "activity", id: optionId })),
+    );
+  });
+
+  it("only votes on options that are on the poll", () => {
+    const optionIds = new Set(pollOptions().map(({ optionId }) => optionId));
+    const votedIds = buildSeed(NOW)
+      .docs.filter(({ path }) => path.startsWith(`${pollPath}/ballots/`))
+      .flatMap(({ data }) =>
+        Object.keys(data["votes"] as Record<string, string>),
+      );
+    expect(votedIds.filter((id) => !optionIds.has(id))).toEqual([]);
+  });
+
+  it("seeds at least one ballot", () => {
+    const ballots = buildSeed(NOW).docs.filter(({ path }) =>
+      path.startsWith(`${pollPath}/ballots/`),
+    );
+    expect(ballots.length).toBeGreaterThan(0);
+  });
+
+  it("gives every seeded activity a seeded user as its proposer", () => {
+    const seededUids = new Set(SEED_USER_LIST.map(({ uid }) => uid));
+    const proposers = activityDocs().map(
+      ({ data }) => data["proposedBy"] as string,
+    );
+    expect(proposers.filter((uid) => !seededUids.has(uid))).toEqual([]);
   });
 });

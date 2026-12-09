@@ -114,3 +114,61 @@ export const Empty: Story = {
     isError: false,
   },
 };
+
+/** Planner with propose and edit actions, as mounted on the trip page. */
+export const PlannerWithActions: Story = {
+  args: {
+    role: TripRole.Planner,
+    onPropose: fn(),
+    onEdit: fn(),
+    proposals: [
+      makeProposal({
+        proposalId: "p-1",
+        canEdit: true,
+        voterNames: { yes: ["Marco"], maybe: [], no: ["Pat"] },
+      }),
+      makeProposal({
+        proposalId: "p-2",
+        name: "Ferry ride",
+        canEdit: true,
+        counts: { yes: 0, maybe: 0, no: 0 },
+        voterNames: { yes: [], maybe: [], no: [] },
+      }),
+    ],
+  },
+};
+
+/** Guest who can edit only the proposal they made. */
+export const GuestWithActions: Story = {
+  args: {
+    role: TripRole.Guest,
+    onPropose: fn(),
+    onEdit: fn(),
+    proposals: [
+      makeProposal({
+        proposalId: "p-1",
+        canEdit: true,
+        userVote: InterestVote.Maybe,
+      }),
+      makeProposal({
+        proposalId: "p-2",
+        name: "Ferry ride",
+        proposerName: "Bob",
+      }),
+    ],
+  },
+};
+
+export const VoteUnavailable: Story = {
+  args: {
+    role: TripRole.Guest,
+    proposals: [makeProposal({ proposalId: "p-1", voteUnavailable: true })],
+  },
+};
+
+export const EmptyWithPropose: Story = {
+  args: {
+    proposals: [],
+    onPropose: fn(),
+  },
+};

@@ -135,7 +135,10 @@ export default function ActivitiesTripPage() {
           if (!open) closeForm();
         }}
       >
-        <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto">
+        <SheetContent
+          side="bottom"
+          className="max-h-[90vh] overflow-y-auto bg-background"
+        >
           <SheetTitle className="sr-only">
             {editing !== undefined ? COPY.editSheetTitle : COPY.proposeButton}
           </SheetTitle>
