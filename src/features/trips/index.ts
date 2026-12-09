@@ -1,5 +1,6 @@
 // Public interface for the trips vertical. Consumers import from
 // "@/features/trips"; the individual modules below are internals.
+export * from "./availability";
 export * from "./AvailabilityResponsesView";
 export * from "./HomeDashboard";
 export * from "./InviteLinkCard";

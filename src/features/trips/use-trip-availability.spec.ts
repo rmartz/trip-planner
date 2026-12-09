@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { QueryClient } from "@tanstack/react-query";
 import {
   tripAvailabilityQueryOptions,
   withMyAvailableDates,
@@ -18,7 +19,9 @@ describe("tripAvailabilityQueryOptions", () => {
       json: () => ({ availability }),
     } as unknown as Response);
 
-    const result = await tripAvailabilityQueryOptions("trip-1").queryFn();
+    const result = await new QueryClient().query(
+      tripAvailabilityQueryOptions("trip-1"),
+    );
 
     expect(result).toEqual(availability);
   });
@@ -30,7 +33,9 @@ describe("tripAvailabilityQueryOptions", () => {
     } as unknown as Response);
 
     await expect(
-      tripAvailabilityQueryOptions("trip-1").queryFn(),
+      new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      }).query(tripAvailabilityQueryOptions("trip-1")),
     ).rejects.toThrow("Failed to fetch trip availability (403)");
   });
 });

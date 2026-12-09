@@ -22,6 +22,18 @@ const HEAT_CLASSES: Record<"all" | "some" | "none", string> = {
   none: "bg-zinc-100 dark:bg-zinc-800",
 };
 
+const LEGEND_ITEMS = [
+  { swatch: "bg-blue-500", label: TRIP_AVAILABILITY_GRID_COPY.legendMine },
+  {
+    swatch: "bg-emerald-500 dark:bg-emerald-400",
+    label: TRIP_AVAILABILITY_GRID_COPY.legendAllOthers,
+  },
+  {
+    swatch: "bg-emerald-200 dark:bg-emerald-700",
+    label: TRIP_AVAILABILITY_GRID_COPY.legendSomeOthers,
+  },
+] as const;
+
 /** Your own selection replaces the group heat so it reads at a glance. */
 const MINE_CLASSES =
   "bg-blue-500 ring-2 ring-blue-300 ring-inset dark:bg-blue-500 dark:ring-blue-300";
@@ -57,9 +69,14 @@ function DateCell({
       data-testid={`avail-input-cell-${key}`}
       data-mine={isMine ? "true" : "false"}
       data-heat={heat}
-      className="flex select-none flex-col items-center gap-0.5"
+      className="flex touch-none select-none flex-col items-center gap-0.5"
       onPointerDown={(e) => {
         e.preventDefault();
+        // Touch pointers are implicitly captured by the first cell; release
+        // it so dragging a finger across other cells fires pointerenter.
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
         onDragStart(key);
       }}
       onPointerEnter={() => {
@@ -97,10 +114,10 @@ export interface TripAvailabilityGridViewProps {
   dates: Date[];
   /** The current user's selected available dates (YYYY-MM-DD keys). */
   myAvailableDates: ReadonlySet<string>;
-  /** Map of YYYY-MM-DD → number of members available on that date. */
-  memberCountByDate: Record<string, number>;
-  /** Total number of trip members who can respond. */
-  memberCount: number;
+  /** Map of YYYY-MM-DD → number of *other* members available on that date. */
+  otherMemberCountByDate: Record<string, number>;
+  /** Number of other trip members who can respond (excludes the viewer). */
+  otherMemberCount: number;
   isLoading: boolean;
   /** Called with the array of date keys that were toggled. */
   onToggleDates: (dateKeys: string[]) => void;
@@ -109,8 +126,8 @@ export interface TripAvailabilityGridViewProps {
 export function TripAvailabilityGridView({
   dates,
   myAvailableDates,
-  memberCountByDate,
-  memberCount,
+  otherMemberCountByDate,
+  otherMemberCount,
   isLoading,
   onToggleDates,
 }: TripAvailabilityGridViewProps) {
@@ -165,13 +182,13 @@ export function TripAvailabilityGridView({
           <div className="flex flex-wrap gap-2">
             {dates.map((date) => {
               const key = toDateKey(date);
-              const count = memberCountByDate[key] ?? 0;
+              const count = otherMemberCountByDate[key] ?? 0;
               return (
                 <DateCell
                   key={key}
                   date={date}
                   isMine={myAvailableDates.has(key)}
-                  heat={heatLabel(count, memberCount)}
+                  heat={heatLabel(count, otherMemberCount)}
                   onDragStart={handleDragStart}
                   onDragEnter={handleDragEnter}
                   onDragEnd={handleDragEnd}
@@ -181,18 +198,12 @@ export function TripAvailabilityGridView({
             })}
           </div>
           <div className="flex flex-wrap gap-4">
-            <div className="flex items-center gap-1.5">
-              <div className="h-3 w-3 rounded-sm bg-blue-500" />
-              <span className="text-xs text-zinc-500">
-                {TRIP_AVAILABILITY_GRID_COPY.legendMine}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="h-3 w-3 rounded-sm bg-emerald-500 dark:bg-emerald-400" />
-              <span className="text-xs text-zinc-500">
-                {TRIP_AVAILABILITY_GRID_COPY.legendOthers}
-              </span>
-            </div>
+            {LEGEND_ITEMS.map(({ swatch, label }) => (
+              <div key={label} className="flex items-center gap-1.5">
+                <div className={`h-3 w-3 rounded-sm ${swatch}`} />
+                <span className="text-xs text-zinc-500">{label}</span>
+              </div>
+            ))}
           </div>
         </>
       )}

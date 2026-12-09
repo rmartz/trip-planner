@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { TripAvailability } from "@/lib/types/trip-availability";
 
 interface TripAvailabilityResponse {
@@ -33,15 +38,11 @@ async function putMyTripAvailability(
   }
 }
 
-export function tripAvailabilityQueryKey(tripId: string) {
-  return ["trip-availability", tripId] as const;
-}
-
 export function tripAvailabilityQueryOptions(tripId: string) {
-  return {
-    queryKey: tripAvailabilityQueryKey(tripId),
+  return queryOptions({
+    queryKey: ["trip-availability", tripId],
     queryFn: () => fetchTripAvailability(tripId),
-  } as const;
+  });
 }
 
 export function useTripAvailability(tripId: string) {
@@ -65,20 +66,23 @@ export function withMyAvailableDates(
 /**
  * Saves the signed-in member's available dates. The cache is updated
  * optimistically so the grid responds at once, and rolled back if the save
- * fails. Saves for one trip share a mutation scope, so they run in order and a
- * slow earlier save can't overwrite a later one.
+ * fails. Saves for one trip share a mutation scope, so they reach the server
+ * in order. The cache is refetched only once the last queued save settles, so
+ * a refetch can't overwrite a newer optimistic change that is still queued.
  */
 export function useSetMyTripAvailability(tripId: string, uid: string) {
   const queryClient = useQueryClient();
-  const queryKey = tripAvailabilityQueryKey(tripId);
+  const { queryKey } = tripAvailabilityQueryOptions(tripId);
+  const mutationKey = ["set-my-trip-availability", tripId];
   return useMutation({
+    mutationKey,
     scope: { id: `trip-availability-${tripId}` },
     mutationFn: (availableDates: string[]) =>
       putMyTripAvailability(tripId, availableDates),
     onMutate: async (availableDates) => {
       await queryClient.cancelQueries({ queryKey });
-      const previous = queryClient.getQueryData<TripAvailability[]>(queryKey);
-      queryClient.setQueryData<TripAvailability[]>(queryKey, (current) =>
+      const previous = queryClient.getQueryData(queryKey);
+      queryClient.setQueryData(queryKey, (current) =>
         withMyAvailableDates(current ?? [], uid, tripId, availableDates),
       );
       return { previous };
@@ -87,7 +91,9 @@ export function useSetMyTripAvailability(tripId: string, uid: string) {
       queryClient.setQueryData(queryKey, context?.previous);
     },
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey });
+      if (queryClient.isMutating({ mutationKey }) <= 1) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
     },
   });
 }

@@ -31,9 +31,14 @@ export default function AvailabilityPage() {
   const members = useTripMembers(tripId);
   const saveMyDates = useSetMyTripAvailability(tripId, uid);
 
-  const queries = [trip, trips, ranges, availability, members];
-  const isLoading = isAuthLoading || queries.some((q) => q.isLoading);
-  const isError = queries.some((q) => q.isError);
+  // Member names only label who hasn't responded, so a failed members fetch
+  // must not block the grid; the responses view falls back to a placeholder.
+  const requiredQueries = [trip, trips, ranges, availability];
+  const isLoading =
+    isAuthLoading ||
+    members.isLoading ||
+    requiredQueries.some((q) => q.isLoading);
+  const isError = requiredQueries.some((q) => q.isError);
 
   // Exclude the current trip from "currentUserTrips" so a personal block
   // overlapping this trip's window is not flagged as overlapping itself.

@@ -267,4 +267,21 @@ describe("PUT /api/trips/[tripId]/availability — success", () => {
       ["2025-06-10", "2025-06-11"],
     );
   });
+
+  it("writes the caller's own record even when the body names another uid", async () => {
+    vi.mocked(setMyTripAvailability).mockResolvedValue(undefined);
+
+    await PUT(
+      makePutRequest("uid-guest", {
+        uid: "uid-other-member",
+        availableDates: ["2025-06-10"],
+      }),
+      ROUTE_CONTEXT,
+    );
+    expect(vi.mocked(setMyTripAvailability)).toHaveBeenCalledWith(
+      "uid-guest",
+      "trip-1",
+      ["2025-06-10"],
+    );
+  });
 });

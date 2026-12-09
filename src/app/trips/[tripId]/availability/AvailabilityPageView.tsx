@@ -2,16 +2,14 @@
 
 import {
   AvailabilityResponsesView,
+  countAvailableByDate,
+  memberAvailability,
+  paintAvailableDates,
   ScreenAvailabilityView,
   TripAvailabilityGridView,
   type TripMemberOption,
 } from "@/features/trips";
 import { toDateKey } from "@/lib/dates";
-import {
-  countAvailableByDate,
-  memberAvailability,
-  paintAvailableDates,
-} from "@/lib/trips/availability";
 import type { Trip } from "@/lib/types/trip";
 import type { TripAvailability } from "@/lib/types/trip-availability";
 import type { UnavailableRange } from "@/lib/types/unavailable-range";
@@ -67,8 +65,15 @@ function AvailabilityContent({
   onSaveMyDates,
 }: AvailabilityContentProps) {
   const dates = buildDates(trip);
+  const dateKeys = dates.map(toDateKey);
   const responses = memberAvailability(availability, trip.memberUids);
-  const countByDate = countAvailableByDate(responses, dates.map(toDateKey));
+  const countByDate = countAvailableByDate(responses, dateKeys);
+  // The input grid shades each date by how many *other* members are free, so
+  // the viewer can spot dates that work for everyone else.
+  const othersCountByDate = countAvailableByDate(
+    responses.filter((entry) => entry.uid !== currentUid),
+    dateKeys,
+  );
   const memberCount = trip.memberUids.length;
   const myDates = new Set(
     responses.find((entry) => entry.uid === currentUid)?.availableDates,
@@ -98,8 +103,8 @@ function AvailabilityContent({
         <TripAvailabilityGridView
           dates={dates}
           myAvailableDates={myDates}
-          memberCountByDate={countByDate}
-          memberCount={memberCount}
+          otherMemberCountByDate={othersCountByDate}
+          otherMemberCount={Math.max(0, memberCount - 1)}
           isLoading={false}
           onToggleDates={(keys) => {
             onSaveMyDates(paintAvailableDates(myDates, keys));

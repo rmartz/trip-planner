@@ -166,6 +166,29 @@ describe("AvailabilityPageView — my availability", () => {
     ).toBe("true");
   });
 
+  it("shades a date I haven't marked as 'all' when every other member is free", () => {
+    renderView({
+      availability: [
+        makeTripAvailability({ uid: "uid-2", availableDates: ["2025-06-10"] }),
+        makeTripAvailability({ uid: "uid-3", availableDates: ["2025-06-10"] }),
+      ],
+    });
+    expect(
+      screen.getByTestId("avail-input-cell-2025-06-10").dataset["heat"],
+    ).toBe("all");
+  });
+
+  it("leaves the viewer's own availability out of the input grid's shading", () => {
+    renderView({
+      availability: [
+        makeTripAvailability({ uid: "uid-1", availableDates: ["2025-06-11"] }),
+      ],
+    });
+    expect(
+      screen.getByTestId("avail-input-cell-2025-06-11").dataset["heat"],
+    ).toBe("none");
+  });
+
   it("saves the viewer's dates with a tapped date added", () => {
     const onSaveMyDates = vi.fn();
     renderView({

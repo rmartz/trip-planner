@@ -21,8 +21,8 @@ describe("Criterion 1 — grid renders a cell for each date in the trip range", 
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{}}
-        memberCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -38,8 +38,8 @@ describe("Criterion 1 — grid renders a cell for each date in the trip range", 
       <TripAvailabilityGridView
         dates={[]}
         myAvailableDates={new Set()}
-        memberCountByDate={{}}
-        memberCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={true}
         onToggleDates={vi.fn()}
       />,
@@ -58,8 +58,8 @@ describe("Criterion 2 — tap a cell to toggle availability", () => {
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{}}
-        memberCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={onToggleDates}
       />,
@@ -78,8 +78,8 @@ describe("Criterion 2 — tap a cell to toggle availability", () => {
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{}}
-        memberCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={onToggleDates}
       />,
@@ -104,8 +104,8 @@ describe("Criterion 3 — cell heat reflects aggregate member counts", () => {
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{ "2025-06-10": 2 }}
-        memberCount={2}
+        otherMemberCountByDate={{ "2025-06-10": 2 }}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -120,8 +120,8 @@ describe("Criterion 3 — cell heat reflects aggregate member counts", () => {
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{ "2025-06-10": 0 }}
-        memberCount={2}
+        otherMemberCountByDate={{ "2025-06-10": 0 }}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -136,8 +136,8 @@ describe("Criterion 3 — cell heat reflects aggregate member counts", () => {
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{ "2025-06-10": 1 }}
-        memberCount={2}
+        otherMemberCountByDate={{ "2025-06-10": 1 }}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -154,8 +154,8 @@ describe("Criterion 4 — my own availability is reflected in cell state", () =>
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set(["2025-06-10"])}
-        memberCountByDate={{}}
-        memberCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -170,8 +170,8 @@ describe("Criterion 4 — my own availability is reflected in cell state", () =>
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set(["2025-06-11"])}
-        memberCountByDate={{}}
-        memberCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -188,8 +188,8 @@ describe("Legend", () => {
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{}}
-        memberCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
