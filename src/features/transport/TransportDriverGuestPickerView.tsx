@@ -47,6 +47,7 @@ export function TransportDriverGuestPickerView({
                 <input
                   type="checkbox"
                   checked={selectedUids.has(guest.uid)}
+                  disabled={isSubmitting}
                   onChange={() => {
                     onToggleGuest(guest.uid);
                   }}
