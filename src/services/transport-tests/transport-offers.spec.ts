@@ -139,7 +139,13 @@ describe("setSeatOffer", () => {
       "uid-b_there": needsRide("uid-b"),
       "uid-driver_there": DRIVER,
     });
-    await setSeatOffer("uid-driver", "trip-1", "there", ["uid-a", "uid-b"]);
+    await setSeatOffer(
+      "uid-driver",
+      "trip-1",
+      "there",
+      ["uid-a", "uid-b"],
+      ["uid-a"],
+    );
     expect(transportation.get("uid-driver_there")?.["offeredToUids"]).toEqual([
       "uid-a",
       "uid-b",

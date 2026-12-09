@@ -71,12 +71,17 @@ export function TransportDriverGuestPicker({
     setIsSaving(true);
     setSaveError(undefined);
     try {
-      // Only members still listed can be offered; the server applies just
-      // this picker's changes, so a decline since it loaded stays declined.
+      // Offer members still listed, and keep untouched offers from the base
+      // even if they've dropped off the list. The server applies just this
+      // picker's changes, so a decline since it loaded stays declined.
+      const base = draft?.base ?? candidatesQuery.data?.offeredToUids ?? [];
+      const listed = new Set(guests.map((guest) => guest.uid));
       await actions.setSeatOffers(
         direction,
-        guests.map((guest) => guest.uid).filter((uid) => selectedUids.has(uid)),
-        draft?.base ?? candidatesQuery.data?.offeredToUids ?? [],
+        [...selectedUids].filter(
+          (uid) => listed.has(uid) || base.includes(uid),
+        ),
+        base,
       );
       setDraft(undefined);
     } catch (error) {
