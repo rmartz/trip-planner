@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { VoteRow } from "@/components/ui/VoteRow";
 import type { InterestVote } from "@/lib/types/interest-vote";
 import { TripRole } from "@/lib/types/trip";
@@ -29,6 +30,10 @@ export interface ActivityProposal {
   timeHint?: string;
   userVote: InterestVote | undefined;
   voterNames?: ActivityProposalVoterNames;
+  /** The viewer proposed it or is a Planner. */
+  canEdit?: boolean;
+  /** No poll option backs it, so votes cannot be cast. */
+  voteUnavailable?: boolean;
 }
 
 export interface ActivitiesTripPageViewProps {
@@ -37,6 +42,10 @@ export interface ActivitiesTripPageViewProps {
   isError: boolean;
   role?: TripRole;
   onVote: (proposalId: string, vote: InterestVote) => void;
+  /** Shows the propose button when given. */
+  onPropose?: () => void;
+  /** Shows an edit button on proposals the viewer can edit when given. */
+  onEdit?: (proposalId: string) => void;
 }
 
 interface VoterNameGroupProps {
@@ -60,6 +69,15 @@ function VoterNameGroup({ label, names }: VoterNameGroupProps) {
         </>
       )}
     </span>
+  );
+}
+
+function hasVoters(
+  voterNames: ActivityProposalVoterNames | undefined,
+): voterNames is ActivityProposalVoterNames {
+  return (
+    voterNames !== undefined &&
+    voterNames.yes.length + voterNames.maybe.length + voterNames.no.length > 0
   );
 }
 
@@ -88,6 +106,8 @@ function PlannerByNameInset({ voterNames }: PlannerByNameInsetProps) {
 export function ActivitiesTripPageView({
   isError,
   isLoading,
+  onEdit,
+  onPropose,
   onVote,
   proposals,
   role,
@@ -96,6 +116,11 @@ export function ActivitiesTripPageView({
 
   return (
     <div className="flex flex-col gap-4 p-4">
+      {!isLoading && !isError && onPropose !== undefined && (
+        <Button type="button" className="self-start" onClick={onPropose}>
+          {COPY.proposeButton}
+        </Button>
+      )}
       {isLoading && (
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {COPY.loadingText}
@@ -126,7 +151,22 @@ export function ActivitiesTripPageView({
                 className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
               >
                 <div className="flex flex-col gap-1">
-                  <span className="font-medium">{proposal.name}</span>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-medium">{proposal.name}</span>
+                    {proposal.canEdit === true && onEdit !== undefined && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label={COPY.editButtonLabel(proposal.name)}
+                        onClick={() => {
+                          onEdit(proposal.proposalId);
+                        }}
+                      >
+                        {COPY.editButton}
+                      </Button>
+                    )}
+                  </div>
                   <span className="text-xs text-zinc-500 dark:text-zinc-400">
                     {COPY.proposedByPrefix} {proposal.proposerName}
                   </span>
@@ -141,15 +181,12 @@ export function ActivitiesTripPageView({
                     </span>
                   )}
                 </div>
-                {isPlanner && proposal.voterNames !== undefined ? (
-                  <>
-                    <VoteRow
-                      value={proposal.userVote}
-                      counts={proposal.counts}
-                      hideButtons={true}
-                    />
-                    <PlannerByNameInset voterNames={proposal.voterNames} />
-                  </>
+                {proposal.voteUnavailable === true ? (
+                  <VoteRow
+                    value={proposal.userVote}
+                    counts={proposal.counts}
+                    hideButtons={true}
+                  />
                 ) : (
                   <VoteRow
                     value={proposal.userVote}
@@ -158,6 +195,9 @@ export function ActivitiesTripPageView({
                       onVote(proposal.proposalId, vote);
                     }}
                   />
+                )}
+                {isPlanner && hasVoters(proposal.voterNames) && (
+                  <PlannerByNameInset voterNames={proposal.voterNames} />
                 )}
               </li>
             ))}
