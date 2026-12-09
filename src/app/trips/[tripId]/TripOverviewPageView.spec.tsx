@@ -165,7 +165,7 @@ describe("TripOverviewPageView — section navigation", () => {
     expect(link.getAttribute("href")).toBe("/trips/trip-7/lodging");
   });
 
-  it("renders a link to the existing structure sub-route", () => {
+  it("does not link to the structure page or leg archive", () => {
     render(
       <TripOverviewPageView
         trip={makeTrip({ tripId: "trip-7" })}
@@ -173,27 +173,17 @@ describe("TripOverviewPageView — section navigation", () => {
         isError={false}
       />,
     );
-    const link = screen.getByRole("link", {
-      name: TRIP_OVERVIEW_PAGE_COPY.sectionStructure,
-    });
-    expect(link.getAttribute("href")).toBe("/trips/trip-7/structure");
+    const hrefs = screen
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href") ?? "");
+    expect(
+      hrefs.filter(
+        (href) => href.endsWith("/structure") || href.endsWith("/archive"),
+      ),
+    ).toEqual([]);
   });
 
-  it("renders a link to the existing archive sub-route", () => {
-    render(
-      <TripOverviewPageView
-        trip={makeTrip({ tripId: "trip-7" })}
-        isLoading={false}
-        isError={false}
-      />,
-    );
-    const link = screen.getByRole("link", {
-      name: TRIP_OVERVIEW_PAGE_COPY.sectionArchive,
-    });
-    expect(link.getAttribute("href")).toBe("/trips/trip-7/archive");
-  });
-
-  it("renders links for all 12 sub-sections", () => {
+  it("renders links for all 10 sub-sections", () => {
     const { container } = render(
       <TripOverviewPageView
         trip={makeTrip({ tripId: "trip-1" })}
@@ -203,7 +193,7 @@ describe("TripOverviewPageView — section navigation", () => {
     );
     const nav = container.querySelector("[data-testid=trip-overview-sections]");
     const links = within(nav as HTMLElement).getAllByRole("link");
-    expect(links.length).toBe(12);
+    expect(links.length).toBe(10);
   });
 
   it("does not render section navigation when loading", () => {

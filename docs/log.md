@@ -13,6 +13,10 @@ timestamp: 2026-06-18
 - **2026-12-13** — Added notes to
   [Local Firebase Emulators](systems/local-emulators.md) on finding Java,
   signing out before a reseed, and running a second set of emulators.
+- **2026-12-08** — Added the
+  [Single-Destination Trips and Member Stays](systems/single-destination-trips.md)
+  System page (#678): the auto-created single stop, `useTripStop`, member
+  arrival/departure dates and the person-nights helper.
 - **2026-12-07** — Added local Firebase emulator development (#677): the
   [Local Firebase Emulators](systems/local-emulators.md) System page and the
   [seed-emulators](scripts/seed-emulators.md) Script page, which cover

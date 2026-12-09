@@ -5,6 +5,13 @@ export class PlannerOnlyError extends Error {
   }
 }
 
+export class ForbiddenError extends Error {
+  constructor(message = "You cannot perform this action") {
+    super(message);
+    this.name = "ForbiddenError";
+  }
+}
+
 export class NotFoundError extends Error {
   constructor(message = "Resource not found") {
     super(message);

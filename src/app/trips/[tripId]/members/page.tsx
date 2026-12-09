@@ -7,6 +7,9 @@ import { MembersPageView } from "./MembersPageView";
 import type { TripMember } from "@/lib/types/trip";
 import type { NonAccountMember } from "@/lib/types/non-account-member";
 import { TripRole } from "@/lib/types/trip";
+import type { MemberStay } from "@/lib/trips/stay";
+import { toDateKey } from "@/lib/dates";
+import { useTrip } from "@/features/trips";
 import { useAuth } from "@/hooks/use-auth";
 
 interface MembersData {
@@ -71,6 +74,7 @@ export default function MembersPage() {
   const { user } = useAuth();
 
   const { data, isLoading, isError, load } = useMembers(tripId);
+  const { data: trip } = useTrip(tripId);
   const { inviteToken, isRegenerating, regenerate } = useInviteToken(tripId);
 
   const currentUserRole =
@@ -111,12 +115,34 @@ export default function MembersPage() {
     [tripId, load],
   );
 
+  const handleSaveStay = useCallback(
+    async (memberId: string, stay: MemberStay) => {
+      const res = await fetch(`/api/trips/${tripId}/members/${memberId}/stay`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(stay),
+      });
+      if (!res.ok) throw new Error("Failed to save dates");
+      await load();
+    },
+    [tripId, load],
+  );
+
   return (
     <main className="mx-auto max-w-lg px-4 py-8">
       <h1 className="mb-6 text-2xl font-bold">Members</h1>
       <MembersPageView
         inviteToken={inviteToken}
         currentUserRole={currentUserRole}
+        currentUserUid={user?.uid}
+        stayRange={
+          trip !== undefined
+            ? {
+                startDate: toDateKey(trip.startDate),
+                endDate: toDateKey(trip.endDate),
+              }
+            : undefined
+        }
         accountMembers={data?.accountMembers ?? []}
         nonAccountMembers={data?.nonAccountMembers ?? []}
         isLoading={isLoading}
@@ -126,6 +152,7 @@ export default function MembersPage() {
         onRemove={(uid) => void handleRemove(uid)}
         onAddNonAccountMember={(name) => void handleAddNonAccountMember(name)}
         onRegenInvite={() => void regenerate()}
+        onSaveStay={handleSaveStay}
       />
     </main>
   );

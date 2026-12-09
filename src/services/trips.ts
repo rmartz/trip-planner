@@ -1,6 +1,11 @@
 import { randomBytes } from "crypto";
 import { getAdminFirestore } from "@/lib/firebase/admin";
-import { firebaseToTrip } from "@/lib/firebase/schema/trip";
+import {
+  firebaseToTrip,
+  stopToFirebase,
+  tripMemberToFirebase,
+  tripToFirebase,
+} from "@/lib/firebase/schema/trip";
 import { computeTransportGapCount } from "@/lib/trips/transport";
 import { TripRole } from "@/lib/types/trip";
 import type { Trip } from "@/lib/types/trip";
@@ -79,25 +84,38 @@ export async function createTripForUser(
   const db = getAdminFirestore();
   const tripRef = db.collection("trips").doc();
   const memberRef = tripRef.collection("members").doc(uid);
+  // MVP trips are single-destination: every trip gets exactly one stop, which
+  // lodging, schedules and expenses hang off (see useTripStop).
+  const stopRef = tripRef.collection("stops").doc();
 
   const now = new Date();
-  const inviteToken = randomBytes(8).toString("base64url");
+  const memberUids = [uid];
   const batch = db.batch();
-  batch.set(tripRef, {
-    name,
-    startDate,
-    endDate,
-    createdAt: now,
-    createdBy: uid,
-    inviteToken,
-    memberUids: [uid],
-  });
-  batch.set(memberRef, {
-    uid,
-    role: TripRole.Planner,
-    joinedAt: now,
-    memberUids: [uid],
-  });
+  batch.set(
+    tripRef,
+    tripToFirebase({
+      name,
+      startDate,
+      endDate,
+      createdAt: now,
+      createdBy: uid,
+      inviteToken: randomBytes(8).toString("base64url"),
+      memberUids,
+    }),
+  );
+  batch.set(
+    memberRef,
+    tripMemberToFirebase({
+      uid,
+      role: TripRole.Planner,
+      joinedAt: now,
+      memberUids,
+    }),
+  );
+  batch.set(
+    stopRef,
+    stopToFirebase({ name, startDate, endDate, order: 0, memberUids }),
+  );
   await batch.commit();
 
   return tripRef.id;

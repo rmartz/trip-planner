@@ -6,112 +6,11 @@ import { Input } from "@/components/ui/input";
 import { TripRole } from "@/lib/types/trip";
 import type { TripMember } from "@/lib/types/trip";
 import type { NonAccountMember } from "@/lib/types/non-account-member";
+import type { MemberStay, TripDayRange } from "@/lib/trips/stay";
 import { InviteLinkCard } from "@/features/trips";
+import { AccountMemberRow } from "./AccountMemberRow";
+import { NonAccountMemberRow } from "./NonAccountMemberRow";
 import { MEMBERS_PAGE_COPY } from "./MembersPageView.copy";
-
-interface AccountMemberRowProps {
-  member: TripMember;
-  currentUserRole: TripRole;
-  onPromote: (uid: string) => void;
-  onRemove: (uid: string) => void;
-}
-
-function AccountMemberRow({
-  member,
-  currentUserRole,
-  onPromote,
-  onRemove,
-}: AccountMemberRowProps) {
-  const roleLabel =
-    member.role === TripRole.Planner
-      ? MEMBERS_PAGE_COPY.rolePlanner
-      : MEMBERS_PAGE_COPY.roleGuest;
-  const displayLabel = member.displayName ?? member.uid;
-
-  return (
-    <div className="flex items-center justify-between rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-      <div className="flex items-center gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-200 text-sm font-medium dark:bg-zinc-700">
-          {displayLabel.charAt(0).toUpperCase()}
-        </div>
-        <div>
-          <span className="text-sm font-medium">{displayLabel}</span>
-          <span className="ml-2 text-xs text-zinc-500">{roleLabel}</span>
-        </div>
-      </div>
-      {currentUserRole === TripRole.Planner &&
-        member.role === TripRole.Guest && (
-          <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                onPromote(member.uid);
-              }}
-            >
-              {MEMBERS_PAGE_COPY.promoteTo}
-            </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => {
-                onRemove(member.uid);
-              }}
-            >
-              {MEMBERS_PAGE_COPY.removeGuest}
-            </Button>
-          </div>
-        )}
-    </div>
-  );
-}
-
-interface NonAccountMemberRowProps {
-  member: NonAccountMember;
-  currentUserRole: TripRole;
-}
-
-function NonAccountMemberRow({
-  member,
-  currentUserRole,
-}: NonAccountMemberRowProps) {
-  const claimUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/m/${member.claimToken}`
-      : `/m/${member.claimToken}`;
-
-  return (
-    <div className="flex items-center justify-between rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700">
-      <div className="flex items-center gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-zinc-400 text-sm text-zinc-400">
-          ?
-        </div>
-        <div>
-          <span className="text-sm font-medium">{member.name}</span>
-          <span className="ml-1 text-xs text-zinc-500">
-            ({MEMBERS_PAGE_COPY.proxiedBySuffix} {member.proxiedByName})
-          </span>
-          <p className="text-xs text-zinc-400">
-            {member.claimedBy
-              ? `${MEMBERS_PAGE_COPY.linkedLabel} → ${member.claimedBy}`
-              : MEMBERS_PAGE_COPY.claimPending}
-          </p>
-        </div>
-      </div>
-      {currentUserRole === TripRole.Planner && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            void navigator.clipboard.writeText(claimUrl);
-          }}
-        >
-          {MEMBERS_PAGE_COPY.claimLinkLabel}
-        </Button>
-      )}
-    </div>
-  );
-}
 
 interface AddNonAccountMemberFormProps {
   onSubmit: (name: string) => void;
@@ -147,6 +46,9 @@ function AddNonAccountMemberForm({ onSubmit }: AddNonAccountMemberFormProps) {
 export interface MembersPageViewProps {
   inviteToken: string;
   currentUserRole: TripRole;
+  currentUserUid: string | undefined;
+  /** The trip's days, for arrival/departure dates; undefined while loading. */
+  stayRange: TripDayRange | undefined;
   accountMembers: TripMember[];
   nonAccountMembers: NonAccountMember[];
   isLoading: boolean;
@@ -156,11 +58,14 @@ export interface MembersPageViewProps {
   onRemove: (uid: string) => void;
   onAddNonAccountMember: (name: string) => void;
   onRegenInvite: () => void;
+  onSaveStay: (memberId: string, stay: MemberStay) => Promise<void>;
 }
 
 export function MembersPageView({
   inviteToken,
   currentUserRole,
+  currentUserUid,
+  stayRange,
   accountMembers,
   nonAccountMembers,
   isLoading,
@@ -170,6 +75,7 @@ export function MembersPageView({
   onRemove,
   onAddNonAccountMember,
   onRegenInvite,
+  onSaveStay,
 }: MembersPageViewProps) {
   return isLoading ? (
     <p className="text-zinc-500 dark:text-zinc-400">
@@ -203,8 +109,11 @@ export function MembersPageView({
                 key={member.uid}
                 member={member}
                 currentUserRole={currentUserRole}
+                stayRange={stayRange}
+                isCurrentUser={member.uid === currentUserUid}
                 onPromote={onPromote}
                 onRemove={onRemove}
+                onSaveStay={onSaveStay}
               />
             ))}
           </div>
@@ -227,6 +136,8 @@ export function MembersPageView({
                 key={member.nonAccountMemberId}
                 member={member}
                 currentUserRole={currentUserRole}
+                stayRange={stayRange}
+                onSaveStay={onSaveStay}
               />
             ))}
           </div>

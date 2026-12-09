@@ -6,6 +6,8 @@ import {
   tripMemberToFirebase,
   tripToFirebase,
 } from "@/lib/firebase/schema/trip";
+import { toDateKey } from "@/lib/dates";
+import type { MemberStay } from "@/lib/trips/stay";
 import { SEED_USER_LIST, SEED_USERS } from "./seed-users";
 
 /** One Firestore document to write, addressed by its full slash path. */
@@ -38,6 +40,19 @@ export function localMidnightAfter(now: Date, days: number): Date {
 
 export const tripPath = `trips/${SEED_TRIP_ID}`;
 
+/**
+ * Members who don't attend the whole trip, as day offsets from the trip's
+ * start. Everyone else (and Riley's arrival) defaults to the full range.
+ */
+function seedStays(tripStart: Date): Record<string, MemberStay> {
+  const day = (offset: number) => toDateKey(addDays(tripStart, offset));
+  return {
+    [SEED_USERS.taylor.uid]: { arrivalDate: day(1) },
+    [SEED_USERS.morgan.uid]: { departureDate: day(3) },
+    [SEED_NON_ACCOUNT_MEMBER_ID]: { departureDate: day(4) },
+  };
+}
+
 /** Sorted account-member uids, identical on every trip-scoped doc (member-uids-fan-out). */
 export const SEED_MEMBER_UIDS: string[] = SEED_USER_LIST.map(
   (user) => user.uid,
@@ -51,6 +66,7 @@ export const SEED_MEMBER_UIDS: string[] = SEED_USER_LIST.map(
 export function buildTripDocs(now: Date, tripStart: Date): SeedDoc[] {
   const memberUids = SEED_MEMBER_UIDS;
   const tripEnd = addDays(tripStart, SEED_TRIP_NIGHTS);
+  const stays = seedStays(tripStart);
 
   return [
     {
@@ -72,6 +88,7 @@ export function buildTripDocs(now: Date, tripStart: Date): SeedDoc[] {
         role: user.role,
         joinedAt: addDays(now, index - 14),
         memberUids,
+        ...stays[user.uid],
       }),
     })),
     {
@@ -92,6 +109,7 @@ export function buildTripDocs(now: Date, tripStart: Date): SeedDoc[] {
         proxiedByName: SEED_USERS.jordan.displayName,
         claimToken: "seed-claim-riley",
         claimedBy: undefined,
+        ...stays[SEED_NON_ACCOUNT_MEMBER_ID],
       }),
     },
     {
