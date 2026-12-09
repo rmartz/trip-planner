@@ -17,20 +17,27 @@ export function firebaseToNonAccountMember(
   };
 }
 
-export function nonAccountMemberToFirebase(
-  member: Omit<NonAccountMember, "nonAccountMemberId" | "tripId">,
-): {
+interface NonAccountMemberFirebaseData {
   name: string;
   proxiedBy: string;
   proxiedByName: string;
   claimToken: string;
-  claimedBy: string | undefined;
-} {
+  claimedBy?: string;
+}
+
+/**
+ * Serialize a non-account member for Firestore. Optional fields are omitted
+ * when absent: Firestore rejects `undefined` values, and the Admin SDK is not
+ * configured with `ignoreUndefinedProperties`.
+ */
+export function nonAccountMemberToFirebase(
+  member: Omit<NonAccountMember, "nonAccountMemberId" | "tripId">,
+): NonAccountMemberFirebaseData {
   return {
     name: member.name,
     proxiedBy: member.proxiedBy,
     proxiedByName: member.proxiedByName,
     claimToken: member.claimToken,
-    claimedBy: member.claimedBy,
+    ...(member.claimedBy !== undefined && { claimedBy: member.claimedBy }),
   };
 }

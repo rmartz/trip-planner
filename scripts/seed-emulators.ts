@@ -64,8 +64,6 @@ async function main(): Promise<void> {
   });
   const auth = getAuth(app);
   const db = getFirestore(app);
-  // Converters such as nonAccountMemberToFirebase emit explicit `undefined`s.
-  db.settings({ ignoreUndefinedProperties: true });
   const rtdb = getDatabase(app);
 
   const seed = buildSeed(new Date());
