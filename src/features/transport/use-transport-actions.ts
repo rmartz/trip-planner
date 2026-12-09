@@ -5,11 +5,7 @@ import type { OwnTransportStatusInput } from "@/lib/trips/transport";
 import type { TransportDirection } from "@/lib/types/transportation";
 import { transportQueryKeys } from "./use-transport";
 
-async function sendTransportJson(
-  url: string,
-  method: string,
-  body: unknown,
-) {
+async function sendTransportJson(url: string, method: string, body: unknown) {
   const response = await fetch(url, {
     body: JSON.stringify(body),
     headers: { "Content-Type": "application/json" },

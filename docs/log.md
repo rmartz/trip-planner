@@ -11,6 +11,11 @@ timestamp: 2026-06-18
   follows a session that another browser context switched to a different user, and
   [Local Firebase Emulators](systems/local-emulators.md) points at the shared
   session-cookie check in `src/lib/auth/session-cookie.ts`. (#773)
+- **2026-12-15** — Added the [Transport There and Home](systems/transport.md)
+  System page (#679): transport keyed by trip and direction instead of leg,
+  seat offers and claims, and per-direction gap counts. Removed the
+  leg-based `backfill-transport-gap-count` Script page with its script, and
+  noted the seeded transport in [local emulators](systems/local-emulators.md).
 - **2026-12-15** — PR previews are now opt-in: the preview caller deploys only
   PRs labelled `preview`, whatever their title type.
   [Debug Auth](systems/debug-auth.md) notes it.

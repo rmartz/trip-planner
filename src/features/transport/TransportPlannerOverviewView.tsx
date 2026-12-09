@@ -96,7 +96,10 @@ function DirectionSection({
           ) : (
             <ul className="flex flex-col gap-1">
               {drivers.map((driver) => (
-                <li key={driver.uid} className="flex flex-col font-mono text-xs">
+                <li
+                  key={driver.uid}
+                  className="flex flex-col font-mono text-xs"
+                >
                   <span className="truncate">
                     {COPY.driverLine(driver.driverName, driver.routeName)}
                   </span>

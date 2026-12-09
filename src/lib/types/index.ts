@@ -23,9 +23,7 @@ export { NotificationType } from "./notification";
 export { SCHEDULE_STATUSES } from "./schedule";
 export type { ScheduleStatus } from "./schedule";
 export type { Notification } from "./notification";
-export {
-  TransportationStatus,
-} from "./transportation";
+export { TransportationStatus } from "./transportation";
 export type {
   TransportationEntry,
   TransportDemand,

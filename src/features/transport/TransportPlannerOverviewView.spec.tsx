@@ -1,561 +1,178 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
-  type NonAccountMemberTransportSummary,
-  type TransportLegSummary,
-  TransportOfferVisibility,
+  type TransportPlannerDirectionSummary,
   TransportPlannerOverviewView,
+  type TransportPlannerOverviewViewProps,
 } from "./TransportPlannerOverviewView";
-import { TRANSPORT_PLANNER_OVERVIEW_COPY } from "./TransportPlannerOverviewView.copy";
-import type { Leg } from "@/lib/types/trip";
+import { TRANSPORT_PLANNER_OVERVIEW_COPY as COPY } from "./TransportPlannerOverviewView.copy";
 
 afterEach(cleanup);
 
-const COPY = TRANSPORT_PLANNER_OVERVIEW_COPY;
-
-function makeLeg(overrides: Partial<Leg> = {}): Leg {
+function makeSummary(
+  overrides: Partial<TransportPlannerDirectionSummary> = {},
+): TransportPlannerDirectionSummary {
   return {
-    legId: "leg-1",
-    tripId: "trip-1",
-    fromStopId: "stop-1",
-    toStopId: "stop-2",
-    name: "Austin → Wimberley",
-    order: 0,
-    memberUids: ["uid-1"],
-    isActive: true,
+    demand: { driving: 1, haveOwn: 2, needRide: 3, noReply: 4 },
+    direction: "there",
+    drivers: [],
+    gapCount: 0,
+    nonAccountMembers: [],
     ...overrides,
   };
 }
 
-function makeLegSummary(
-  overrides: Partial<TransportLegSummary> = {},
-): TransportLegSummary {
-  return {
-    leg: makeLeg(),
-    demand: {
-      driving: 1,
-      needRide: 3,
-      skipLeg: 0,
-      noReply: 0,
-    },
-    supply: [
-      {
-        driverName: "Marco",
-        routeName: "Marco's car",
-        seatCount: 4,
-        visibility: TransportOfferVisibility.Public,
-      },
-    ],
+function renderView(
+  overrides: Partial<TransportPlannerOverviewViewProps> = {},
+) {
+  const props: TransportPlannerOverviewViewProps = {
+    directions: [makeSummary()],
+    onToggleMemberSortedOwn: vi.fn(),
     ...overrides,
   };
+  render(<TransportPlannerOverviewView {...props} />);
+  return props;
 }
 
-describe("TransportPlannerOverviewView — page header", () => {
-  it("renders the heading", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[makeLegSummary()]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.heading)).toBeDefined();
+describe("TransportPlannerOverviewView", () => {
+  it("renders a section per direction", () => {
+    renderView({
+      directions: [
+        makeSummary({ direction: "there" }),
+        makeSummary({ direction: "home" }),
+      ],
+    });
+    expect(screen.getAllByTestId("transport-direction-section").length).toBe(2);
   });
 
-  it("renders the heading subtext", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[makeLegSummary()]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.headingSubtext)).toBeDefined();
-  });
-});
-
-describe("TransportPlannerOverviewView — empty state", () => {
-  it("shows the empty-legs message when no legs are passed", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.emptyLegsMessage)).toBeDefined();
+  it("headings each section by direction", () => {
+    renderView({ directions: [makeSummary({ direction: "home" })] });
+    expect(screen.getByText(COPY.directionHeadings.home)).toBeDefined();
   });
 
-  it("does not render any leg sections when legs are empty", () => {
-    const { container } = render(
-      <TransportPlannerOverviewView
-        legs={[]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
+  it("shows the number of members who need a ride", () => {
+    renderView({
+      directions: [
+        makeSummary({
+          demand: { driving: 0, haveOwn: 0, needRide: 7, noReply: 0 },
+        }),
+      ],
+    });
     expect(
-      container.querySelectorAll("[data-testid=transport-leg-section]").length,
-    ).toBe(0);
-  });
-});
-
-describe("TransportPlannerOverviewView — per-leg cards", () => {
-  it("renders the leg name in the section title", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({ leg: makeLeg({ name: "Austin → San Antonio" }) }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("Austin → San Antonio")).toBeDefined();
+      screen.getByText(COPY.demandNeedRide).nextElementSibling?.textContent,
+    ).toBe("7");
   });
 
-  it("renders one section per leg", () => {
-    const { container } = render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({ leg: makeLeg({ legId: "l1", name: "Leg One" }) }),
-          makeLegSummary({ leg: makeLeg({ legId: "l2", name: "Leg Two" }) }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
+  it("shows the number of members with no reply", () => {
+    renderView({
+      directions: [
+        makeSummary({
+          demand: { driving: 0, haveOwn: 0, needRide: 0, noReply: 5 },
+        }),
+      ],
+    });
     expect(
-      container.querySelectorAll("[data-testid=transport-leg-section]").length,
-    ).toBe(2);
+      screen.getByText(COPY.demandNoReply).nextElementSibling?.textContent,
+    ).toBe("5");
   });
-});
 
-describe("TransportPlannerOverviewView — status pill", () => {
-  it("shows the covered pill when seat count meets demand", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            demand: {
-              driving: 1,
-              needRide: 2,
-              skipLeg: 0,
-              noReply: 0,
-            },
-            supply: [
-              {
-                driverName: "Marco",
-                routeName: "Marco's car",
-                seatCount: 3,
-                visibility: TransportOfferVisibility.Public,
-              },
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
+  it("shows a shortfall pill when seats are short", () => {
+    renderView({ directions: [makeSummary({ gapCount: 2 })] });
+    expect(screen.getByText(COPY.gapPill(2))).toBeDefined();
+  });
+
+  it("shows the covered pill when there is no gap", () => {
+    renderView({ directions: [makeSummary({ gapCount: 0 })] });
     expect(screen.getByText(COPY.okPill)).toBeDefined();
   });
 
-  it("shows the gap pill when seat count is below demand", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            demand: {
-              driving: 0,
-              needRide: 5,
-              skipLeg: 0,
-              noReply: 0,
+  it("shows the no-drivers text without drivers", () => {
+    renderView();
+    expect(screen.getByText(COPY.noDriversText)).toBeDefined();
+  });
+
+  it("shows a driver with their route", () => {
+    renderView({
+      directions: [
+        makeSummary({
+          drivers: [
+            {
+              driverName: "Marco",
+              offeredCount: 2,
+              routeName: "Coast road",
+              seatCount: 4,
+              seatsLeft: 1,
+              uid: "driver-1",
             },
-            supply: [
-              {
-                driverName: "Marco",
-                routeName: "Marco's car",
-                seatCount: 2,
-                visibility: TransportOfferVisibility.Public,
-              },
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.gapPill(3))).toBeDefined();
-  });
-});
-
-describe("TransportPlannerOverviewView — demand breakdown", () => {
-  it("renders the demand card title", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[makeLegSummary()]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.demandCardTitle)).toBeDefined();
+          ],
+        }),
+      ],
+    });
+    expect(
+      screen.getByText(COPY.driverLine("Marco", "Coast road")),
+    ).toBeDefined();
   });
 
-  it("renders the driving count", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            demand: {
-              driving: 2,
-              needRide: 0,
-              skipLeg: 0,
-              noReply: 0,
+  it("shows a driver's free seats", () => {
+    renderView({
+      directions: [
+        makeSummary({
+          drivers: [
+            {
+              driverName: "Marco",
+              offeredCount: 2,
+              routeName: "",
+              seatCount: 4,
+              seatsLeft: 1,
+              uid: "driver-1",
             },
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.demandDriving)).toBeDefined();
-    expect(screen.getByText("2")).toBeDefined();
+          ],
+        }),
+      ],
+    });
+    expect(
+      screen.getByText(
+        (text) =>
+          text.includes(COPY.seatsLeftLabel(1, 4)) &&
+          text.includes(COPY.offeredLabel(2)),
+      ),
+    ).toBeDefined();
   });
 
-  it("renders the need-ride count", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            demand: {
-              driving: 0,
-              needRide: 4,
-              skipLeg: 0,
-              noReply: 0,
-            },
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.demandNeedRide)).toBeDefined();
-    expect(screen.getByText("4")).toBeDefined();
-  });
-
-  it("renders the no-reply count", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            demand: {
-              driving: 0,
-              needRide: 0,
-              skipLeg: 0,
-              noReply: 5,
-            },
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.demandNoReply)).toBeDefined();
-    expect(screen.getByText("5")).toBeDefined();
-  });
-
-  it("renders the skip-leg count", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            demand: {
-              driving: 0,
-              needRide: 0,
-              skipLeg: 6,
-              noReply: 0,
-            },
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.demandSkipLeg)).toBeDefined();
-    expect(screen.getByText("6")).toBeDefined();
-  });
-});
-
-describe("TransportPlannerOverviewView — supply card", () => {
-  it("renders the supply card title", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[makeLegSummary()]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.supplyCardTitle)).toBeDefined();
-  });
-
-  it("renders the driver name, route name, and seat count", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            supply: [
-              {
-                driverName: "Tara",
-                routeName: "Tara's SUV",
-                seatCount: 3,
-                visibility: TransportOfferVisibility.Public,
-              },
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("Tara · Tara's SUV")).toBeDefined();
-    expect(screen.getByText(COPY.seatsLabel(3))).toBeDefined();
-  });
-
-  it("renders public visibility label", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            supply: [
-              {
-                driverName: "Marco",
-                routeName: "Marco's car",
-                seatCount: 4,
-                visibility: TransportOfferVisibility.Public,
-              },
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.publicVisibility)).toBeDefined();
-  });
-
-  it("renders invite-only visibility with count", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            supply: [
-              {
-                driverName: "Tara",
-                routeName: "Tara's SUV",
-                seatCount: 3,
-                visibility: TransportOfferVisibility.InviteOnly,
-                inviteeCount: 4,
-              },
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.inviteOnlyVisibility(4))).toBeDefined();
-  });
-
-  it("renders invite-only label without count when inviteeCount is absent", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            supply: [
-              {
-                driverName: "Tara",
-                routeName: "Tara's SUV",
-                seatCount: 3,
-                visibility: TransportOfferVisibility.InviteOnly,
-              },
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.inviteOnlyLabel)).toBeDefined();
-  });
-
-  it("renders total seats and driver count when there are multiple drivers", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            supply: [
-              {
-                driverName: "Marco",
-                routeName: "Marco's car",
-                seatCount: 4,
-                visibility: TransportOfferVisibility.Public,
-              },
-              {
-                driverName: "Tara",
-                routeName: "Tara's SUV",
-                seatCount: 3,
-                visibility: TransportOfferVisibility.Public,
-              },
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.seatsLabel(7))).toBeDefined();
-    expect(screen.getByText(COPY.driversLabel(2))).toBeDefined();
-  });
-});
-
-function makeNonAccountMember(
-  overrides: Partial<NonAccountMemberTransportSummary> = {},
-): NonAccountMemberTransportSummary {
-  return {
-    memberId: "member-1",
-    name: "Dana",
-    sortedOwnTransport: false,
-    ...overrides,
-  };
-}
-
-describe("TransportPlannerOverviewView — non-account members section", () => {
-  it("renders the non-account members section title when members are present", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            nonAccountMembers: [makeNonAccountMember()],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText(COPY.nonAccountMembersTitle)).toBeDefined();
-  });
-
-  it("renders each non-account member by name", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            nonAccountMembers: [
-              makeNonAccountMember({ memberId: "m-1", name: "Dana" }),
-              makeNonAccountMember({ memberId: "m-2", name: "Eli" }),
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText("Dana")).toBeDefined();
-    expect(screen.getByText("Eli")).toBeDefined();
-  });
-
-  it("does not render the non-account members section when nonAccountMembers is absent", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[makeLegSummary()]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-
+  it("hides the non-account members card without any", () => {
+    renderView();
     expect(screen.queryByText(COPY.nonAccountMembersTitle)).toBeNull();
   });
 
-  it("does not render the non-account members section when the list is empty", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[makeLegSummary({ nonAccountMembers: [] })]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-
-    expect(screen.queryByText(COPY.nonAccountMembersTitle)).toBeNull();
-  });
-});
-
-describe("TransportPlannerOverviewView — sorted-own checkbox reflects current state", () => {
-  it("renders member checkbox as checked when sortedOwnTransport is true", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            nonAccountMembers: [
-              makeNonAccountMember({
-                memberId: "m-1",
-                name: "Dana",
-                sortedOwnTransport: true,
-              }),
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
-    );
-
-    const checkedBox = screen.getByLabelText("Dana");
-    expect((checkedBox as HTMLInputElement).checked).toBe(true);
+  it("shows a non-account member's checked state", () => {
+    renderView({
+      directions: [
+        makeSummary({
+          nonAccountMembers: [
+            { memberId: "nam-riley", name: "Riley", sortedOwnTransport: true },
+          ],
+        }),
+      ],
+    });
+    expect(screen.getByLabelText<HTMLInputElement>("Riley").checked).toBe(true);
   });
 
-  it("renders member checkbox as unchecked when sortedOwnTransport is false", () => {
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            nonAccountMembers: [
-              makeNonAccountMember({
-                memberId: "m-1",
-                name: "Dana",
-                sortedOwnTransport: false,
-              }),
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={vi.fn()}
-      />,
+  it("toggles a non-account member for the section's direction", () => {
+    const { onToggleMemberSortedOwn } = renderView({
+      directions: [
+        makeSummary({
+          direction: "home",
+          nonAccountMembers: [
+            { memberId: "nam-riley", name: "Riley", sortedOwnTransport: false },
+          ],
+        }),
+      ],
+    });
+    fireEvent.click(screen.getByLabelText("Riley"));
+    expect(onToggleMemberSortedOwn).toHaveBeenCalledWith(
+      "home",
+      "nam-riley",
+      true,
     );
-
-    const uncheckedBox = screen.getByLabelText("Dana");
-    expect((uncheckedBox as HTMLInputElement).checked).toBe(false);
-  });
-});
-
-describe("TransportPlannerOverviewView — toggling sorted-own fires onToggleMemberSortedOwn", () => {
-  it("calls onToggleMemberSortedOwn with legId, memberId, and true when checking", () => {
-    const onToggle = vi.fn();
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            leg: makeLeg({ legId: "leg-99" }),
-            nonAccountMembers: [
-              makeNonAccountMember({ memberId: "m-42", name: "Dana" }),
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={onToggle}
-      />,
-    );
-
-    fireEvent.click(screen.getByLabelText("Dana"));
-    expect(onToggle).toHaveBeenCalledWith("leg-99", "m-42", true);
-  });
-
-  it("calls onToggleMemberSortedOwn with false when unchecking", () => {
-    const onToggle = vi.fn();
-    render(
-      <TransportPlannerOverviewView
-        legs={[
-          makeLegSummary({
-            leg: makeLeg({ legId: "leg-99" }),
-            nonAccountMembers: [
-              makeNonAccountMember({
-                memberId: "m-42",
-                name: "Dana",
-                sortedOwnTransport: true,
-              }),
-            ],
-          }),
-        ]}
-        onToggleMemberSortedOwn={onToggle}
-      />,
-    );
-
-    fireEvent.click(screen.getByLabelText("Dana"));
-    expect(onToggle).toHaveBeenCalledWith("leg-99", "m-42", false);
   });
 });

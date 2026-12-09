@@ -1,183 +1,153 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
-  type TransportGuestLegSummary,
+  type TransportGuestDirectionSummary,
   TransportGuestOverviewView,
+  type TransportGuestOverviewViewProps,
   type TransportSeatOffer,
 } from "./TransportGuestOverviewView";
-import { TRANSPORT_GUEST_OVERVIEW_COPY } from "./TransportGuestOverviewView.copy";
-import type { Leg } from "@/lib/types/trip";
+import { TRANSPORT_GUEST_OVERVIEW_COPY as COPY } from "./TransportGuestOverviewView.copy";
 
 afterEach(cleanup);
 
-const COPY = TRANSPORT_GUEST_OVERVIEW_COPY;
-
-function makeLeg(overrides: Partial<Leg> = {}): Leg {
-  return {
-    legId: "leg-1",
-    tripId: "trip-1",
-    fromStopId: "stop-1",
-    toStopId: "stop-2",
-    name: "Austin → Wimberley",
-    order: 0,
-    memberUids: ["uid-1"],
-    isActive: true,
-    ...overrides,
-  };
-}
-
-function makeSeatOffer(
+function makeOffer(
   overrides: Partial<TransportSeatOffer> = {},
 ): TransportSeatOffer {
   return {
-    offerId: "offer-1",
     driverName: "Marco",
-    driverUid: "driver-uid-1",
-    routeName: "Marco's car",
-    seatCount: 3,
+    driverUid: "driver-1",
+    routeName: "Coast road",
+    seatsLeft: 3,
+    status: "pending",
     ...overrides,
   };
 }
 
-function makeLegSummary(
-  overrides: Partial<TransportGuestLegSummary> = {},
-): TransportGuestLegSummary {
-  return {
-    leg: makeLeg(),
-    offers: [makeSeatOffer()],
-    ...overrides,
-  };
+function makeDirection(
+  overrides: Partial<TransportGuestDirectionSummary> = {},
+): TransportGuestDirectionSummary {
+  return { direction: "there", offers: [makeOffer()], ...overrides };
 }
 
-describe("TransportGuestOverviewView — page header", () => {
-  it("renders the heading", () => {
-    render(
-      <TransportGuestOverviewView
-        legs={[makeLegSummary()]}
-        onClaimSeat={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.heading)).toBeDefined();
-  });
+function renderView(overrides: Partial<TransportGuestOverviewViewProps> = {}) {
+  const props: TransportGuestOverviewViewProps = {
+    directions: [makeDirection()],
+    onClaimSeat: vi.fn(),
+    onDeclineSeat: vi.fn(),
+    ...overrides,
+  };
+  render(<TransportGuestOverviewView {...props} />);
+  return props;
+}
 
-  it("renders the heading subtext", () => {
-    render(
-      <TransportGuestOverviewView
-        legs={[makeLegSummary()]}
-        onClaimSeat={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.headingSubtext)).toBeDefined();
-  });
-});
-
-describe("TransportGuestOverviewView — empty state", () => {
-  it("shows the no-legs message when no legs are passed", () => {
-    render(<TransportGuestOverviewView legs={[]} onClaimSeat={vi.fn()} />);
-    expect(screen.getByText(COPY.noLegsText)).toBeDefined();
-  });
-});
-
-describe("TransportGuestOverviewView — leg sections", () => {
-  it("renders the leg name", () => {
-    render(
-      <TransportGuestOverviewView
-        legs={[
-          makeLegSummary({ leg: makeLeg({ name: "Austin → San Antonio" }) }),
-        ]}
-        onClaimSeat={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("Austin → San Antonio")).toBeDefined();
-  });
-
-  it("renders one section per leg", () => {
-    const { container } = render(
-      <TransportGuestOverviewView
-        legs={[
-          makeLegSummary({ leg: makeLeg({ legId: "l1", name: "Leg One" }) }),
-          makeLegSummary({ leg: makeLeg({ legId: "l2", name: "Leg Two" }) }),
-        ]}
-        onClaimSeat={vi.fn()}
-      />,
-    );
+describe("TransportGuestOverviewView", () => {
+  it("renders a section per direction", () => {
+    renderView({
+      directions: [
+        makeDirection({ direction: "there" }),
+        makeDirection({ direction: "home" }),
+      ],
+    });
     expect(
-      container.querySelectorAll("[data-testid=transport-guest-leg-section]")
-        .length,
+      screen.getAllByTestId("transport-guest-direction-section").length,
     ).toBe(2);
   });
 
-  it("shows the empty-offers message when a leg has no offers", () => {
-    render(
-      <TransportGuestOverviewView
-        legs={[makeLegSummary({ offers: [] })]}
-        onClaimSeat={vi.fn()}
-      />,
-    );
+  it("headings each section by direction", () => {
+    renderView({ directions: [makeDirection({ direction: "home" })] });
+    expect(screen.getByText(COPY.directionHeadings.home)).toBeDefined();
+  });
+
+  it("shows the empty text for a direction with no offers", () => {
+    renderView({ directions: [makeDirection({ offers: [] })] });
     expect(screen.getByText(COPY.emptyOffersText)).toBeDefined();
   });
-});
 
-describe("TransportGuestOverviewView — seat offer card", () => {
-  it("renders the 'Visible to you' label with the driver's car name", () => {
-    render(
-      <TransportGuestOverviewView
-        legs={[
-          makeLegSummary({
-            offers: [
-              makeSeatOffer({ driverName: "Tara", routeName: "Tara's SUV" }),
-            ],
-          }),
-        ]}
-        onClaimSeat={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.seatOfferLabel("Tara's SUV"))).toBeDefined();
-  });
-
-  it("renders the seats-available line with seat count", () => {
-    render(
-      <TransportGuestOverviewView
-        legs={[makeLegSummary({ offers: [makeSeatOffer({ seatCount: 4 })] })]}
-        onClaimSeat={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(COPY.seatsAvailable(4))).toBeDefined();
-  });
-
-  it("renders the claim-seat button", () => {
-    render(
-      <TransportGuestOverviewView
-        legs={[makeLegSummary()]}
-        onClaimSeat={vi.fn()}
-      />,
-    );
+  it("shows the driver and route on an offer", () => {
+    renderView();
     expect(
-      screen.getByRole("button", {
-        name: COPY.claimSeatAriaLabel("Marco"),
-      }),
+      screen.getByText(COPY.offerFrom("Marco", "Coast road")),
     ).toBeDefined();
   });
-});
 
-describe("TransportGuestOverviewView — claim seat action", () => {
-  it("calls onClaimSeat with legId and driverUid when claim button is clicked", () => {
-    const onClaimSeat = vi.fn();
-    render(
-      <TransportGuestOverviewView
-        legs={[
-          makeLegSummary({
-            leg: makeLeg({ legId: "leg-99" }),
-            offers: [makeSeatOffer({ driverUid: "driver-42" })],
-          }),
-        ]}
-        onClaimSeat={onClaimSeat}
-      />,
-    );
+  it("shows only the driver's name when the route is blank", () => {
+    renderView({
+      directions: [makeDirection({ offers: [makeOffer({ routeName: "" })] })],
+    });
+    expect(screen.getByText("Marco")).toBeDefined();
+  });
 
+  it("shows the seats left on a pending offer", () => {
+    renderView({
+      directions: [makeDirection({ offers: [makeOffer({ seatsLeft: 2 })] })],
+    });
+    expect(screen.getByText(COPY.seatsLeft(2))).toBeDefined();
+  });
+
+  it("claims a seat with the direction and driver", () => {
+    const { onClaimSeat } = renderView({
+      directions: [makeDirection({ direction: "home" })],
+    });
     fireEvent.click(
       screen.getByRole("button", { name: COPY.claimSeatAriaLabel("Marco") }),
     );
-    expect(onClaimSeat).toHaveBeenCalledWith("leg-99", "driver-42");
+    expect(onClaimSeat).toHaveBeenCalledWith("home", "driver-1");
+  });
+
+  it("declines a pending offer with the direction and driver", () => {
+    const { onDeclineSeat } = renderView();
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.declineAriaLabel("Marco") }),
+    );
+    expect(onDeclineSeat).toHaveBeenCalledWith("there", "driver-1");
+  });
+
+  it("disables claiming when the car is full", () => {
+    renderView({
+      directions: [makeDirection({ offers: [makeOffer({ seatsLeft: 0 })] })],
+    });
+    const claim = screen.getByRole<HTMLButtonElement>("button", {
+      name: COPY.claimSeatAriaLabel("Marco"),
+    });
+    expect(claim.disabled).toBe(true);
+  });
+
+  it("shows a full car as full", () => {
+    renderView({
+      directions: [makeDirection({ offers: [makeOffer({ seatsLeft: 0 })] })],
+    });
+    expect(screen.getByText(COPY.seatsLeft(0))).toBeDefined();
+  });
+
+  it("marks a ridden offer as riding", () => {
+    renderView({
+      directions: [
+        makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+      ],
+    });
+    expect(screen.getByText(COPY.ridingLabel)).toBeDefined();
+  });
+
+  it("hides the claim button on a ridden offer", () => {
+    renderView({
+      directions: [
+        makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+      ],
+    });
+    expect(
+      screen.queryByRole("button", { name: COPY.claimSeatAriaLabel("Marco") }),
+    ).toBeNull();
+  });
+
+  it("leaves a ridden car through the decline callback", () => {
+    const { onDeclineSeat } = renderView({
+      directions: [
+        makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+      ],
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.leaveAriaLabel("Marco") }),
+    );
+    expect(onDeclineSeat).toHaveBeenCalledWith("there", "driver-1");
   });
 });

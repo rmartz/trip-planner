@@ -27,6 +27,5 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
     );
   }
 
-
   return NextResponse.json({ success: true });
 }

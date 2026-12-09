@@ -5,7 +5,10 @@ import {
 } from "@/lib/types/transportation";
 import type { TransportGuestDirectionSummary } from "./TransportGuestOverviewView";
 import type { TransportPlannerDirectionSummary } from "./TransportPlannerOverviewView";
-import type { MemberTransportData, TransportOverviewData } from "./use-transport";
+import type {
+  MemberTransportData,
+  TransportOverviewData,
+} from "./use-transport";
 
 export interface TransportMemberName {
   name: string;
@@ -59,7 +62,9 @@ export function makePlannerDirectionSummaries(
   overview: TransportOverviewData,
   members: TransportMemberName[],
 ): TransportPlannerDirectionSummary[] {
-  const namesByUid = new Map(members.map((member) => [member.uid, member.name]));
+  const namesByUid = new Map(
+    members.map((member) => [member.uid, member.name]),
+  );
   return overview.directions.map((summary) => ({
     demand: summary.demand,
     direction: summary.direction,

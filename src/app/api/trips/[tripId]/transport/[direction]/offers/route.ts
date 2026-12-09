@@ -1,5 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getSeatOfferCandidates, setSeatOffer } from "@/services/transport-offers";
+import {
+  getSeatOfferCandidates,
+  setSeatOffer,
+} from "@/services/transport-offers";
 import { NotFoundError, ValidationError } from "@/services/errors";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 import { isTransportDirection } from "@/lib/firebase/schema/transportation";

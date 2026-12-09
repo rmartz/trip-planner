@@ -60,26 +60,28 @@ export function TransportPageView({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-4 px-4 pt-4">
-        {directions.map(({ direction, driverPicker, entry, ridingWithName }) => (
-          <div key={direction} className="flex flex-col gap-3">
-            <TransportStatusCardView
-              currentStatus={entry?.status}
-              direction={direction}
-              onSave={(input) => onSaveOwnStatus(direction, input)}
-              ridingWithName={ridingWithName}
-              routeName={entry?.routeName}
-              seatCount={entry?.seatCount}
-            />
-            {driverPicker !== undefined && (
-              <section className="rounded-lg border border-zinc-200 dark:border-zinc-800">
-                <h3 className="border-b border-zinc-200 px-4 py-3 text-base font-semibold dark:border-zinc-800">
-                  {TRANSPORT_PAGE_COPY.driverPickerHeading}
-                </h3>
-                {driverPicker}
-              </section>
-            )}
-          </div>
-        ))}
+        {directions.map(
+          ({ direction, driverPicker, entry, ridingWithName }) => (
+            <div key={direction} className="flex flex-col gap-3">
+              <TransportStatusCardView
+                currentStatus={entry?.status}
+                direction={direction}
+                onSave={(input) => onSaveOwnStatus(direction, input)}
+                ridingWithName={ridingWithName}
+                routeName={entry?.routeName}
+                seatCount={entry?.seatCount}
+              />
+              {driverPicker !== undefined && (
+                <section className="rounded-lg border border-zinc-200 dark:border-zinc-800">
+                  <h3 className="border-b border-zinc-200 px-4 py-3 text-base font-semibold dark:border-zinc-800">
+                    {TRANSPORT_PAGE_COPY.driverPickerHeading}
+                  </h3>
+                  {driverPicker}
+                </section>
+              )}
+            </div>
+          ),
+        )}
         {actionError !== undefined && (
           <p role="alert" className="text-sm text-destructive">
             {TRANSPORT_PAGE_COPY.actionFailed(actionError)}
