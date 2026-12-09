@@ -5,10 +5,15 @@ import { NotFoundError, PlannerOnlyError } from "../errors";
 
 vi.mock("@/lib/firebase/admin", () => ({ getAdminFirestore: vi.fn() }));
 vi.mock("../legs", () => ({ getLegMemberRole: vi.fn() }));
+vi.mock("../lodging-overview", async (importActual) => ({
+  ...(await importActual<typeof import("../lodging-overview")>()),
+  recomputeLodgingGapCount: vi.fn(),
+}));
 
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { getLegMemberRole } from "../legs";
 import { setMemberSortedOwnLodging } from "../lodging";
+import { recomputeLodgingGapCount } from "../lodging-overview";
 
 function makeMockDb() {
   const lodgingDocSet = vi.fn();
@@ -229,5 +234,25 @@ describe("setMemberSortedOwnLodging — non-account member validation", () => {
     ).resolves.toBeUndefined();
 
     expect(lodgingDocSet).toHaveBeenCalledOnce();
+  });
+});
+
+describe("setMemberSortedOwnLodging — gap count", () => {
+  it("recomputes the trip's lodging gap after writing", async () => {
+    vi.mocked(getLegMemberRole).mockResolvedValue(TripRole.Planner);
+    const { mockDb } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+
+    await setMemberSortedOwnLodging(
+      "planner-uid",
+      "trip-1",
+      "stop-1",
+      "member-1",
+      true,
+    );
+
+    expect(vi.mocked(recomputeLodgingGapCount)).toHaveBeenCalledOnce();
   });
 });

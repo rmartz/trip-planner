@@ -7,19 +7,19 @@ import type { Stop } from "@/lib/types/trip";
 const mockStop: Stop = {
   stopId: "stop-1",
   tripId: "trip-1",
-  name: "Austin",
-  startDate: new Date("2025-06-06T00:00:00Z"),
-  endDate: new Date("2025-06-07T00:00:00Z"),
-  order: 1,
+  name: "Seattle",
+  startDate: new Date("2027-01-07T00:00:00Z"),
+  endDate: new Date("2027-01-12T00:00:00Z"),
+  order: 0,
   memberUids: ["user-1"],
 };
 
 const meta: Meta<typeof LodgingStatusCardView> = {
   component: LodgingStatusCardView,
   args: {
-    stop: mockStop,
     currentStatus: undefined,
-    onStatusChange: fn(),
+    onSave: fn(() => Promise.resolve()),
+    stop: mockStop,
   },
 };
 
@@ -27,28 +27,20 @@ export default meta;
 
 type Story = StoryObj<typeof LodgingStatusCardView>;
 
-export const NoStatusSet: Story = {};
+export const NotAnswered: Story = {};
 
 export const NeedLodging: Story = {
-  args: {
-    currentStatus: LodgingStatus.NeedLodging,
-  },
+  args: { currentStatus: LodgingStatus.NeedLodging },
 };
 
-export const SecuredPrivate: Story = {
-  args: {
-    currentStatus: LodgingStatus.SecuredPrivate,
-  },
+export const HaveOwnPlace: Story = {
+  args: { currentStatus: LodgingStatus.SecuredPrivate },
 };
 
-export const SharingWith: Story = {
-  args: {
-    currentStatus: LodgingStatus.SharingWith,
-  },
+export const Hosting: Story = {
+  args: { currentStatus: LodgingStatus.SecuredCapacity, guestCount: 2 },
 };
 
-export const SecuredCapacity: Story = {
-  args: {
-    currentStatus: LodgingStatus.SecuredCapacity,
-  },
+export const StayingWithHost: Story = {
+  args: { currentStatus: LodgingStatus.SharingWith, sharingWithName: "Sam" },
 };
