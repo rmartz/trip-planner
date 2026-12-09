@@ -110,12 +110,17 @@ describe("LodgingStatusCardView", () => {
     ).toBe("2");
   });
 
-  it("shows an error when saving fails", async () => {
-    renderCard({ onSave: () => Promise.reject(new Error("nope")) });
+  it("shows the server's reason when saving fails", async () => {
+    renderCard({
+      onSave: () =>
+        Promise.reject(new Error("You already have 2 guests sharing with you")),
+    });
     fireEvent.click(screen.getByLabelText(COPY.needLodgingLabel));
     fireEvent.click(screen.getByRole("button", { name: COPY.save }));
     await waitFor(() => {
-      expect(screen.getByText(COPY.saveFailed)).toBeDefined();
+      expect(screen.getByRole("alert").textContent).toBe(
+        "You already have 2 guests sharing with you",
+      );
     });
   });
 });

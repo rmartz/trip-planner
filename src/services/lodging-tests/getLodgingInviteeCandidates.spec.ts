@@ -91,7 +91,7 @@ describe("getLodgingInviteeCandidates", () => {
     });
   });
 
-  it("excludes Planner-role members from the candidate set even when they need lodging", async () => {
+  it("includes Planners who need lodging, so they can be hosted too", async () => {
     memberGet.mockResolvedValue({ exists: true });
     membersGet.mockResolvedValue({
       docs: [
@@ -123,7 +123,7 @@ describe("getLodgingInviteeCandidates", () => {
     await expect(
       getLodgingInviteeCandidates("uid-host", "trip-1", "stop-1"),
     ).resolves.toEqual({
-      candidateUids: ["uid-guest"],
+      candidateUids: ["uid-guest", "uid-planner"],
       invitedUids: [],
     });
   });

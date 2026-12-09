@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { X_USER_ID_HEADER } from "@/lib/constants";
-import { NotFoundError } from "@/services/errors";
+import { NotFoundError, ValidationError } from "@/services/errors";
 
 vi.mock("@/services/lodging-status", () => ({
   respondToLodgingOffer: vi.fn(),
@@ -68,5 +68,23 @@ describe("POST /api/trips/[tripId]/stops/[stopId]/lodging/offers/[hostUid]", () 
       PARAMS,
     );
     expect(response.status).toBe(404);
+  });
+
+  it("returns the service's validation message as a 400", async () => {
+    vi.mocked(respondToLodgingOffer).mockRejectedValue(
+      new ValidationError("This offer is full"),
+    );
+    const response = await POST(
+      makeRequest("uid-guest", { accept: true }),
+      PARAMS,
+    );
+    expect(response.status).toBe(400);
+  });
+
+  it("rethrows unexpected errors instead of reporting them as a 400", async () => {
+    vi.mocked(respondToLodgingOffer).mockRejectedValue(new Error("boom"));
+    await expect(
+      POST(makeRequest("uid-guest", { accept: true }), PARAMS),
+    ).rejects.toThrow("boom");
   });
 });

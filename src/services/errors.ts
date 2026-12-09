@@ -27,3 +27,11 @@ export class MalformedActivityError extends Error {
     this.name = "MalformedActivityError";
   }
 }
+
+/** A request the service refuses as invalid; routes map it to 400. */
+export class ValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}

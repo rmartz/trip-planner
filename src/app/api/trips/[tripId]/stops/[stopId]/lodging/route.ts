@@ -5,7 +5,7 @@ import {
   SELF_LODGING_STATUSES,
   type SelfLodgingStatus,
 } from "@/lib/trips/lodging";
-import { NotFoundError } from "@/services/errors";
+import { NotFoundError, ValidationError } from "@/services/errors";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 
 interface RouteContext {
@@ -85,8 +85,10 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
     if (err instanceof NotFoundError) {
       return NextResponse.json({ error: err.message }, { status: 404 });
     }
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ error: message }, { status: 400 });
+    if (err instanceof ValidationError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+    throw err;
   }
 
   return NextResponse.json({ ok: true });
