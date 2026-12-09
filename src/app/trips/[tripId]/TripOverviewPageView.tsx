@@ -13,12 +13,9 @@ interface SectionLink {
   label: string;
 }
 
+// MVP trips are single-destination (#684): the structure page and leg archive
+// still exist but are deliberately not linked.
 const SECTION_LINKS: SectionLink[] = [
-  {
-    id: "structure",
-    href: (tripId) => `/trips/${tripId}/structure`,
-    label: TRIP_OVERVIEW_PAGE_COPY.sectionStructure,
-  },
   {
     id: "destinations",
     href: (tripId) => `/trips/${tripId}/destinations`,
@@ -68,11 +65,6 @@ const SECTION_LINKS: SectionLink[] = [
     id: "members",
     href: (tripId) => `/trips/${tripId}/members`,
     label: TRIP_OVERVIEW_PAGE_COPY.sectionMembers,
-  },
-  {
-    id: "archive",
-    href: (tripId) => `/trips/${tripId}/archive`,
-    label: TRIP_OVERVIEW_PAGE_COPY.sectionArchive,
   },
 ];
 

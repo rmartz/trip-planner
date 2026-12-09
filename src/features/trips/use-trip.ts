@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { Trip } from "@/lib/types/trip";
+import type { TripDayRange } from "@/lib/trips/stay";
 
 interface SerializedTrip extends Omit<
   Trip,
@@ -11,9 +12,17 @@ interface SerializedTrip extends Omit<
   endDate: string;
   createdAt: string;
   settledAt?: string;
+  dayRange: TripDayRange;
 }
 
-async function fetchTrip(tripId: string): Promise<Trip | undefined> {
+export interface TripWithDayRange extends Trip {
+  /** Trip start/end as "YYYY-MM-DD" keys, computed by the server. */
+  dayRange: TripDayRange;
+}
+
+async function fetchTrip(
+  tripId: string,
+): Promise<TripWithDayRange | undefined> {
   const response = await fetch(`/api/trips/${tripId}`);
   if (response.status === 404) return undefined;
   if (!response.ok) throw new Error("Failed to fetch trip");

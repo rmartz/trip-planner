@@ -19,7 +19,7 @@ describe("tripMembersQueryOptions", () => {
 
     expect(members).toEqual([
       { uid: "uid-alice", displayName: "Alice" },
-      { uid: "na-1", displayName: "Ben*" },
+      { uid: "na-1", displayName: "Ben*", nonAccountName: "Ben" },
     ]);
   });
 

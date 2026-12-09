@@ -8,16 +8,22 @@ vi.mock("@/services/expenses", () => ({
 vi.mock("@/services/trips", () => ({
   getTripMemberRole: vi.fn(),
   getTripMemberUids: vi.fn(),
+  getTripParticipantIds: vi.fn(),
 }));
 
 import { addExpense } from "@/services/expenses";
-import { getTripMemberRole, getTripMemberUids } from "@/services/trips";
+import {
+  getTripMemberRole,
+  getTripMemberUids,
+  getTripParticipantIds,
+} from "@/services/trips";
 import { POST } from "../route";
 import { makePostRequest, VALID_BODY } from "./setup";
 
 beforeEach(() => {
   vi.mocked(getTripMemberRole).mockResolvedValue(TripRole.Guest);
   vi.mocked(getTripMemberUids).mockResolvedValue(["uid-alice", "uid-bob"]);
+  vi.mocked(getTripParticipantIds).mockResolvedValue(["uid-alice", "uid-bob"]);
 });
 
 afterEach(() => {
@@ -62,7 +68,7 @@ describe("POST /api/trips/[tripId]/expenses — membership", () => {
   });
 
   it("returns 400 when any participantUid is not a trip member", async () => {
-    vi.mocked(getTripMemberUids).mockResolvedValue(["uid-alice"]);
+    vi.mocked(getTripParticipantIds).mockResolvedValue(["uid-alice"]);
     const request = makePostRequest("uid-alice", {
       ...VALID_BODY,
       participantUids: ["uid-alice", "uid-bob"],
@@ -74,5 +80,37 @@ describe("POST /api/trips/[tripId]/expenses — membership", () => {
     expect(response.status).toBe(400);
     const data = (await response.json()) as { error: string };
     expect(data.error).toBe("participantUids must all be trip members");
+  });
+
+  it("accepts a non-account member as a participant", async () => {
+    vi.mocked(getTripParticipantIds).mockResolvedValue([
+      "uid-alice",
+      "uid-bob",
+      "nam-riley",
+    ]);
+    const request = makePostRequest("uid-alice", {
+      ...VALID_BODY,
+      participantUids: ["uid-alice", "nam-riley"],
+    });
+    await POST(request, { params: Promise.resolve({ tripId: "trip-1" }) });
+
+    expect(vi.mocked(addExpense)).toHaveBeenCalled();
+  });
+
+  it("returns 400 when the payer is a non-account member", async () => {
+    vi.mocked(getTripParticipantIds).mockResolvedValue([
+      "uid-alice",
+      "nam-riley",
+    ]);
+    const request = makePostRequest("uid-alice", {
+      ...VALID_BODY,
+      payerUid: "nam-riley",
+    });
+    const response = await POST(request, {
+      params: Promise.resolve({ tripId: "trip-1" }),
+    });
+
+    const data = (await response.json()) as { error: string };
+    expect(data.error).toBe("payerUid must be a trip member");
   });
 });

@@ -103,6 +103,7 @@ export function ExpenseEntryFormView({
   );
   const [payerMemberId, setPayerMemberId] = useState(initialPayerId ?? "");
   const validMemberIds = new Set(memberOptions.map((m) => m.memberId));
+  const payerOptions = memberOptions.filter((m) => m.nonAccount !== true);
   const [participantIds, setParticipantIds] = useState<string[]>(
     initialParticipantIds !== undefined
       ? [
@@ -275,7 +276,8 @@ export function ExpenseEntryFormView({
           className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
         >
           <option value="">{COPY.payerPlaceholder}</option>
-          {memberOptions.map(({ memberId, name }) => (
+          {/* Non-account members can share an expense but can't pay one. */}
+          {payerOptions.map(({ memberId, name }) => (
             <option key={memberId} value={memberId}>
               {name}
             </option>

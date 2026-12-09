@@ -115,3 +115,25 @@ describe("Non-account member caption shows when non-account members are present"
     ).toBeNull();
   });
 });
+
+describe("Payer options", () => {
+  it("leaves non-account members out of the payer dropdown", () => {
+    render(
+      <ExpenseEntryFormView
+        memberOptions={[
+          makeMember({ memberId: "m-alice", name: "Alice" }),
+          makeMember({ memberId: "m-ben", name: "Ben", nonAccount: true }),
+        ]}
+        linkedEntityOptions={[]}
+        onSubmit={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    const payerValues = Array.from(
+      screen
+        .getByLabelText(EXPENSE_ENTRY_FORM_COPY.payerLabel)
+        .querySelectorAll("option"),
+    ).map((option) => option.value);
+    expect(payerValues).not.toContain("m-ben");
+  });
+});

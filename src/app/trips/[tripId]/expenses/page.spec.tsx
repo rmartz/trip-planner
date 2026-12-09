@@ -20,10 +20,6 @@ vi.mock("@/features/trips/use-trip", () => ({
   useTrip: vi.fn(),
 }));
 
-vi.mock("@/hooks/use-legs", () => ({
-  useLegs: vi.fn(),
-}));
-
 vi.mock("@/hooks/use-stops", () => ({
   useStops: vi.fn(),
 }));
@@ -35,12 +31,12 @@ vi.mock("@/hooks/use-expenses", () => ({
 }));
 
 vi.mock("@/features/trips/use-trip-members", () => ({
-  useTripMembers: vi.fn().mockReturnValue({ data: [] }),
+  useTripMembers: vi.fn(),
 }));
 
-import { useLegs } from "@/hooks/use-legs";
 import { useStops } from "@/hooks/use-stops";
 import { useTrip } from "@/features/trips/use-trip";
+import { useTripMembers } from "@/features/trips/use-trip-members";
 import ExpensesPage from "./page";
 
 afterEach(() => {
@@ -49,96 +45,62 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+function mockTrip({ withMembers }: { withMembers: boolean }) {
+  vi.mocked(useTrip).mockReturnValue({
+    data: { name: "Paris Trip" },
+    isError: false,
+    isLoading: false,
+  } as never);
+  vi.mocked(useStops).mockReturnValue({
+    data: {
+      stops: [{ stopId: "stop-paris", name: "Paris", memberUids: ["uid-1"] }],
+      role: "planner",
+    },
+  } as never);
+  vi.mocked(useTripMembers).mockReturnValue({
+    data: withMembers
+      ? [
+          { uid: "uid-1", displayName: "Alex" },
+          { uid: "nam-1", displayName: "Riley*" },
+        ]
+      : [],
+  } as never);
+}
+
 describe("ExpensesPage — quick-add wiring", () => {
-  it("builds and renders quick-add pills for stop attendance and transport legs", () => {
-    vi.mocked(useTrip).mockReturnValue({
-      data: { name: "Paris Trip" },
-      isError: false,
-      isLoading: false,
-    } as never);
-    vi.mocked(useStops).mockReturnValue({
-      data: {
-        stops: [{ stopId: "stop-paris", name: "Paris", memberUids: ["uid-1"] }],
-      },
-    } as never);
-    vi.mocked(useLegs).mockReturnValue({
-      data: {
-        legs: [
-          { legId: "leg-1", name: "Paris to Lyon", memberUids: ["uid-2"] },
-        ],
-      },
-    } as never);
-
+  it("renders a single all-trip-members quick-add pill", () => {
+    mockTrip({ withMembers: true });
     render(<ExpensesPage />);
-
     expect(
-      screen.getByText(EXPENSES_LIST_PAGE_COPY.preFillHeading),
-    ).toBeDefined();
-    // ActivityRsvp and LodgingUnit are omitted — real activity/lodging IDs are
-    // not yet available from the stop record (#57).
-    expect(screen.queryByText("Activity RSVP: Paris")).toBeNull();
-    expect(screen.queryByText("Lodging unit: Paris")).toBeNull();
-    expect(screen.getByText("Stop attendance: Paris")).toBeDefined();
-    expect(screen.getByText("Transport leg: Paris to Lyon")).toBeDefined();
+      screen
+        .getAllByRole("button")
+        .filter(
+          (button) =>
+            button.textContent ===
+            EXPENSES_LIST_PAGE_COPY.preFillAllMembersLabel,
+        ),
+    ).toHaveLength(1);
   });
 
-  it("navigates to new expense route with linked entity type and participant prefill when a stop attendance pill is clicked", () => {
-    vi.mocked(useTrip).mockReturnValue({
-      data: { name: "Paris Trip" },
-      isError: false,
-      isLoading: false,
-    } as never);
-    vi.mocked(useStops).mockReturnValue({
-      data: {
-        stops: [{ stopId: "stop-paris", name: "Paris", memberUids: ["uid-1"] }],
-      },
-    } as never);
-    vi.mocked(useLegs).mockReturnValue({
-      data: { legs: [] },
-    } as never);
+  it("does not render a quick-add pill before members load", () => {
+    mockTrip({ withMembers: false });
+    render(<ExpensesPage />);
+    expect(
+      screen.queryByText(EXPENSES_LIST_PAGE_COPY.preFillHeading),
+    ).toBeNull();
+  });
 
+  it("pre-fills every trip member, linked to the trip's stop", () => {
+    mockTrip({ withMembers: true });
     render(<ExpensesPage />);
     fireEvent.click(
-      screen.getByRole("button", { name: "Stop attendance: Paris" }),
+      screen.getByRole("button", {
+        name: EXPENSES_LIST_PAGE_COPY.preFillAllMembersLabel,
+      }),
     );
 
     expect(pushSpy).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `/trips/trip-1/expenses/new?linkedEntityId=stop-paris&linkedEntityLabel=Stop+attendance%3A+Paris&linkedEntityType=${ExpenseLinkedEntityType.Stop}&participantMemberIds=uid-1`,
-      ),
-    );
-  });
-
-  it("navigates to new expense route with Leg linked entity type when a transport leg pill is clicked", () => {
-    vi.mocked(useTrip).mockReturnValue({
-      data: { name: "Paris Trip" },
-      isError: false,
-      isLoading: false,
-    } as never);
-    vi.mocked(useStops).mockReturnValue({
-      data: { stops: [] },
-    } as never);
-    vi.mocked(useLegs).mockReturnValue({
-      data: {
-        legs: [
-          {
-            legId: "leg-paris-lyon",
-            name: "Paris to Lyon",
-            memberUids: ["uid-2"],
-          },
-        ],
-      },
-    } as never);
-
-    render(<ExpensesPage />);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Transport leg: Paris to Lyon" }),
-    );
-
-    expect(pushSpy).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `/trips/trip-1/expenses/new?linkedEntityId=leg-paris-lyon&linkedEntityLabel=Transport+leg%3A+Paris+to+Lyon&linkedEntityType=${ExpenseLinkedEntityType.Leg}&participantMemberIds=uid-2`,
-      ),
+      `/trips/trip-1/expenses/new?linkedEntityId=stop-paris&linkedEntityLabel=All+trip+members&linkedEntityType=${ExpenseLinkedEntityType.Stop}&participantMemberIds=uid-1%2Cnam-1`,
     );
   });
 });

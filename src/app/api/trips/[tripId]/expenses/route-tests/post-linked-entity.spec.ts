@@ -9,16 +9,22 @@ vi.mock("@/services/expenses", () => ({
 vi.mock("@/services/trips", () => ({
   getTripMemberRole: vi.fn(),
   getTripMemberUids: vi.fn(),
+  getTripParticipantIds: vi.fn(),
 }));
 
 import { addExpense } from "@/services/expenses";
-import { getTripMemberRole, getTripMemberUids } from "@/services/trips";
+import {
+  getTripMemberRole,
+  getTripMemberUids,
+  getTripParticipantIds,
+} from "@/services/trips";
 import { POST } from "../route";
 import { makePostRequest, VALID_BODY } from "./setup";
 
 beforeEach(() => {
   vi.mocked(getTripMemberRole).mockResolvedValue(TripRole.Guest);
   vi.mocked(getTripMemberUids).mockResolvedValue(["uid-alice", "uid-bob"]);
+  vi.mocked(getTripParticipantIds).mockResolvedValue(["uid-alice", "uid-bob"]);
   vi.mocked(addExpense).mockResolvedValue("exp-new");
 });
 

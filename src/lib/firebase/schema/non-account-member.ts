@@ -1,5 +1,6 @@
 import type { DocumentData } from "firebase/firestore";
 import type { NonAccountMember } from "@/lib/types/non-account-member";
+import { firebaseToMemberStay, memberStayToFirebase } from "./member-stay";
 
 export function firebaseToNonAccountMember(
   nonAccountMemberId: string,
@@ -14,6 +15,7 @@ export function firebaseToNonAccountMember(
     proxiedByName: (data["proxiedByName"] as string | undefined) ?? "",
     claimToken: (data["claimToken"] as string | undefined) ?? "",
     claimedBy: data["claimedBy"] as string | undefined,
+    ...firebaseToMemberStay(data),
   };
 }
 
@@ -23,6 +25,8 @@ interface NonAccountMemberFirebaseData {
   proxiedByName: string;
   claimToken: string;
   claimedBy?: string;
+  arrivalDate?: string;
+  departureDate?: string;
 }
 
 /**
@@ -39,5 +43,6 @@ export function nonAccountMemberToFirebase(
     proxiedByName: member.proxiedByName,
     claimToken: member.claimToken,
     ...(member.claimedBy !== undefined && { claimedBy: member.claimedBy }),
+    ...memberStayToFirebase(member),
   };
 }

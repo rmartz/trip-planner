@@ -83,6 +83,26 @@ describe("GET /api/trips/[tripId] — success", () => {
     expect(body["inviteToken"]).toBe("tok-abc");
   });
 
+  it("returns the trip's day range as server-zone date keys", async () => {
+    vi.mocked(getTripMemberRole).mockResolvedValue(TripRole.Guest);
+    vi.mocked(getTripById).mockResolvedValue(
+      makeTrip({
+        startDate: new Date(2025, 5, 10),
+        endDate: new Date(2025, 5, 15),
+      }),
+    );
+
+    const response = await GET(makeRequest("uid-owner"), {
+      params: Promise.resolve({ tripId: "trip-1" }),
+    });
+
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(body["dayRange"]).toEqual({
+      startDate: "2025-06-10",
+      endDate: "2025-06-15",
+    });
+  });
+
   it("calls getTripMemberRole with the tripId and uid", async () => {
     vi.mocked(getTripMemberRole).mockResolvedValue(TripRole.Planner);
     vi.mocked(getTripById).mockResolvedValue(makeTrip());
