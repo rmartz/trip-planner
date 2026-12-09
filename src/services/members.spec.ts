@@ -3,7 +3,10 @@ import { TripRole } from "@/lib/types/trip";
 import { NotFoundError, PlannerOnlyError } from "./errors";
 
 vi.mock("@/lib/firebase/admin", () => ({ getAdminFirestore: vi.fn() }));
-vi.mock("@/lib/firebase/schema/non-account-member", () => ({
+vi.mock("@/lib/firebase/schema/non-account-member", async (importActual) => ({
+  ...(await importActual<
+    typeof import("@/lib/firebase/schema/non-account-member")
+  >()),
   firebaseToNonAccountMember: vi.fn(),
 }));
 vi.mock("@/lib/firebase/schema/trip", () => ({
@@ -224,6 +227,30 @@ describe("addNonAccountMember", () => {
     expect(result.name).toBe("Alex");
     expect(result.proxiedBy).toBe("planner-uid");
     expect(result.proxiedByName).toBe("Alice Planner");
+  });
+
+  it("writes no undefined field values (Firestore rejects them)", async () => {
+    const { mockDb, memberDocGet, nonAccountDocSet, userDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+
+    memberDocGet.mockResolvedValue({
+      exists: true,
+      data: () => ({ role: TripRole.Planner }),
+    });
+    userDocGet.mockResolvedValue({
+      data: () => ({ displayName: "Alice Planner" }),
+    });
+    nonAccountDocSet.mockResolvedValue(undefined);
+
+    await addNonAccountMember("planner-uid", "trip-1", "Alex");
+
+    const written = nonAccountDocSet.mock.calls[0]?.[0] as Record<
+      string,
+      unknown
+    >;
+    expect(Object.values(written)).not.toContain(undefined);
   });
 
   it("throws when name is empty", async () => {

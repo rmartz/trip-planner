@@ -104,7 +104,7 @@ describe("nonAccountMemberToFirebase — round-trips fields", () => {
     expect(data.claimedBy).toBe("user-3");
   });
 
-  it("serializes claimedBy as undefined when absent", () => {
+  it("omits claimedBy when absent", () => {
     const data = nonAccountMemberToFirebase({
       name: "Alice",
       proxiedBy: "",
@@ -112,6 +112,6 @@ describe("nonAccountMemberToFirebase — round-trips fields", () => {
       claimToken: "tok",
       claimedBy: undefined,
     });
-    expect(data.claimedBy).toBeUndefined();
+    expect(Object.keys(data)).not.toContain("claimedBy");
   });
 });
