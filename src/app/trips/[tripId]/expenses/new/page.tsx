@@ -80,11 +80,10 @@ export default function NewExpensePage() {
   const { data: activitiesData } = useActivities(tripId);
   const createExpense = useCreateExpense(tripId);
 
-  const memberOptions: ExpenseEntryMemberOption[] = (members ?? []).map(
-    (m) => ({
-      memberId: m.uid,
-      name: m.displayName ?? m.uid,
-    }),
+  const memberOptions: ExpenseEntryMemberOption[] = (members ?? []).map((m) =>
+    m.nonAccountName !== undefined
+      ? { memberId: m.uid, name: m.nonAccountName, nonAccount: true }
+      : { memberId: m.uid, name: m.displayName ?? m.uid },
   );
 
   const stopById = new Map((stopsData?.stops ?? []).map((s) => [s.stopId, s]));

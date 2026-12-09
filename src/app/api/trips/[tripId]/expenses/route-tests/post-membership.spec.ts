@@ -110,6 +110,7 @@ describe("POST /api/trips/[tripId]/expenses — membership", () => {
       params: Promise.resolve({ tripId: "trip-1" }),
     });
 
-    expect(response.status).toBe(400);
+    const data = (await response.json()) as { error: string };
+    expect(data.error).toBe("payerUid must be a trip member");
   });
 });

@@ -10,7 +10,7 @@ vi.mock("../transportation", () => ({
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { getTripParticipantIds } from "../trips";
 
-const subcollections: Record<string, { id: string }[]> = {};
+let subcollections: Record<string, { id: string }[]> = {};
 const collection = vi.fn(() => ({
   doc: vi.fn(() => ({
     collection: vi.fn((name: string) => ({
@@ -21,6 +21,7 @@ const collection = vi.fn(() => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  subcollections = {};
   vi.mocked(getAdminFirestore).mockReturnValue({
     collection,
   } as unknown as ReturnType<typeof getAdminFirestore>);
