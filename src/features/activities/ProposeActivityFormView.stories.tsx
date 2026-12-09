@@ -6,6 +6,7 @@ import {
   TransportationMode,
 } from "@/lib/types/activity";
 import { ProposeActivityFormView } from "./ProposeActivityFormView";
+import { SCREEN_ACTIVITIES_COPY } from "./ScreenActivities.copy";
 
 const meta: Meta<typeof ProposeActivityFormView> = {
   component: ProposeActivityFormView,
@@ -47,6 +48,6 @@ export const Editing: Story = {
 
 export const SaveFailed: Story = {
   args: {
-    submitError: "Couldn't save this activity. Please try again.",
+    submitError: SCREEN_ACTIVITIES_COPY.saveError,
   },
 };

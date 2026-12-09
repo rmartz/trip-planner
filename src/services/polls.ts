@@ -10,6 +10,7 @@ import {
   pollToFirebase,
   yesMaybeNoBallotToFirebase,
 } from "@/lib/firebase/schema/poll";
+import { ACTIVITY_POLL_TITLE, activityPollId } from "@/lib/polls/activity-poll";
 import { tallyYesMaybeNo } from "@/lib/polls/tally";
 import type { InterestVote } from "@/lib/types/interest-vote";
 import {
@@ -19,6 +20,8 @@ import {
   type PollWithTally,
 } from "@/lib/types/poll";
 import { NotFoundError } from "./errors";
+
+export { activityPollId };
 
 export class PollClosedError extends Error {
   constructor(pollId: string) {
@@ -32,13 +35,6 @@ export class UnknownPollOptionError extends Error {
     super(`Option ${optionId} is not on this poll`);
     this.name = "UnknownPollOptionError";
   }
-}
-
-const ACTIVITY_POLL_TITLE = "Activities";
-
-/** Each stop's activities share one Yes/Maybe/No poll with a deterministic id. */
-export function activityPollId(stopId: string): string {
-  return `activities-${stopId}`;
 }
 
 function pollsCollection(db: Firestore, tripId: string) {
@@ -110,20 +106,30 @@ export async function prepareActivityPollRelabel(
   };
 }
 
-/** Every poll on the trip, tallied, with `viewerUid`'s own votes. */
+/**
+ * Every poll on the trip, tallied, with `viewerUid`'s own votes. Ballots from
+ * anyone no longer in the trip's `members` are left out, so a removed member's
+ * votes stop counting.
+ */
 export async function getPollsWithTally(
   tripId: string,
   viewerUid: string,
 ): Promise<PollWithTally[]> {
   const db = getAdminFirestore();
-  const pollsSnapshot = await pollsCollection(db, tripId).get();
+  const [membersSnapshot, pollsSnapshot] = await Promise.all([
+    db.collection("trips").doc(tripId).collection("members").get(),
+    pollsCollection(db, tripId).get(),
+  ]);
+  const memberUids = new Set(membersSnapshot.docs.map((doc) => doc.id));
   return Promise.all(
     pollsSnapshot.docs.map(async (pollDoc) => {
       const poll = firebaseToPoll(pollDoc.id, tripId, pollDoc.data());
       const ballotsSnapshot = await pollDoc.ref.collection("ballots").get();
-      const ballots = ballotsSnapshot.docs.map((ballotDoc) =>
-        firebaseToYesMaybeNoBallot(ballotDoc.id, ballotDoc.data()),
-      );
+      const ballots = ballotsSnapshot.docs
+        .filter((ballotDoc) => memberUids.has(ballotDoc.id))
+        .map((ballotDoc) =>
+          firebaseToYesMaybeNoBallot(ballotDoc.id, ballotDoc.data()),
+        );
       return {
         ...poll,
         tally: tallyYesMaybeNo(poll.options, ballots),

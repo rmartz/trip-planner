@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   ProposeActivityFormView,
+  SCREEN_ACTIVITIES_COPY,
   useActivities,
   useProposeActivity,
   useUpdateActivity,
@@ -105,9 +106,15 @@ export default function ActivitiesTripPage() {
           trip.isLoading ||
           stops.isLoading ||
           activities.isLoading ||
-          polls.isLoading
+          polls.isLoading ||
+          members.isLoading
         }
-        isError={stops.isError || activities.isError || polls.isError}
+        isError={
+          stops.isError ||
+          activities.isError ||
+          polls.isError ||
+          members.isError
+        }
         role={role}
         onVote={(proposalId, vote) => {
           const target = findActivityPollOption(pollList, proposalId);
@@ -140,14 +147,16 @@ export default function ActivitiesTripPage() {
           className="max-h-[90vh] overflow-y-auto bg-background"
         >
           <SheetTitle className="sr-only">
-            {editing !== undefined ? COPY.editSheetTitle : COPY.proposeButton}
+            {editing !== undefined
+              ? SCREEN_ACTIVITIES_COPY.editFormTitle
+              : SCREEN_ACTIVITIES_COPY.proposalFormTitle}
           </SheetTitle>
           <ProposeActivityFormView
             key={editing?.activityId ?? "new"}
             {...(editing !== undefined ? { initialValues: editing } : {})}
             isSubmitting={saveMutation.isPending}
             {...(saveMutation.isError
-              ? { submitError: COPY.saveErrorText }
+              ? { submitError: SCREEN_ACTIVITIES_COPY.saveError }
               : {})}
             onSubmit={handleSubmit}
             onCancel={closeForm}

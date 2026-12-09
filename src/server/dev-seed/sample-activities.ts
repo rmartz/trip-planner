@@ -1,5 +1,9 @@
 import { activityToFirebase } from "@/lib/firebase/schema/activity";
-import { pollToFirebase } from "@/lib/firebase/schema/poll";
+import {
+  pollToFirebase,
+  yesMaybeNoBallotToFirebase,
+} from "@/lib/firebase/schema/poll";
+import { ACTIVITY_POLL_TITLE, activityPollId } from "@/lib/polls/activity-poll";
 import {
   type Activity,
   InterestVote,
@@ -86,7 +90,7 @@ const ACTIVITIES: SeedActivity[] = [
  * Votes on the stop's activity poll, keyed by voter. Sam and Riley (non-account)
  * have not voted, so the tallies show an unvoted member.
  */
-const BALLOTS: Record<string, Partial<Record<string, InterestVote>>> = {
+const BALLOTS: Record<string, Record<string, InterestVote>> = {
   [SEED_USERS.alex.uid]: {
     "seed-act-pike-place": InterestVote.Yes,
     "seed-act-space-needle": InterestVote.Yes,
@@ -108,15 +112,12 @@ const BALLOTS: Record<string, Partial<Record<string, InterestVote>>> = {
   },
 };
 
-/** Mirrors activityPollId in src/services/polls.ts. */
-const ACTIVITY_POLL_ID = `activities-${SEED_STOP_ID}`;
-
 /**
  * The stop's activities, proposed a day apart, plus the Yes/Maybe/No poll that
  * createActivityProposal (src/services/activities.ts) keeps in step with them.
  */
 export function activityDocs(now: Date): SeedDoc[] {
-  const pollPath = `${tripPath}/polls/${ACTIVITY_POLL_ID}`;
+  const pollPath = `${tripPath}/polls/${activityPollId(SEED_STOP_ID)}`;
   return [
     ...ACTIVITIES.map(({ id, ...activity }, index) => ({
       path: `${tripPath}/stops/${SEED_STOP_ID}/activities/${id}`,
@@ -129,7 +130,7 @@ export function activityDocs(now: Date): SeedDoc[] {
       path: pollPath,
       data: {
         ...pollToFirebase({
-          title: "Activities",
+          title: ACTIVITY_POLL_TITLE,
           ballotType: PollBallotType.YesMaybeNo,
           status: PollStatus.Open,
           options: ACTIVITIES.map(({ id, name }) => ({
@@ -144,7 +145,10 @@ export function activityDocs(now: Date): SeedDoc[] {
     },
     ...Object.entries(BALLOTS).map(([uid, votes]) => ({
       path: `${pollPath}/ballots/${uid}`,
-      data: { votes, updatedAt: addDays(now, -2) },
+      data: {
+        ...yesMaybeNoBallotToFirebase({ uid, votes }),
+        updatedAt: addDays(now, -2),
+      },
     })),
   ];
 }

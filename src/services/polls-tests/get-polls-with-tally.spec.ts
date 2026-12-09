@@ -25,8 +25,18 @@ function makeStoredPoll(title: string, optionIds: string[]) {
   };
 }
 
+/** Current trip members; a ballot from anyone else is not counted. */
+const MEMBER_DOCS = Object.fromEntries(
+  ["uid-a", "uid-b", "uid-other", "uid-viewer"].map((uid) => [
+    `trips/trip-5/members/${uid}`,
+    { uid },
+  ]),
+);
+
 function useStore(store: Record<string, Record<string, unknown>>) {
-  vi.mocked(getAdminFirestore).mockReturnValue(makeFakeFirestore(store).db);
+  vi.mocked(getAdminFirestore).mockReturnValue(
+    makeFakeFirestore({ ...MEMBER_DOCS, ...store }).db,
+  );
 }
 
 describe("getPollsWithTally", () => {
@@ -117,5 +127,23 @@ describe("getPollsWithTally", () => {
     const [poll] = await getPollsWithTally("trip-5", "uid-viewer");
 
     expect(poll?.viewerVotes).toEqual({});
+  });
+
+  it("does not count a ballot from someone no longer a member", async () => {
+    useStore({
+      [`${POLLS_PATH}/poll-a`]: makeStoredPoll("Dinner", ["opt-1"]),
+      [`${POLLS_PATH}/poll-a/ballots/uid-a`]: { votes: { "opt-1": "yes" } },
+      [`${POLLS_PATH}/poll-a/ballots/uid-removed`]: {
+        votes: { "opt-1": "no" },
+      },
+    });
+
+    const [poll] = await getPollsWithTally("trip-5", "uid-viewer");
+
+    expect(poll?.tally[0]?.voters).toEqual({
+      yes: ["uid-a"],
+      maybe: [],
+      no: [],
+    });
   });
 });

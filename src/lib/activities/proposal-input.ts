@@ -6,13 +6,17 @@ import {
 } from "@/lib/types/activity";
 import type { ActivityProposalInput } from "@/lib/types/activity";
 
-const MAX_NAME_LENGTH = 120;
-const MAX_DESCRIPTION_LENGTH = 1000;
+export const MAX_PROPOSAL_NAME_LENGTH = 120;
+export const MAX_PROPOSAL_DESCRIPTION_LENGTH = 1000;
 
 const proposalInputSchema = z
   .object({
-    name: z.string().trim().min(1).max(MAX_NAME_LENGTH),
-    description: z.string().trim().max(MAX_DESCRIPTION_LENGTH).optional(),
+    name: z.string().trim().min(1).max(MAX_PROPOSAL_NAME_LENGTH),
+    description: z
+      .string()
+      .trim()
+      .max(MAX_PROPOSAL_DESCRIPTION_LENGTH)
+      .optional(),
     estimatedDurationMinutes: z.number().int().positive(),
     timeOfDaySlot: z
       .object({

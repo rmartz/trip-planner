@@ -48,8 +48,12 @@ transaction as the edit. Only the proposer or a Planner may edit.
   [`src/lib/polls/tally.ts`](../../src/lib/polls/tally.ts)) gives per-option
   counts, voter uids per answer, and a score (Yes = 2, Maybe = 1, No = 0).
   Votes for options that are no longer on the poll are ignored.
-- Votes are visible by name. The activities page shows the by-name breakdown to
-  Planners only.
+- Votes are visible by name (#627): the route returns voter uids to every
+  member. The activities page shows the by-name breakdown to Planners only,
+  which is a presentation choice, not access control.
+- Ballots from anyone no longer in the trip's `members` are left out of the
+  tally, so a removed member's votes stop counting without deleting their
+  ballot.
 
 ## Access
 

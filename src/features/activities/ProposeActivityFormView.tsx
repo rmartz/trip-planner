@@ -4,12 +4,16 @@ import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+  type ProposeActivityOptionalFieldsValues,
+  ProposeActivityOptionalFieldsView,
+} from "./ProposeActivityOptionalFieldsView";
 import { SCREEN_ACTIVITIES_COPY } from "./ScreenActivities.copy";
 import {
-  TimeOfDaySlot,
-  TimeOfDaySlotType,
-  TransportationMode,
-} from "@/lib/types/activity";
+  MAX_PROPOSAL_DESCRIPTION_LENGTH,
+  MAX_PROPOSAL_NAME_LENGTH,
+} from "@/lib/activities/proposal-input";
+import { TimeOfDaySlot, TimeOfDaySlotType } from "@/lib/types/activity";
 import type { ActivityProposalInput } from "@/lib/types/activity";
 
 export type { ActivityProposalInput };
@@ -36,25 +40,6 @@ const TIME_OF_DAY_OPTIONS: { value: TimeOfDaySlot; label: string }[] = [
   { value: TimeOfDaySlot.LateEvening, label: "Late Evening" },
 ];
 
-const TRANSPORT_OPTIONS: {
-  value: TransportationMode | "";
-  label: string;
-}[] = [
-  { value: "", label: "None" },
-  {
-    value: TransportationMode.Walking,
-    label: SCREEN_ACTIVITIES_COPY.transportWalking,
-  },
-  {
-    value: TransportationMode.PublicTransit,
-    label: SCREEN_ACTIVITIES_COPY.transportPublicTransit,
-  },
-  {
-    value: TransportationMode.Private,
-    label: SCREEN_ACTIVITIES_COPY.transportPrivate,
-  },
-];
-
 export function ProposeActivityFormView({
   onSubmit,
   onCancel,
@@ -76,20 +61,16 @@ export function ProposeActivityFormView({
   const [slotType, setSlotType] = useState<TimeOfDaySlotType>(
     initialValues?.timeOfDaySlot?.type ?? TimeOfDaySlotType.PreferredIn,
   );
-  const [groupSizeMin, setGroupSizeMin] = useState(
-    numberField(initialValues?.groupSize?.min),
-  );
-  const [groupSizeMax, setGroupSizeMax] = useState(
-    numberField(initialValues?.groupSize?.max),
-  );
-  const [costPerPerson, setCostPerPerson] = useState(
-    numberField(initialValues?.costPerPerson),
-  );
-  const [transport, setTransport] = useState<TransportationMode | "">(
-    initialValues?.transportationRequired ?? "",
-  );
+  const [optionalFields, setOptionalFields] =
+    useState<ProposeActivityOptionalFieldsValues>({
+      groupSizeMin: numberField(initialValues?.groupSize?.min),
+      groupSizeMax: numberField(initialValues?.groupSize?.max),
+      costPerPerson: numberField(initialValues?.costPerPerson),
+      transport: initialValues?.transportationRequired ?? "",
+    });
   const [nameError, setNameError] = useState<string | undefined>();
   const [durationError, setDurationError] = useState<string | undefined>();
+  const [groupSizeError, setGroupSizeError] = useState<string | undefined>();
 
   function handleSlotToggle(slot: TimeOfDaySlot) {
     setSelectedSlots((prev) =>
@@ -101,6 +82,9 @@ export function ProposeActivityFormView({
     e.preventDefault();
     setNameError(undefined);
     setDurationError(undefined);
+    setGroupSizeError(undefined);
+    const { costPerPerson, groupSizeMax, groupSizeMin, transport } =
+      optionalFields;
 
     let hasError = false;
 
@@ -110,8 +94,20 @@ export function ProposeActivityFormView({
     }
 
     const durationNum = durationMinutes !== "" ? Number(durationMinutes) : 0;
-    if (durationNum < 1) {
+    if (durationNum < 1 || !Number.isInteger(durationNum)) {
       setDurationError(SCREEN_ACTIVITIES_COPY.durationRequired);
+      hasError = true;
+    }
+
+    const minNum = groupSizeMin !== "" ? Number(groupSizeMin) : undefined;
+    const maxNum = groupSizeMax !== "" ? Number(groupSizeMax) : undefined;
+    if (
+      (minNum !== undefined && maxNum !== undefined && minNum > maxNum) ||
+      [minNum, maxNum].some(
+        (size) => size !== undefined && (size < 1 || !Number.isInteger(size)),
+      )
+    ) {
+      setGroupSizeError(SCREEN_ACTIVITIES_COPY.groupSizeInvalid);
       hasError = true;
     }
 
@@ -124,8 +120,6 @@ export function ProposeActivityFormView({
         ? { type: slotType, slots: selectedSlots }
         : undefined;
 
-    const minNum = groupSizeMin !== "" ? Number(groupSizeMin) : undefined;
-    const maxNum = groupSizeMax !== "" ? Number(groupSizeMax) : undefined;
     const groupSize =
       minNum !== undefined || maxNum !== undefined
         ? { min: minNum, max: maxNum }
@@ -162,6 +156,7 @@ export function ProposeActivityFormView({
           onChange={(e) => {
             setName(e.target.value);
           }}
+          maxLength={MAX_PROPOSAL_NAME_LENGTH}
           placeholder={SCREEN_ACTIVITIES_COPY.namePlaceholder}
         />
         {nameError && <p className="text-sm text-destructive">{nameError}</p>}
@@ -177,6 +172,7 @@ export function ProposeActivityFormView({
           onChange={(e) => {
             setDescription(e.target.value);
           }}
+          maxLength={MAX_PROPOSAL_DESCRIPTION_LENGTH}
           placeholder={SCREEN_ACTIVITIES_COPY.descriptionPlaceholder}
         />
       </div>
@@ -189,6 +185,7 @@ export function ProposeActivityFormView({
           id="activity-duration"
           type="number"
           min={1}
+          step={1}
           value={durationMinutes}
           onChange={(e) => {
             setDurationMinutes(e.target.value);
@@ -246,74 +243,11 @@ export function ProposeActivityFormView({
         </div>
       </fieldset>
 
-      <div className="flex gap-4">
-        <div className="flex flex-1 flex-col gap-1.5">
-          <Label htmlFor="group-size-min">
-            {SCREEN_ACTIVITIES_COPY.groupSizeMinLabel}
-          </Label>
-          <Input
-            id="group-size-min"
-            type="number"
-            min={1}
-            value={groupSizeMin}
-            onChange={(e) => {
-              setGroupSizeMin(e.target.value);
-            }}
-          />
-        </div>
-        <div className="flex flex-1 flex-col gap-1.5">
-          <Label htmlFor="group-size-max">
-            {SCREEN_ACTIVITIES_COPY.groupSizeMaxLabel}
-          </Label>
-          <Input
-            id="group-size-max"
-            type="number"
-            min={1}
-            value={groupSizeMax}
-            onChange={(e) => {
-              setGroupSizeMax(e.target.value);
-            }}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="cost-per-person">
-          {SCREEN_ACTIVITIES_COPY.costLabel}
-        </Label>
-        <Input
-          id="cost-per-person"
-          type="number"
-          min={0}
-          step={0.01}
-          value={costPerPerson}
-          onChange={(e) => {
-            setCostPerPerson(e.target.value);
-          }}
-        />
-      </div>
-
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="text-sm font-medium leading-none">
-          {SCREEN_ACTIVITIES_COPY.transportLabel}
-        </legend>
-        <div className="flex flex-col gap-1 mt-1">
-          {TRANSPORT_OPTIONS.map(({ value, label }) => (
-            <label key={value} className="flex items-center gap-1.5 text-sm">
-              <input
-                type="radio"
-                name="transport"
-                value={value}
-                checked={transport === value}
-                onChange={() => {
-                  setTransport(value);
-                }}
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <ProposeActivityOptionalFieldsView
+        values={optionalFields}
+        onChange={setOptionalFields}
+        {...(groupSizeError !== undefined ? { groupSizeError } : {})}
+      />
 
       <div className="flex gap-2 pt-2">
         <Button type="submit" disabled={isSubmitting}>
