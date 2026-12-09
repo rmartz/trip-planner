@@ -6,9 +6,14 @@ export enum TransportationStatus {
   RidingWith = "riding-with",
 }
 
+/** Transport attaches to the trip with a direction instead of a leg (#679). */
+export const TRANSPORT_DIRECTIONS = ["there", "home"] as const;
+
+export type TransportDirection = (typeof TRANSPORT_DIRECTIONS)[number];
+
 export interface TransportationEntry {
+  direction: TransportDirection;
   entryId: string;
-  legId: string;
   uid: string;
   status: TransportationStatus;
   routeName: string;
@@ -30,9 +35,10 @@ export interface TransportCarOffer {
   visibility: TransportOfferVisibility;
 }
 
-export interface TransportLegDemand {
+export interface TransportDemand {
   driving: number;
+  /** Making their own way (flying, train, or marked sorted by a Planner). */
+  haveOwn: number;
   needRide: number;
   noReply: number;
-  skipLeg: number;
 }
