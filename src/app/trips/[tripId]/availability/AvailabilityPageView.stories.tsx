@@ -89,6 +89,10 @@ export const Saving: Story = {
   args: { saveStatus: "saving" },
 };
 
+export const Saved: Story = {
+  args: { saveStatus: "saved" },
+};
+
 export const SaveFailed: Story = {
   args: { saveStatus: "error" },
 };

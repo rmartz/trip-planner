@@ -5,7 +5,7 @@ export const AVAILABILITY_PAGE_COPY = {
   mySectionTitle: "Your availability",
   notFoundText: "Trip not found.",
   pageTitle: "Availability",
-  saveErrorText: "Couldn't save your changes. Try again.",
   savedText: "Saved",
+  saveErrorText: "Couldn't save your changes. Try again.",
   savingText: "Saving…",
 } as const;

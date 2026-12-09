@@ -44,6 +44,8 @@ describe("useTrip — calendar dates (#506)", () => {
   it("parses the start date as the same calendar day in a browser west of UTC", async () => {
     // Parsing "2026-01-07" as UTC midnight would land on Jan 6 here.
     process.env["TZ"] = "America/Los_Angeles";
+    // Guard: the pin only works in a process-per-file pool, not worker threads.
+    expect(new Date(2026, 0, 7).getTimezoneOffset()).toBeGreaterThan(0);
     const { result } = renderHook(() => useTrip("trip-1"), { wrapper });
 
     await waitFor(() => {
@@ -56,6 +58,8 @@ describe("useTrip — calendar dates (#506)", () => {
 
   it("parses the end date as the same calendar day in a browser west of UTC", async () => {
     process.env["TZ"] = "America/Los_Angeles";
+    // Guard: the pin only works in a process-per-file pool, not worker threads.
+    expect(new Date(2026, 0, 7).getTimezoneOffset()).toBeGreaterThan(0);
     const { result } = renderHook(() => useTrip("trip-1"), { wrapper });
 
     await waitFor(() => {

@@ -78,6 +78,8 @@ describe("GET /api/trips/[tripId] — calendar dates outside UTC (#506)", () => 
     // Local midnight on Jun 1 in Tokyo is May 31 in UTC; an ISO instant
     // would hand the client the previous day.
     process.env["TZ"] = "Asia/Tokyo";
+    // Guard: the pin only works in a process-per-file pool, not worker threads.
+    expect(new Date(2025, 5, 1).getTimezoneOffset()).toBeLessThan(0);
     vi.mocked(getTripMemberRole).mockResolvedValue(TripRole.Guest);
     vi.mocked(getTripById).mockResolvedValue(
       makeTrip({ startDate: new Date(2025, 5, 1) }),
