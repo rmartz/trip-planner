@@ -57,11 +57,32 @@ describe("PUT /api/trips/[tripId]/transport/[direction]/offers", () => {
     expect(response.status).toBe(400);
   });
 
-  it("saves the offers", async () => {
-    await PUT(makeRequest("uid-d", { offeredToUids: ["uid-a"] }), PARAMS);
-    expect(setSeatOffer).toHaveBeenCalledWith("uid-d", "trip-1", "home", [
-      "uid-a",
-    ]);
+  it("saves the offers against the list the picker started from", async () => {
+    await PUT(
+      makeRequest("uid-d", {
+        offeredToUids: ["uid-a"],
+        previousOfferedToUids: ["uid-b"],
+      }),
+      PARAMS,
+    );
+    expect(setSeatOffer).toHaveBeenCalledWith(
+      "uid-d",
+      "trip-1",
+      "home",
+      ["uid-a"],
+      ["uid-b"],
+    );
+  });
+
+  it("rejects a previous list that isn't a string array", async () => {
+    const response = await PUT(
+      makeRequest("uid-d", {
+        offeredToUids: ["uid-a"],
+        previousOfferedToUids: "uid-b",
+      }),
+      PARAMS,
+    );
+    expect(response.status).toBe(400);
   });
 
   it("returns the service's validation message as a 400", async () => {

@@ -92,34 +92,50 @@ export async function getSeatOfferCandidates(
 }
 
 /**
- * Replaces the driver's seat offers for a direction. Newly offered members get
- * a `TransportOffer` notification. Runs in a transaction so a member's
- * concurrent decline or claim elsewhere can't be overwritten by a stale save.
+ * Updates the driver's seat offers for a direction. Newly offered members get
+ * a `TransportOffer` notification.
+ *
+ * With `previousOfferedToUids` (the list the driver's picker started from),
+ * only the driver's own changes are applied to the current list, so a member
+ * who declined after the picker loaded stays declined. Without it, the list
+ * is replaced outright.
  */
 export async function setSeatOffer(
   driverUid: string,
   tripId: string,
   direction: TransportDirection,
   offeredToUids: string[],
+  previousOfferedToUids?: string[],
 ): Promise<void> {
   const tripRef = await getTripRefForMember(driverUid, tripId);
-  const unique = [...new Set(offeredToUids)];
-  const previous = await getAdminFirestore().runTransaction(async (tx) => {
-    const [{ data, ref }, eligible] = await Promise.all([
-      getOfferingDriver(tripRef, driverUid, direction, tx),
-      getEligibleRiderUids(tripRef, driverUid, direction, tx),
-    ]);
-    if (!unique.every((uid) => eligible.has(uid))) {
-      throw new ValidationError(
-        "Seats can only be offered to trip members who need a ride",
-      );
-    }
-    tx.update(ref, {
-      offeredToUids: unique,
-      updatedAt: FieldValue.serverTimestamp(),
-    });
-    return new Set(readStringArray(data["offeredToUids"]));
-  });
+  const wanted = new Set(offeredToUids);
+  const { previous, unique } = await getAdminFirestore().runTransaction(
+    async (tx) => {
+      const [{ data, ref }, eligible] = await Promise.all([
+        getOfferingDriver(tripRef, driverUid, direction, tx),
+        getEligibleRiderUids(tripRef, driverUid, direction, tx),
+      ]);
+      const current = readStringArray(data["offeredToUids"]);
+      const base = new Set(previousOfferedToUids ?? current);
+      const added = [...wanted].filter((uid) => !base.has(uid));
+      if (!added.every((uid) => eligible.has(uid))) {
+        throw new ValidationError(
+          "Seats can only be offered to trip members who need a ride",
+        );
+      }
+      const next = [
+        ...new Set([
+          ...current.filter((uid) => !base.has(uid) || wanted.has(uid)),
+          ...added,
+        ]),
+      ];
+      tx.update(ref, {
+        offeredToUids: next,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      return { previous: new Set(current), unique: next };
+    },
+  );
 
   const newlyOffered = unique.filter((uid) => !previous.has(uid));
   if (newlyOffered.length > 0) {

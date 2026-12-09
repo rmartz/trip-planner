@@ -82,9 +82,11 @@ export function useTransportActions(tripId: string) {
     setSeatOffers: async (
       direction: TransportDirection,
       offeredToUids: string[],
+      previousOfferedToUids: string[],
     ) => {
       await sendTransportJson(`${base}/${direction}/offers`, "PUT", {
         offeredToUids,
+        previousOfferedToUids,
       });
       await refresh();
     },

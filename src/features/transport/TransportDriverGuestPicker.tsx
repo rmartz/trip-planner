@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { tripMembersQueryOptions } from "@/features/trips";
 import type { TransportDirection } from "@/lib/types/transportation";
 import { TransportDriverGuestPickerView } from "./TransportDriverGuestPickerView";
@@ -40,6 +40,7 @@ export function TransportDriverGuestPicker({
   tripId,
 }: TransportDriverGuestPickerProps) {
   const actions = useTransportActions(tripId);
+  const queryClient = useQueryClient();
   // Unsaved edits; until the driver toggles someone, the selection is what
   // the server last reported.
   const [editedUids, setEditedUids] = useState<ReadonlySet<string>>();
@@ -69,10 +70,19 @@ export function TransportDriverGuestPicker({
     setIsSaving(true);
     setSaveError(undefined);
     try {
-      await actions.setSeatOffers(direction, [...selectedUids]);
+      // Only members still listed can be offered; the server applies just
+      // this picker's changes, so a decline since it loaded stays declined.
+      await actions.setSeatOffers(
+        direction,
+        guests.map((guest) => guest.uid).filter((uid) => selectedUids.has(uid)),
+        candidatesQuery.data?.offeredToUids ?? [],
+      );
       setEditedUids(undefined);
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : String(error));
+      await queryClient.invalidateQueries({
+        queryKey: [...transportQueryKeys.offers(tripId), direction],
+      });
     } finally {
       setIsSaving(false);
     }
