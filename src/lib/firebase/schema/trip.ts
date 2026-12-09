@@ -3,6 +3,7 @@ import type { DocumentData } from "firebase/firestore";
 import { TripRole } from "@/lib/types/trip";
 import type { Leg, Stop, Trip, TripMember } from "@/lib/types/trip";
 import { toDate, toEnumWithDefault, toStringArray } from "./helpers";
+import { firebaseToMemberStay, memberStayToFirebase } from "./member-stay";
 
 export function firebaseToTrip(tripId: string, data: DocumentData): Trip {
   const gapCountRaw = data["gapCount"] as number | null | undefined;
@@ -69,6 +70,7 @@ export function firebaseToTripMember(
     joinedAt: toDate(data["joinedAt"], "joinedAt"),
     memberUids: toStringArray(data["memberUids"], "memberUids"),
     displayName: undefined,
+    ...firebaseToMemberStay(data),
   };
 }
 
@@ -79,12 +81,15 @@ export function tripMemberToFirebase(
   role: TripRole;
   joinedAt: Timestamp;
   memberUids: string[];
+  arrivalDate?: string;
+  departureDate?: string;
 } {
   return {
     uid: member.uid,
     role: member.role,
     joinedAt: Timestamp.fromDate(member.joinedAt),
     memberUids: member.memberUids,
+    ...memberStayToFirebase(member),
   };
 }
 

@@ -10,8 +10,7 @@ export const EXPENSES_LIST_PAGE_COPY = {
   pageTitle: "Expenses",
   payerLabel: "Paid by",
   preFillActivityRsvpLabel: "Activity RSVP",
+  preFillAllMembersLabel: "All trip members",
   preFillHeading: "Quick-add",
   preFillLodgingUnitLabel: "Lodging unit",
-  preFillStopAttendanceLabel: "Stop attendance",
-  preFillTransportLegLabel: "Transport leg",
 } as const;

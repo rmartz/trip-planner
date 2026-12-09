@@ -2,9 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { AppShell } from "@/features/nav";
-import { useLegs } from "@/hooks/use-legs";
-import { useStops } from "@/hooks/use-stops";
-import { useTrip, useTripMembers } from "@/features/trips";
+import { useTrip, useTripMembers, useTripStop } from "@/features/trips";
 import { useExpenses } from "@/hooks/use-expenses";
 import { ExpenseLinkedEntityType } from "@/lib/types/expense";
 import {
@@ -31,8 +29,7 @@ export default function ExpensesPage() {
     isError: expensesError,
   } = useExpenses(tripId);
   const { data: members } = useTripMembers(tripId);
-  const { data: legsData } = useLegs(tripId);
-  const { data: stopsData } = useStops(tripId);
+  const { stop } = useTripStop(tripId);
 
   const memberNameById = new Map(
     members?.map((m) => [m.uid, m.displayName ?? m.uid]) ?? [],
@@ -57,32 +54,27 @@ export default function ExpensesPage() {
   // ID would produce a type/ID mismatch in persisted expenses. These options
   // will be wired once the activity and lodging hooks expose their entity IDs
   // directly.
-  const stopPreFillOptions: ExpensePreFillOption[] = (
-    stopsData?.stops ?? []
-  ).map((stop) => ({
-    entityId: stop.stopId,
-    label: `${EXPENSES_LIST_PAGE_COPY.preFillStopAttendanceLabel}: ${stop.name}`,
-    participantMemberIds: [...new Set(stop.memberUids)],
-    type: ExpensePreFillType.StopAttendance,
-  }));
-  const legPreFillOptions: ExpensePreFillOption[] = (legsData?.legs ?? []).map(
-    (leg) => ({
-      entityId: leg.legId,
-      label: `${EXPENSES_LIST_PAGE_COPY.preFillTransportLegLabel}: ${leg.name}`,
-      participantMemberIds: [...new Set(leg.memberUids)],
-      type: ExpensePreFillType.TransportLeg,
-    }),
-  );
-  const preFillOptions = [...stopPreFillOptions, ...legPreFillOptions];
+  //
+  // MVP trips are single-destination (#684), so "everyone at this stop" is
+  // everyone on the trip, account and non-account members alike.
+  const preFillOptions: ExpensePreFillOption[] =
+    stop !== undefined && members !== undefined && members.length > 0
+      ? [
+          {
+            entityId: stop.stopId,
+            label: EXPENSES_LIST_PAGE_COPY.preFillAllMembersLabel,
+            participantMemberIds: members.map((member) => member.uid),
+            type: ExpensePreFillType.AllMembers,
+          },
+        ]
+      : [];
 
   function toLinkedEntityType(
     type: ExpensePreFillType,
   ): ExpenseLinkedEntityType {
     switch (type) {
-      case ExpensePreFillType.StopAttendance:
+      case ExpensePreFillType.AllMembers:
         return ExpenseLinkedEntityType.Stop;
-      case ExpensePreFillType.TransportLeg:
-        return ExpenseLinkedEntityType.Leg;
       case ExpensePreFillType.ActivityRsvp:
       case ExpensePreFillType.LodgingUnit:
         // Not yet wired — real entity IDs are not exposed by the stop record.

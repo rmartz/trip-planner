@@ -1,0 +1,62 @@
+---
+type: System
+title: Single-Destination Trips and Member Stays
+description: How MVP trips keep the stop/leg data model while the UI treats each trip as one stop, and how optional per-member arrival and departure dates feed person-nights.
+resource: src/lib/trips/stay.ts
+tags: [trips, stops, members, lodging, expenses]
+timestamp: 2026-12-08
+---
+
+# Single-Destination Trips and Member Stays
+
+MVP trips are single-destination (#684). The Firestore model still has
+`stops` and `legs` subcollections, so multi-stop trips can return later
+without a migration, but the UI treats a trip as having exactly one stop.
+
+## The single stop
+
+- `createTripForUser` (`src/services/trips.ts`) writes the trip, its creator's
+  member document and **one stop** in the same batch. The stop takes the trip's
+  name and dates and starts with the same `memberUids`, so the
+  [memberUids fan-out invariant](member-uids-fan-out.md) holds from the first
+  write.
+- Pages that hang data off a stop (lodging, schedules, expense pre-fill) call
+  `useTripStop(tripId)` from `@/features/trips` instead of showing a stop
+  picker. It returns the first stop by `order`, so older trips with several
+  stops still load and their data is not deleted.
+- The structure page (`/trips/[tripId]/structure`) and leg archive
+  (`/trips/[tripId]/archive`) still exist but are not linked from the trip
+  overview or the drawer.
+- The trip has no date-edit path today. If one is added, it must also update
+  the stop's dates.
+
+## Member stays
+
+Stop attendance is replaced by optional **arrival and departure dates** per
+member, stored as `"YYYY-MM-DD"` keys (`toDateKey`) on
+`trips/{tripId}/members/{uid}` and `trips/{tripId}/nonAccountMembers/{id}`:
+
+| Fields set           | Meaning                              |
+| -------------------- | ------------------------------------ |
+| neither              | attends the whole trip               |
+| `arrivalDate` only   | from that day until the trip ends    |
+| `departureDate` only | from the trip's start until that day |
+| both                 | between the two days                 |
+
+`PUT /api/trips/{tripId}/members/{memberId}/stay` replaces both dates: an
+omitted date is deleted. Members set their own dates, and Planners also set
+them for non-account members, who can't sign in. The service
+(`src/services/member-stay.ts`) rejects dates outside the trip and a departure
+before the arrival. The members page edits dates with `MemberStayEditor`,
+which stores a date equal to the trip's boundary as absent, so "whole trip"
+keeps following the trip.
+
+`countStayNights(stay, range)` in `src/lib/trips/stay.ts` returns a member's
+nights: the days between their resolved arrival and departure. The usage-share
+lodging split (#682) uses it to weigh members by person-nights.
+
+## Expense pre-fill
+
+The expenses list offers one quick-add shortcut, **All trip members**. It
+selects every account and non-account member and links the expense to the
+trip's stop. The per-leg shortcut is no longer shown.

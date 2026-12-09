@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { toDateKey } from "@/lib/dates";
+import { validateStay } from "@/lib/trips/stay";
+import type { MemberStay } from "@/lib/trips/stay";
 import { TripRole } from "@/lib/types/trip";
 import { buildSeed, SEED_STOP_ID, SEED_TRIP_ID, SEED_USERS } from "./index";
 
@@ -93,6 +96,25 @@ describe("buildSeed", () => {
       startDate.getMinutes(),
       startDate.getSeconds(),
     ]).toEqual([0, 0, 0]);
+  });
+
+  it("seeds partial stays that fall within the trip", () => {
+    const trip = buildSeed(NOW).docs.find(({ path }) => path === tripPath);
+    const toKey = (field: string) =>
+      toDateKey((trip?.data[field] as { toDate: () => Date }).toDate());
+    const range = { startDate: toKey("startDate"), endDate: toKey("endDate") };
+    const stays = [
+      ...docsUnder("members"),
+      ...docsUnder("nonAccountMembers"),
+    ].flatMap(({ data }) =>
+      data["arrivalDate"] !== undefined || data["departureDate"] !== undefined
+        ? [data as MemberStay]
+        : [],
+    );
+    expect({
+      count: stays.length,
+      errors: stays.map((stay) => validateStay(stay, range)),
+    }).toEqual({ count: 3, errors: [undefined, undefined, undefined] });
   });
 
   it("counts unread notifications per user for the Realtime Database", () => {

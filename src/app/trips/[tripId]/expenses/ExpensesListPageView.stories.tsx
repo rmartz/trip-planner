@@ -104,16 +104,10 @@ const STUB_PREFILL_OPTIONS: ExpensePreFillOption[] = [
     type: ExpensePreFillType.LodgingUnit,
   },
   {
-    entityId: "leg-paris-lyon",
-    label: "Paris → Lyon train",
-    participantMemberIds: ["member-alice", "member-bob", "member-carol"],
-    type: ExpensePreFillType.TransportLeg,
-  },
-  {
     entityId: "stop-paris",
-    label: "Paris stop",
+    label: "All trip members",
     participantMemberIds: ["member-alice", "member-bob", "member-carol"],
-    type: ExpensePreFillType.StopAttendance,
+    type: ExpensePreFillType.AllMembers,
   },
 ];
 

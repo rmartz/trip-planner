@@ -96,7 +96,8 @@ match what the app writes. MVP trips are single-destination, so the trip
 the seed runs, so it is always upcoming, and lasts five nights. It has:
 
 - five account members (two planners, three guests) and one non-account member,
-  Riley, proxied by Jordan;
+  Riley, proxied by Jordan. Taylor arrives a day late, and Morgan and Riley
+  leave early (see [member stays](single-destination-trips.md#member-stays));
 - one stop, Seattle, with its lodging records, including a host with spare
   capacity who invited two guests and a guest who still needs a place;
 - five proposed activities, one of them pinned;

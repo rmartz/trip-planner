@@ -39,6 +39,9 @@ describe("MembersPageView — member action buttons use ShadCN Button", () => {
   it("promote and remove buttons render with data-slot='button'", () => {
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Planner}
         accountMembers={[
           makeTripMember({ uid: "uid-1", role: TripRole.Guest }),
@@ -63,6 +66,9 @@ describe("MembersPageView — member action buttons use ShadCN Button", () => {
   it("add non-account member button renders with data-slot='button'", () => {
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Planner}
         accountMembers={[]}
         nonAccountMembers={[makeNonAccountMember()]}
