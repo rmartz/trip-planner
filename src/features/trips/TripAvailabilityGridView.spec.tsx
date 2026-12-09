@@ -21,8 +21,8 @@ describe("Criterion 1 — grid renders a cell for each date in the trip range", 
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{}}
-        plannerCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -38,8 +38,8 @@ describe("Criterion 1 — grid renders a cell for each date in the trip range", 
       <TripAvailabilityGridView
         dates={[]}
         myAvailableDates={new Set()}
-        memberCountByDate={{}}
-        plannerCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={true}
         onToggleDates={vi.fn()}
       />,
@@ -58,8 +58,8 @@ describe("Criterion 2 — tap a cell to toggle availability", () => {
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{}}
-        plannerCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={onToggleDates}
       />,
@@ -78,8 +78,8 @@ describe("Criterion 2 — tap a cell to toggle availability", () => {
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{}}
-        plannerCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={onToggleDates}
       />,
@@ -99,13 +99,13 @@ describe("Criterion 2 — tap a cell to toggle availability", () => {
 });
 
 describe("Criterion 3 — cell heat reflects aggregate member counts", () => {
-  it("gives data-heat='all' when all planners are available on a date", () => {
+  it("gives data-heat='all' when all members are available on a date", () => {
     render(
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{ "2025-06-10": 2 }}
-        plannerCount={2}
+        otherMemberCountByDate={{ "2025-06-10": 2 }}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -115,13 +115,13 @@ describe("Criterion 3 — cell heat reflects aggregate member counts", () => {
     expect(cell.dataset["heat"]).toBe("all");
   });
 
-  it("gives data-heat='none' when no planners are available on a date", () => {
+  it("gives data-heat='none' when no members are available on a date", () => {
     render(
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{ "2025-06-10": 0 }}
-        plannerCount={2}
+        otherMemberCountByDate={{ "2025-06-10": 0 }}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -131,13 +131,13 @@ describe("Criterion 3 — cell heat reflects aggregate member counts", () => {
     expect(cell.dataset["heat"]).toBe("none");
   });
 
-  it("gives data-heat='some' when a partial number of planners are available", () => {
+  it("gives data-heat='some' when a partial number of members are available", () => {
     render(
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        memberCountByDate={{ "2025-06-10": 1 }}
-        plannerCount={2}
+        otherMemberCountByDate={{ "2025-06-10": 1 }}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -154,8 +154,8 @@ describe("Criterion 4 — my own availability is reflected in cell state", () =>
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set(["2025-06-10"])}
-        memberCountByDate={{}}
-        plannerCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -170,8 +170,8 @@ describe("Criterion 4 — my own availability is reflected in cell state", () =>
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set(["2025-06-11"])}
-        memberCountByDate={{}}
-        plannerCount={2}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -179,5 +179,23 @@ describe("Criterion 4 — my own availability is reflected in cell state", () =>
 
     const cell = screen.getByTestId("avail-input-cell-2025-06-10");
     expect(cell.dataset["mine"]).toBe("false");
+  });
+});
+
+describe("Legend", () => {
+  it("explains the colour for the viewer's own dates", () => {
+    render(
+      <TripAvailabilityGridView
+        dates={DATES}
+        myAvailableDates={new Set()}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
+        isLoading={false}
+        onToggleDates={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(TRIP_AVAILABILITY_GRID_COPY.legendMine),
+    ).toBeDefined();
   });
 });

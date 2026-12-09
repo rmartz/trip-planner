@@ -1,19 +1,37 @@
 "use client";
 
-import { ScreenAvailabilityView } from "@/features/trips";
+import {
+  AvailabilityResponsesView,
+  countAvailableByDate,
+  memberAvailability,
+  paintAvailableDates,
+  ScreenAvailabilityView,
+  TripAvailabilityGridView,
+  type TripMemberOption,
+} from "@/features/trips";
 import { toDateKey } from "@/lib/dates";
 import type { Trip } from "@/lib/types/trip";
+import type { TripAvailability } from "@/lib/types/trip-availability";
 import type { UnavailableRange } from "@/lib/types/unavailable-range";
 import { AVAILABILITY_PAGE_COPY } from "./AvailabilityPageView.copy";
+
+const COPY = AVAILABILITY_PAGE_COPY;
+
+export type AvailabilitySaveStatus = "error" | "idle" | "saved" | "saving";
+
+const SAVE_STATUS_TEXT: Record<AvailabilitySaveStatus, string> = {
+  error: COPY.saveErrorText,
+  idle: "",
+  saved: COPY.savedText,
+  saving: COPY.savingText,
+};
 
 /** Returns a Date stripped to midnight local time. */
 function toDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-/**
- * Builds the inclusive list of dates between trip.startDate and trip.endDate.
- */
+/** Builds the inclusive list of dates between trip.startDate and trip.endDate. */
 function buildDates(trip: Trip): Date[] {
   const dates: Date[] = [];
   const cursor = toDay(trip.startDate);
@@ -25,81 +43,143 @@ function buildDates(trip: Trip): Date[] {
   return dates;
 }
 
-/**
- * Builds the freeCountByDate map for the trip's date range.
- *
- * This scaffold has access only to the current viewer's unavailable ranges, so
- * the heatmap defaults all dates to "all members free" (memberCount) and
- * subtracts one from any date inside the viewer's own personal block. Once
- * other members' availability data is wired in, this aggregation will sum
- * across all Planners.
- */
-function buildFreeCountByDate(
-  dates: Date[],
-  memberCount: number,
-  currentUserRanges: UnavailableRange[],
-): Record<string, number> {
-  const result: Record<string, number> = {};
-  for (const date of dates) {
-    const key = toDateKey(date);
-    const isUserUnavailable = currentUserRanges.some((range) => {
-      const start = toDay(range.startDate).getTime();
-      const end = toDay(range.endDate).getTime();
-      const d = toDay(date).getTime();
-      return d >= start && d <= end;
-    });
-    result[key] = isUserUnavailable
-      ? Math.max(0, memberCount - 1)
-      : memberCount;
-  }
-  return result;
-}
-
-export interface AvailabilityPageViewProps {
-  trip: Trip | undefined;
+interface AvailabilityContentProps {
+  trip: Trip;
+  currentUid: string;
+  availability: TripAvailability[];
+  members: TripMemberOption[];
   currentUserTrips: Trip[];
   currentUserRanges: UnavailableRange[];
-  isLoading: boolean;
-  isError: boolean;
+  saveStatus: AvailabilitySaveStatus;
+  onSaveMyDates: (availableDates: string[]) => void;
 }
 
-export function AvailabilityPageView({
+function AvailabilityContent({
   trip,
+  currentUid,
+  availability,
+  members,
   currentUserTrips,
   currentUserRanges,
-  isLoading,
-  isError,
-}: AvailabilityPageViewProps) {
+  saveStatus,
+  onSaveMyDates,
+}: AvailabilityContentProps) {
+  const dates = buildDates(trip);
+  const dateKeys = dates.map(toDateKey);
+  const responses = memberAvailability(availability, trip.memberUids);
+  const countByDate = countAvailableByDate(responses, dateKeys);
+  // The input grid shades each date by how many *other* members are free, so
+  // the viewer can spot dates that work for everyone else.
+  const othersCountByDate = countAvailableByDate(
+    responses.filter((entry) => entry.uid !== currentUid),
+    dateKeys,
+  );
+  const memberCount = trip.memberUids.length;
+  const myDates = new Set(
+    responses.find((entry) => entry.uid === currentUid)?.availableDates,
+  );
+  const respondedUids = new Set(responses.map((entry) => entry.uid));
+  const waitingOnNames = trip.memberUids
+    .filter((uid) => !respondedUids.has(uid))
+    .map((uid) => members.find((member) => member.uid === uid)?.displayName);
+
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-8">
-      {isLoading && (
-        <p className="text-sm text-zinc-500">
-          {AVAILABILITY_PAGE_COPY.loadingText}
-        </p>
-      )}
-      {!isLoading && isError && (
-        <p className="text-sm text-red-500">
-          {AVAILABILITY_PAGE_COPY.errorText}
-        </p>
-      )}
-      {!isLoading && !isError && trip === undefined && (
-        <p className="text-sm text-zinc-500">
-          {AVAILABILITY_PAGE_COPY.notFoundText}
-        </p>
-      )}
-      {!isLoading && !isError && trip !== undefined && (
+    <div className="flex flex-col gap-8">
+      <section className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-sm font-semibold">{COPY.mySectionTitle}</h2>
+          <p
+            aria-live="polite"
+            data-testid="availability-save-status"
+            className={
+              saveStatus === "error"
+                ? "text-xs text-red-500"
+                : "text-xs text-zinc-500"
+            }
+          >
+            {SAVE_STATUS_TEXT[saveStatus]}
+          </p>
+        </div>
+        <TripAvailabilityGridView
+          dates={dates}
+          myAvailableDates={myDates}
+          otherMemberCountByDate={othersCountByDate}
+          otherMemberCount={Math.max(0, memberCount - 1)}
+          isLoading={false}
+          onToggleDates={(keys) => {
+            onSaveMyDates(paintAvailableDates(myDates, keys));
+          }}
+        />
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-semibold">{COPY.groupSectionTitle}</h2>
+        <AvailabilityResponsesView
+          respondedCount={respondedUids.size}
+          memberCount={memberCount}
+          waitingOnNames={waitingOnNames}
+        />
         <ScreenAvailabilityView
-          dates={buildDates(trip)}
-          memberCount={trip.memberUids.length}
-          freeCountByDate={buildFreeCountByDate(
-            buildDates(trip),
-            trip.memberUids.length,
-            currentUserRanges,
-          )}
+          dates={dates}
+          memberCount={memberCount}
+          freeCountByDate={countByDate}
           currentUserTrips={currentUserTrips}
           currentUserRanges={currentUserRanges}
           isLoading={false}
           isError={false}
+        />
+      </section>
+    </div>
+  );
+}
+
+export interface AvailabilityPageViewProps {
+  trip: Trip | undefined;
+  /** The signed-in member's uid; undefined while auth is resolving. */
+  currentUid: string | undefined;
+  /** Every saved availability doc for the trip. */
+  availability: TripAvailability[];
+  /** Trip members, used to name who hasn't responded yet. */
+  members: TripMemberOption[];
+  currentUserTrips: Trip[];
+  currentUserRanges: UnavailableRange[];
+  isLoading: boolean;
+  isError: boolean;
+  saveStatus: AvailabilitySaveStatus;
+  onSaveMyDates: (availableDates: string[]) => void;
+}
+
+export function AvailabilityPageView({
+  trip,
+  currentUid,
+  availability,
+  members,
+  currentUserTrips,
+  currentUserRanges,
+  isLoading,
+  isError,
+  saveStatus,
+  onSaveMyDates,
+}: AvailabilityPageViewProps) {
+  const isReady = !isLoading && !isError;
+  return (
+    <div className="px-4 py-6 sm:px-6 lg:px-8">
+      {isLoading && <p className="text-sm text-zinc-500">{COPY.loadingText}</p>}
+      {!isLoading && isError && (
+        <p className="text-sm text-red-500">{COPY.errorText}</p>
+      )}
+      {isReady && trip === undefined && (
+        <p className="text-sm text-zinc-500">{COPY.notFoundText}</p>
+      )}
+      {isReady && trip !== undefined && currentUid !== undefined && (
+        <AvailabilityContent
+          trip={trip}
+          currentUid={currentUid}
+          availability={availability}
+          members={members}
+          currentUserTrips={currentUserTrips}
+          currentUserRanges={currentUserRanges}
+          saveStatus={saveStatus}
+          onSaveMyDates={onSaveMyDates}
         />
       )}
     </div>

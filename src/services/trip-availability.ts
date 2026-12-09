@@ -4,8 +4,7 @@ import {
   tripAvailabilityToFirebase,
 } from "@/lib/firebase/schema/trip-availability";
 import { getTripMemberRole } from "@/services/trips";
-import { TripRole } from "@/lib/types/trip";
-import { PlannerOnlyError } from "./errors";
+import { NotTripMemberError } from "./errors";
 import type { TripAvailability } from "@/lib/types/trip-availability";
 
 export async function getTripAvailability(
@@ -22,14 +21,20 @@ export async function getTripAvailability(
   );
 }
 
+/**
+ * Replaces the caller's own available dates for a trip. Any trip member
+ * (Planner or Guest) may set their own availability.
+ */
 export async function setMyTripAvailability(
   uid: string,
   tripId: string,
   availableDates: string[],
 ): Promise<void> {
   const role = await getTripMemberRole(tripId, uid);
-  if (role !== TripRole.Planner) {
-    throw new PlannerOnlyError("Only Planners can set availability for a trip");
+  if (role === undefined) {
+    throw new NotTripMemberError(
+      "Only trip members can set availability for a trip",
+    );
   }
 
   const db = getAdminFirestore();
@@ -38,5 +43,7 @@ export async function setMyTripAvailability(
     .doc(tripId)
     .collection("availability")
     .doc(uid)
-    .set(tripAvailabilityToFirebase(Array.from(new Set(availableDates))));
+    .set(
+      tripAvailabilityToFirebase(Array.from(new Set(availableDates)).sort()),
+    );
 }
