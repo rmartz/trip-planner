@@ -122,6 +122,41 @@ describe("AppShell drawer", () => {
     expect(screen.queryByText("Old Trip")).toBeNull();
   });
 
+  it("lists at most five upcoming trips, soonest first", () => {
+    mockTrips(
+      [9, 3, 7, 1, 5, 11].map((daysOut) =>
+        makeTrip({
+          tripId: `trip-${String(daysOut)}`,
+          name: `Trip in ${String(daysOut)} days`,
+          startDate: new Date(Date.now() + daysOut * DAY_MS),
+          endDate: new Date(Date.now() + (daysOut + 1) * DAY_MS),
+        }),
+      ),
+    );
+    renderHomeShell();
+    openDrawer();
+    const names = screen
+      .getAllByRole("link")
+      .map((link) => link.textContent)
+      .filter((text) => text.startsWith("Trip in"));
+    expect(names).toEqual([
+      "Trip in 1 days",
+      "Trip in 3 days",
+      "Trip in 5 days",
+      "Trip in 7 days",
+      "Trip in 9 days",
+    ]);
+  });
+
+  it("closes after a nav link is chosen", async () => {
+    renderHomeShell();
+    openDrawer();
+    fireEvent.click(screen.getByText(APP_DRAWER_COPY.navHome));
+    await waitFor(() => {
+      expect(screen.queryByText("jordan@trip-planner.test")).toBeNull();
+    });
+  });
+
   it("signs out and returns to /sign-in", async () => {
     vi.mocked(deleteSession).mockResolvedValue(undefined);
     vi.mocked(signOut).mockResolvedValue(undefined);
@@ -145,5 +180,30 @@ describe("AppShell drawer", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(
       APP_DRAWER_COPY.signOutError,
     );
+  });
+});
+
+describe("AppShell drilled header", () => {
+  function renderDrilledShell() {
+    const queryClient = new QueryClient();
+    return render(
+      <QueryClientProvider client={queryClient}>
+        <AppShell
+          header={{ variant: "drilled", title: "Settings", onBack: vi.fn() }}
+        >
+          <p>page body</p>
+        </AppShell>
+      </QueryClientProvider>,
+    );
+  }
+
+  it("does not fetch trips for the drawer", () => {
+    renderDrilledShell();
+    expect(useTrips).not.toHaveBeenCalled();
+  });
+
+  it("does not subscribe to the unread count", () => {
+    renderDrilledShell();
+    expect(useUnreadCount).not.toHaveBeenCalled();
   });
 });

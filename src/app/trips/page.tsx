@@ -31,28 +31,14 @@ function TripRow({ trip }: TripRowProps) {
   );
 }
 
-interface TripsPageContentProps {
-  trips: Trip[] | undefined;
-  isLoading: boolean;
-  isError: boolean;
+interface TripsListProps {
+  trips: Trip[];
 }
 
-function TripsPageContent({
-  trips,
-  isLoading,
-  isError,
-}: TripsPageContentProps) {
+function TripsList({ trips }: TripsListProps) {
   const now = new Date();
-  const upcoming = trips?.filter((t) => t.endDate >= now) ?? [];
-  const archived = trips?.filter((t) => t.endDate < now) ?? [];
-
-  if (isLoading) {
-    return <p className="text-zinc-500">{TRIPS_PAGE_COPY.loadingText}</p>;
-  }
-
-  if (isError) {
-    return <p className="text-red-500">{TRIPS_PAGE_COPY.errorText}</p>;
-  }
+  const upcoming = trips.filter((t) => t.endDate >= now);
+  const archived = trips.filter((t) => t.endDate < now);
 
   return (
     <>
@@ -97,11 +83,13 @@ export default function TripsPage() {
   return (
     <AppShell header={{ variant: "home", title: TRIPS_PAGE_COPY.pageTitle }}>
       <main className="mx-auto w-full max-w-2xl px-4 py-8">
-        <TripsPageContent
-          trips={trips}
-          isLoading={isLoading}
-          isError={isError}
-        />
+        {isLoading ? (
+          <p className="text-zinc-500">{TRIPS_PAGE_COPY.loadingText}</p>
+        ) : isError ? (
+          <p className="text-red-500">{TRIPS_PAGE_COPY.errorText}</p>
+        ) : (
+          <TripsList trips={trips ?? []} />
+        )}
       </main>
     </AppShell>
   );

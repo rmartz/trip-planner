@@ -84,7 +84,7 @@ describe("AppDrawer user scope renders navigation sections", () => {
       />,
     );
     expect(
-      screen.getByText(APP_DRAWER_COPY.recentTripsSectionHeading),
+      screen.getByText(APP_DRAWER_COPY.upcomingTripsSectionHeading),
     ).toBeDefined();
   });
 
@@ -277,5 +277,22 @@ describe("AppDrawer sign-out states", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       APP_DRAWER_COPY.signOutError,
     );
+  });
+});
+
+describe("AppDrawer reports navigation", () => {
+  it("calls onNavigate when a nav link is clicked", () => {
+    const onNavigate = vi.fn();
+    render(
+      <AppDrawerView
+        scope="user"
+        userEmail="user@example.com"
+        recentTrips={[]}
+        onNavigate={onNavigate}
+        onSignOut={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByText(APP_DRAWER_COPY.navHome));
+    expect(onNavigate).toHaveBeenCalledOnce();
   });
 });

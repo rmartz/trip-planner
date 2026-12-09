@@ -67,7 +67,18 @@ describe("useSignOut", () => {
     });
   });
 
-  it("stays on the page and reports an error when the session can't be deleted", async () => {
+  it("reports an error when the session can't be deleted", async () => {
+    vi.mocked(deleteSession).mockRejectedValue(new Error("network"));
+
+    const { result } = renderHook(() => useSignOut(), { wrapper });
+    result.current.mutate();
+
+    await waitFor(() => {
+      expect(result.current.isError).toBe(true);
+    });
+  });
+
+  it("does not redirect when sign-out fails", async () => {
     vi.mocked(deleteSession).mockRejectedValue(new Error("network"));
 
     const { result } = renderHook(() => useSignOut(), { wrapper });

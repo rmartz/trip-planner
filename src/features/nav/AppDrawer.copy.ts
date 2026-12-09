@@ -18,11 +18,11 @@ export const APP_DRAWER_COPY = {
   navTransportation: "Transportation",
   navTripOverview: "Trip overview",
   navTrips: "Trips",
-  recentTripsSectionHeading: "Recent trips",
   signOut: "Sign out",
   signOutError: "Couldn't sign out. Try again.",
   signingOut: "Signing out…",
   switchSectionHeading: "Switch",
   tripSectionHeading: "This trip",
+  upcomingTripsSectionHeading: "Upcoming trips",
   userSectionHeading: "You",
 } as const;

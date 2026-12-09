@@ -10,12 +10,14 @@ import { APP_DRAWER_COPY } from "./AppDrawer.copy";
 interface NavItemProps {
   label: string;
   href: string;
+  onNavigate?: () => void;
 }
 
-function NavItem({ label, href }: NavItemProps) {
+function NavItem({ label, href, onNavigate }: NavItemProps) {
   return (
     <Link
       href={href}
+      onClick={onNavigate}
       className="block rounded-md px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
     >
       {label}
@@ -38,6 +40,8 @@ function SectionHeading({ children }: SectionHeadingProps) {
 interface AppDrawerSignOutProps {
   userEmail: string;
   onSignOut: () => void;
+  /** Called when a nav link is chosen, so the host can close the drawer. */
+  onNavigate?: () => void;
   isSigningOut?: boolean;
   signOutFailed?: boolean;
 }
@@ -81,26 +85,45 @@ export function AppDrawerView(props: AppDrawerViewProps) {
             <SectionHeading>
               {APP_DRAWER_COPY.userSectionHeading}
             </SectionHeading>
-            <NavItem label={APP_DRAWER_COPY.navHome} href="/" />
-            <NavItem label={APP_DRAWER_COPY.navTrips} href="/trips" />
             <NavItem
+              onNavigate={props.onNavigate}
+              label={APP_DRAWER_COPY.navHome}
+              href="/"
+            />
+            <NavItem
+              onNavigate={props.onNavigate}
+              label={APP_DRAWER_COPY.navTrips}
+              href="/trips"
+            />
+            <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navDestinations}
               href="/destinations"
             />
-            <NavItem label={APP_DRAWER_COPY.navCalendar} href="/calendar" />
             <NavItem
+              onNavigate={props.onNavigate}
+              label={APP_DRAWER_COPY.navCalendar}
+              href="/calendar"
+            />
+            <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navNotifications}
               href="/notifications"
             />
-            <NavItem label={APP_DRAWER_COPY.navSettings} href="/settings" />
+            <NavItem
+              onNavigate={props.onNavigate}
+              label={APP_DRAWER_COPY.navSettings}
+              href="/settings"
+            />
 
             {props.recentTrips.length > 0 && (
               <>
                 <SectionHeading>
-                  {APP_DRAWER_COPY.recentTripsSectionHeading}
+                  {APP_DRAWER_COPY.upcomingTripsSectionHeading}
                 </SectionHeading>
                 {props.recentTrips.map((trip) => (
                   <NavItem
+                    onNavigate={props.onNavigate}
                     key={trip.tripId}
                     label={trip.name}
                     href={`/trips/${trip.tripId}`}
@@ -115,46 +138,57 @@ export function AppDrawerView(props: AppDrawerViewProps) {
               {APP_DRAWER_COPY.tripSectionHeading}
             </SectionHeading>
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navTripOverview}
               href={`/trips/${props.activeTrip.tripId}`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navMembers}
               href={`/trips/${props.activeTrip.tripId}/members`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navPlanStructure}
               href={`/trips/${props.activeTrip.tripId}/structure`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navCandidatePlaces}
               href={`/trips/${props.activeTrip.tripId}/places`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navAvailability}
               href={`/trips/${props.activeTrip.tripId}/availability`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navLodging}
               href={`/trips/${props.activeTrip.tripId}/lodging`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navTransportation}
               href={`/trips/${props.activeTrip.tripId}/transportation`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navActivities}
               href={`/trips/${props.activeTrip.tripId}/activities`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navExpenses}
               href={`/trips/${props.activeTrip.tripId}/expenses`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navBalances}
               href={`/trips/${props.activeTrip.tripId}/balances`}
             />
             <NavItem
+              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navArchive}
               href={`/trips/${props.activeTrip.tripId}/archive`}
             />
@@ -162,9 +196,14 @@ export function AppDrawerView(props: AppDrawerViewProps) {
             <SectionHeading>
               {APP_DRAWER_COPY.switchSectionHeading}
             </SectionHeading>
-            <NavItem label={APP_DRAWER_COPY.allTrips} href="/trips" />
+            <NavItem
+              onNavigate={props.onNavigate}
+              label={APP_DRAWER_COPY.allTrips}
+              href="/trips"
+            />
             {props.otherTrips.map((trip) => (
               <NavItem
+                onNavigate={props.onNavigate}
                 key={trip.tripId}
                 label={trip.name}
                 href={`/trips/${trip.tripId}`}
