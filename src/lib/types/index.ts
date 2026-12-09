@@ -25,12 +25,11 @@ export type { ScheduleStatus } from "./schedule";
 export type { Notification } from "./notification";
 export {
   TransportationStatus,
-  TransportOfferVisibility,
 } from "./transportation";
 export type {
   TransportationEntry,
-  TransportCarOffer,
-  TransportLegDemand,
+  TransportDemand,
+  TransportDirection,
 } from "./transportation";
 export { TripPhase, TripRole } from "./trip";
 export type { Trip, TripMember, Stop, Leg } from "./trip";

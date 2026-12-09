@@ -1,9 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { addLeg, getLegsForTrip } from "@/services/legs";
-import {
-  getTripMemberRole,
-  recomputeTransportGapCount,
-} from "@/services/trips";
+import { getTripMemberRole } from "@/services/trips";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 
 interface RouteContext {
@@ -93,11 +90,6 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     notes,
   );
 
-  try {
-    await recomputeTransportGapCount(tripId);
-  } catch {
-    // best-effort aggregate update; do not surface recompute failures to the caller
-  }
 
   return NextResponse.json({ legId });
 }

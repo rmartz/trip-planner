@@ -22,19 +22,6 @@ export interface TransportationEntry {
   seatCount?: number;
 }
 
-export enum TransportOfferVisibility {
-  InviteOnly = "invite_only",
-  Public = "public",
-}
-
-export interface TransportCarOffer {
-  driverName: string;
-  inviteeCount?: number;
-  routeName: string;
-  seatCount: number;
-  visibility: TransportOfferVisibility;
-}
-
 export interface TransportDemand {
   driving: number;
   /** Making their own way (flying, train, or marked sorted by a Planner). */

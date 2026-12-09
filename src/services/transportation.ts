@@ -2,6 +2,7 @@ import { getAdminFirestore } from "@/lib/firebase/admin";
 import { firebaseToTransportationEntry } from "@/lib/firebase/schema/transportation";
 import {
   computeTransportSummary,
+  countRiders,
   type TransportDirectionSummary,
 } from "@/lib/trips/transport";
 import {
@@ -59,14 +60,21 @@ export async function recomputeTransportGapCount(
   await tripRef.update({ transportGapCount });
 }
 
+export interface MemberTransport {
+  entries: TransportationEntry[];
+  /** Free seats per visible driver entry, keyed by entry id. */
+  seatsLeftByEntryId: Record<string, number>;
+}
+
 /**
  * What a member sees: their own entries, plus the drivers who offered them a
- * seat (while they need a ride) or whose car they're riding in.
+ * seat (while they need a ride) or whose car they're riding in, with each
+ * driver's free seats.
  */
 export async function getTransportForMember(
   uid: string,
   tripId: string,
-): Promise<TransportationEntry[]> {
+): Promise<MemberTransport> {
   await getTripRefForMember(uid, tripId);
   const entries = await getTransportationEntriesForTrip(tripId);
   const own = entries.filter((entry) => entry.uid === uid);
@@ -79,7 +87,22 @@ export async function getTransportForMember(
         (driver.offeredToUids ?? []).includes(uid))
     );
   });
-  return [...own, ...visibleDrivers];
+  return {
+    entries: [...own, ...visibleDrivers],
+    seatsLeftByEntryId: Object.fromEntries(
+      visibleDrivers.map((driver) => [
+        driver.entryId,
+        Math.max(
+          0,
+          (driver.seatCount ?? 0) -
+            countRiders(
+              driver.uid,
+              entries.filter((entry) => entry.direction === driver.direction),
+            ),
+        ),
+      ]),
+    ),
+  };
 }
 
 export interface TransportOverview {
