@@ -70,11 +70,13 @@ export default function LodgingPage({ params }: LodgingPageProps) {
         },
       }}
     >
-      {stop === undefined || lodgingQuery.isPending ? (
+      {stop === undefined ||
+      lodgingQuery.isPending ||
+      (isPlanner && overviewQuery.isPending) ? (
         <p className="p-4 text-sm text-muted-foreground">
           {LODGING_PAGE_COPY.loading}
         </p>
-      ) : lodgingQuery.isError ? (
+      ) : lodgingQuery.isError || (isPlanner && overviewQuery.isError) ? (
         <p role="alert" className="p-4 text-sm text-destructive">
           {LODGING_PAGE_COPY.loadFailed}
         </p>
