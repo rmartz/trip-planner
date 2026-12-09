@@ -13,6 +13,16 @@ interface SerializedTrip extends Omit<
   settledAt?: string;
 }
 
+/** Parses a YYYY-MM-DD calendar date as local midnight (not UTC). */
+function parseLocalDate(dateStr: string): Date {
+  const [year, month, day] = dateStr.split("-").map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  return new Date(year, month - 1, day);
+}
+
 async function fetchTrip(tripId: string): Promise<Trip | undefined> {
   const response = await fetch(`/api/trips/${tripId}`);
   if (response.status === 404) return undefined;
@@ -20,8 +30,8 @@ async function fetchTrip(tripId: string): Promise<Trip | undefined> {
   const data = (await response.json()) as SerializedTrip;
   return {
     ...data,
-    startDate: new Date(data.startDate),
-    endDate: new Date(data.endDate),
+    startDate: parseLocalDate(data.startDate),
+    endDate: parseLocalDate(data.endDate),
     createdAt: new Date(data.createdAt),
     settledAt:
       data.settledAt !== undefined ? new Date(data.settledAt) : undefined,
