@@ -55,7 +55,9 @@ surfaces as 500.
   choose which members get an offer: account members, Planners included, who
   need a ride in that direction. The picker sends the list it started from,
   and the server applies only the driver's additions and removals to the
-  current list, so a member who declined meanwhile stays declined. Newly
+  current list, so a member who declined meanwhile stays declined. Offers to
+  members who stopped needing a ride stay on the driver's entry, hidden from the
+  picker, and come back if that member needs a ride again. Newly
   offered members get a `TransportOffer` notification.
 - `POST …/transport/{direction}/seats/{driverUid}` with `{ accept }` claims a
   seat (needs an offer, `NeedTransportation` and a free seat) or declines. A

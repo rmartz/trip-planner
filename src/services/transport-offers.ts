@@ -109,7 +109,7 @@ export async function setSeatOffer(
 ): Promise<void> {
   const tripRef = await getTripRefForMember(driverUid, tripId);
   const wanted = new Set(offeredToUids);
-  const { previous, unique } = await getAdminFirestore().runTransaction(
+  const { next, previous } = await getAdminFirestore().runTransaction(
     async (tx) => {
       const [{ data, ref }, eligible] = await Promise.all([
         getOfferingDriver(tripRef, driverUid, direction, tx),
@@ -133,11 +133,11 @@ export async function setSeatOffer(
         offeredToUids: next,
         updatedAt: FieldValue.serverTimestamp(),
       });
-      return { previous: new Set(current), unique: next };
+      return { next, previous: new Set(current) };
     },
   );
 
-  const newlyOffered = unique.filter((uid) => !previous.has(uid));
+  const newlyOffered = next.filter((uid) => !previous.has(uid));
   if (newlyOffered.length > 0) {
     try {
       await writeNotificationsForTransportOffer(

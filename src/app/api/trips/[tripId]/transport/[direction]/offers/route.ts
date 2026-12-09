@@ -7,6 +7,10 @@ import { NotFoundError, ValidationError } from "@/services/errors";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 import { isTransportDirection } from "@/lib/firebase/schema/transportation";
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((id) => typeof id === "string");
+}
+
 interface RouteContext {
   params: Promise<{ tripId: string; direction: string }>;
 }
@@ -22,10 +26,6 @@ function errorResponse(err: unknown) {
 }
 
 /** Members a driver can offer seats to, and whom they've offered them to. */
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((id) => typeof id === "string");
-}
-
 export async function GET(request: NextRequest, { params }: RouteContext) {
   const uid = request.headers.get(X_USER_ID_HEADER);
   if (!uid) {
@@ -44,7 +44,10 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
   }
 }
 
-/** Replaces the driver's seat offers (`{ offeredToUids }`). */
+/**
+ * Updates the driver's seat offers: `{ offeredToUids, previousOfferedToUids? }`,
+ * the second being the list the picker started from.
+ */
 export async function PUT(request: NextRequest, { params }: RouteContext) {
   const uid = request.headers.get(X_USER_ID_HEADER);
   if (!uid) {
