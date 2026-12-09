@@ -3,7 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { PollBallotType, PollStatus } from "@/lib/types/poll";
 import type { PollOption } from "@/lib/types/poll";
 import { prepareActivityPollOptionUpsert } from "../polls";
-import { makeFakeFirestore, writeTo } from "./fake-firestore";
+import { makeFakeFirestore, writeTo } from "../__fixtures__/fake-firestore";
 
 const POLL_PATH = "trips/trip-7/polls/activities-stop-3";
 

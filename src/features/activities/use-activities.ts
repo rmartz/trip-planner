@@ -41,12 +41,13 @@ async function sendProposal(
 /** A proposal changes both the activity list and its stop's poll options. */
 function useInvalidateActivities(tripId: string) {
   const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({
-      queryKey: activitiesQueryKey(tripId),
-    });
-    void queryClient.invalidateQueries({ queryKey: pollsQueryKey(tripId) });
-  };
+  // Returned so the mutation stays pending until both refetches land, and a
+  // reopened form never prefills from the stale list.
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: activitiesQueryKey(tripId) }),
+      queryClient.invalidateQueries({ queryKey: pollsQueryKey(tripId) }),
+    ]);
 }
 
 interface ProposeActivityInput {

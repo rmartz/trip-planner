@@ -8,7 +8,10 @@ vi.mock("@/lib/firebase/admin", () => ({ getAdminFirestore: vi.fn() }));
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { NotFoundError } from "../errors";
 import { castVotes, PollClosedError, UnknownPollOptionError } from "../polls";
-import { type FakeFirestore, makeFakeFirestore } from "./fake-firestore";
+import {
+  type FakeFirestore,
+  makeFakeFirestore,
+} from "../__fixtures__/fake-firestore";
 
 const POLL_PATH = "trips/trip-2/polls/poll-6";
 const BALLOT_PATH = `${POLL_PATH}/ballots/uid-voter`;
@@ -27,7 +30,7 @@ function makeStoredPoll(status: PollStatus) {
   };
 }
 
-function useStore(store: Record<string, Record<string, unknown>>) {
+function stubStore(store: Record<string, Record<string, unknown>>) {
   const fake = makeFakeFirestore(store);
   vi.mocked(getAdminFirestore).mockReturnValue(fake.db);
   return fake;
@@ -45,7 +48,7 @@ describe("castVotes", () => {
   });
 
   it("writes the votes to the voter's ballot", async () => {
-    const fake = useStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
+    const fake = stubStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
 
     await castVotes("uid-voter", "trip-2", "poll-6", {
       "opt-2": InterestVote.Maybe,
@@ -58,7 +61,7 @@ describe("castVotes", () => {
   });
 
   it("merges into the existing ballot so other votes are kept", async () => {
-    const fake = useStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
+    const fake = stubStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
 
     await castVotes("uid-voter", "trip-2", "poll-6", {
       "opt-1": InterestVote.Yes,
@@ -68,7 +71,7 @@ describe("castVotes", () => {
   });
 
   it("runs inside a transaction", async () => {
-    const fake = useStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
+    const fake = stubStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
 
     await castVotes("uid-voter", "trip-2", "poll-6", {
       "opt-1": InterestVote.Yes,
@@ -78,7 +81,7 @@ describe("castVotes", () => {
   });
 
   it("rejects a missing poll with NotFoundError", async () => {
-    useStore({});
+    stubStore({});
 
     await expect(
       castVotes("uid-voter", "trip-2", "poll-6", { "opt-1": InterestVote.No }),
@@ -86,7 +89,7 @@ describe("castVotes", () => {
   });
 
   it("rejects a closed poll with PollClosedError", async () => {
-    useStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Closed) });
+    stubStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Closed) });
 
     await expect(
       castVotes("uid-voter", "trip-2", "poll-6", { "opt-1": InterestVote.No }),
@@ -94,7 +97,7 @@ describe("castVotes", () => {
   });
 
   it("rejects an option that is not on the poll", async () => {
-    useStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
+    stubStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
 
     await expect(
       castVotes("uid-voter", "trip-2", "poll-6", {
@@ -105,7 +108,7 @@ describe("castVotes", () => {
   });
 
   it("writes nothing when an option is unknown", async () => {
-    const fake = useStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
+    const fake = stubStore({ [POLL_PATH]: makeStoredPoll(PollStatus.Open) });
 
     await expect(
       castVotes("uid-voter", "trip-2", "poll-6", {

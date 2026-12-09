@@ -21,7 +21,7 @@ function makeActivityDoc(id: string, createdAt: unknown) {
   };
 }
 
-function useDocs(docs: ReturnType<typeof makeActivityDoc>[]) {
+function stubDocs(docs: ReturnType<typeof makeActivityDoc>[]) {
   const get = vi.fn().mockResolvedValue({ docs });
   const where = vi.fn().mockReturnValue({ get });
   const db = { collectionGroup: vi.fn().mockReturnValue({ where }) };
@@ -36,7 +36,7 @@ describe("getActivitiesForTrip ordering", () => {
   });
 
   it("returns activities oldest proposal first", async () => {
-    useDocs([
+    stubDocs([
       makeActivityDoc("act-newest", makeTimestamp(3_000)),
       makeActivityDoc("act-oldest", makeTimestamp(1_000)),
       makeActivityDoc("act-middle", makeTimestamp(2_000)),
@@ -52,7 +52,7 @@ describe("getActivitiesForTrip ordering", () => {
   });
 
   it("puts activities without a createdAt timestamp first", async () => {
-    useDocs([
+    stubDocs([
       makeActivityDoc("act-stamped", makeTimestamp(5_000)),
       makeActivityDoc("act-legacy", undefined),
       makeActivityDoc("act-malformed", "2027-01-01"),

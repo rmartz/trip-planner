@@ -17,7 +17,7 @@ import {
   updateActivityProposal,
 } from "../activities";
 import { NotFoundError } from "../errors";
-import { makeFakeFirestore, writeTo } from "../polls-tests/fake-firestore";
+import { makeFakeFirestore, writeTo } from "../__fixtures__/fake-firestore";
 
 const ACTIVITY_PATH = "trips/trip-3/stops/stop-8/activities/act-5";
 const POLL_PATH = "trips/trip-3/polls/activities-stop-8";
@@ -67,7 +67,7 @@ function makeProposalInput(
   };
 }
 
-function useStore(store: Record<string, Record<string, unknown>>) {
+function stubStore(store: Record<string, Record<string, unknown>>) {
   const fake = makeFakeFirestore(store);
   vi.mocked(getAdminFirestore).mockReturnValue(fake.db);
   return fake;
@@ -83,7 +83,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("lets the proposer replace the proposal fields", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [ACTIVITY_PATH]: storedActivity,
       [POLL_PATH]: storedPoll,
     });
@@ -97,7 +97,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("lets a Planner edit someone else's proposal", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [ACTIVITY_PATH]: storedActivity,
       [POLL_PATH]: storedPoll,
     });
@@ -110,7 +110,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("forbids another Guest from editing", async () => {
-    useStore({ [ACTIVITY_PATH]: storedActivity, [POLL_PATH]: storedPoll });
+    stubStore({ [ACTIVITY_PATH]: storedActivity, [POLL_PATH]: storedPoll });
 
     await expect(update("uid-other", TripRole.Guest)).rejects.toBeInstanceOf(
       ActivityEditForbiddenError,
@@ -118,7 +118,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("forbids a Guest from editing an activity with no proposer", async () => {
-    useStore({
+    stubStore({
       [ACTIVITY_PATH]: { ...storedActivity, proposedBy: undefined },
       [POLL_PATH]: storedPoll,
     });
@@ -129,7 +129,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("writes nothing when the edit is forbidden", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [ACTIVITY_PATH]: storedActivity,
       [POLL_PATH]: storedPoll,
     });
@@ -139,7 +139,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("rejects a missing activity with NotFoundError", async () => {
-    useStore({ [POLL_PATH]: storedPoll });
+    stubStore({ [POLL_PATH]: storedPoll });
 
     await expect(
       update("uid-planner", TripRole.Planner),
@@ -147,7 +147,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("deletes optional fields the edit leaves out", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [ACTIVITY_PATH]: storedActivity,
       [POLL_PATH]: storedPoll,
     });
@@ -170,7 +170,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("leaves pinning and the proposer untouched", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [ACTIVITY_PATH]: storedActivity,
       [POLL_PATH]: storedPoll,
     });
@@ -188,7 +188,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("relabels the activity's poll option", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [ACTIVITY_PATH]: storedActivity,
       [POLL_PATH]: storedPoll,
     });
@@ -208,7 +208,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("adds the option when the poll does not have it yet", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [ACTIVITY_PATH]: storedActivity,
       [POLL_PATH]: { ...storedPoll, options: [storedPoll.options[1]] },
     });
@@ -228,7 +228,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("creates the stop's poll when there is none", async () => {
-    const fake = useStore({ [ACTIVITY_PATH]: storedActivity });
+    const fake = stubStore({ [ACTIVITY_PATH]: storedActivity });
 
     await update("uid-proposer", TripRole.Guest);
 
@@ -244,7 +244,7 @@ describe("updateActivityProposal", () => {
   });
 
   it("finishes every read before its first write", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [ACTIVITY_PATH]: storedActivity,
       [POLL_PATH]: storedPoll,
     });

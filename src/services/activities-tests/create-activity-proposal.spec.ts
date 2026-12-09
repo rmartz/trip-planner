@@ -13,7 +13,7 @@ vi.mock("@/lib/firebase/admin", () => ({ getAdminFirestore: vi.fn() }));
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { createActivityProposal } from "../activities";
 import { NotFoundError } from "../errors";
-import { makeFakeFirestore, writeTo } from "../polls-tests/fake-firestore";
+import { makeFakeFirestore, writeTo } from "../__fixtures__/fake-firestore";
 
 const STOP_PATH = "trips/trip-1/stops/stop-1";
 const NEW_ID = "act-auto-9";
@@ -38,7 +38,7 @@ function makeProposalInput(
   };
 }
 
-function useStore(store: Record<string, Record<string, unknown>>) {
+function stubStore(store: Record<string, Record<string, unknown>>) {
   const fake = makeFakeFirestore(store, NEW_ID);
   vi.mocked(getAdminFirestore).mockReturnValue(fake.db);
   return fake;
@@ -59,7 +59,7 @@ describe("createActivityProposal", () => {
   });
 
   it("returns the new activity id", async () => {
-    useStore({ [STOP_PATH]: { name: "Seattle" } });
+    stubStore({ [STOP_PATH]: { name: "Seattle" } });
 
     const id = await createActivityProposal(
       "uid-proposer",
@@ -72,7 +72,7 @@ describe("createActivityProposal", () => {
   });
 
   it("writes the activity with its proposer, trip and server timestamp", async () => {
-    const fake = useStore({ [STOP_PATH]: { name: "Seattle" } });
+    const fake = stubStore({ [STOP_PATH]: { name: "Seattle" } });
 
     await createActivityProposal(
       "uid-proposer",
@@ -90,7 +90,7 @@ describe("createActivityProposal", () => {
   });
 
   it("creates the stop's poll with the activity as its option when absent", async () => {
-    const fake = useStore({ [STOP_PATH]: { name: "Seattle" } });
+    const fake = stubStore({ [STOP_PATH]: { name: "Seattle" } });
 
     await createActivityProposal(
       "uid-proposer",
@@ -109,7 +109,7 @@ describe("createActivityProposal", () => {
   });
 
   it("appends the activity to the stop's existing poll", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [STOP_PATH]: { name: "Seattle" },
       [POLL_PATH]: existingPoll,
     });
@@ -134,7 +134,7 @@ describe("createActivityProposal", () => {
   });
 
   it("finishes every read before its first write", async () => {
-    const fake = useStore({
+    const fake = stubStore({
       [STOP_PATH]: { name: "Seattle" },
       [POLL_PATH]: existingPoll,
     });
@@ -155,7 +155,7 @@ describe("createActivityProposal", () => {
   });
 
   it("rejects a missing stop with NotFoundError", async () => {
-    useStore({});
+    stubStore({});
 
     await expect(
       createActivityProposal(
@@ -168,7 +168,7 @@ describe("createActivityProposal", () => {
   });
 
   it("writes nothing when the stop is missing", async () => {
-    const fake = useStore({});
+    const fake = stubStore({});
 
     await expect(
       createActivityProposal(

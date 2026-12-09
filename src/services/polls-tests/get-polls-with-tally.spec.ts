@@ -6,7 +6,7 @@ vi.mock("@/lib/firebase/admin", () => ({ getAdminFirestore: vi.fn() }));
 
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { getPollsWithTally } from "../polls";
-import { makeFakeFirestore } from "./fake-firestore";
+import { makeFakeFirestore } from "../__fixtures__/fake-firestore";
 
 const POLLS_PATH = "trips/trip-5/polls";
 const CREATED_AT = new Date("2027-04-02T18:00:00Z");
@@ -33,7 +33,7 @@ const MEMBER_DOCS = Object.fromEntries(
   ]),
 );
 
-function useStore(store: Record<string, Record<string, unknown>>) {
+function stubStore(store: Record<string, Record<string, unknown>>) {
   vi.mocked(getAdminFirestore).mockReturnValue(
     makeFakeFirestore({ ...MEMBER_DOCS, ...store }).db,
   );
@@ -45,13 +45,13 @@ describe("getPollsWithTally", () => {
   });
 
   it("returns an empty list when the trip has no polls", async () => {
-    useStore({});
+    stubStore({});
 
     expect(await getPollsWithTally("trip-5", "uid-viewer")).toEqual([]);
   });
 
   it("maps each poll with its id and trip", async () => {
-    useStore({
+    stubStore({
       [`${POLLS_PATH}/poll-a`]: makeStoredPoll("Dinner", ["opt-1"]),
       [`${POLLS_PATH}/poll-b`]: makeStoredPoll("Hikes", ["opt-2"]),
     });
@@ -67,7 +67,7 @@ describe("getPollsWithTally", () => {
   });
 
   it("tallies the poll's ballots", async () => {
-    useStore({
+    stubStore({
       [`${POLLS_PATH}/poll-a`]: makeStoredPoll("Dinner", ["opt-1"]),
       [`${POLLS_PATH}/poll-a/ballots/uid-b`]: { votes: { "opt-1": "maybe" } },
       [`${POLLS_PATH}/poll-a/ballots/uid-a`]: { votes: { "opt-1": "yes" } },
@@ -86,7 +86,7 @@ describe("getPollsWithTally", () => {
   });
 
   it("does not count another poll's ballots", async () => {
-    useStore({
+    stubStore({
       [`${POLLS_PATH}/poll-a`]: makeStoredPoll("Dinner", ["opt-1"]),
       [`${POLLS_PATH}/poll-b`]: makeStoredPoll("Hikes", ["opt-1"]),
       [`${POLLS_PATH}/poll-b/ballots/uid-a`]: { votes: { "opt-1": "yes" } },
@@ -98,7 +98,7 @@ describe("getPollsWithTally", () => {
   });
 
   it("returns the viewer's own votes", async () => {
-    useStore({
+    stubStore({
       [`${POLLS_PATH}/poll-a`]: makeStoredPoll("Dinner", ["opt-1", "opt-2"]),
       [`${POLLS_PATH}/poll-a/ballots/uid-other`]: {
         votes: { "opt-1": "yes" },
@@ -117,7 +117,7 @@ describe("getPollsWithTally", () => {
   });
 
   it("returns empty viewer votes when the viewer has not voted", async () => {
-    useStore({
+    stubStore({
       [`${POLLS_PATH}/poll-a`]: makeStoredPoll("Dinner", ["opt-1"]),
       [`${POLLS_PATH}/poll-a/ballots/uid-other`]: {
         votes: { "opt-1": "yes" },
@@ -130,7 +130,7 @@ describe("getPollsWithTally", () => {
   });
 
   it("does not count a ballot from someone no longer a member", async () => {
-    useStore({
+    stubStore({
       [`${POLLS_PATH}/poll-a`]: makeStoredPoll("Dinner", ["opt-1"]),
       [`${POLLS_PATH}/poll-a/ballots/uid-a`]: { votes: { "opt-1": "yes" } },
       [`${POLLS_PATH}/poll-a/ballots/uid-removed`]: {
