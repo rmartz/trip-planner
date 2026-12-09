@@ -22,7 +22,9 @@ const HEAT_CLASSES: Record<"all" | "some" | "none", string> = {
   none: "bg-zinc-100 dark:bg-zinc-800",
 };
 
-const MINE_RING = "ring-2 ring-blue-500 ring-inset";
+/** Your own selection replaces the group heat so it reads at a glance. */
+const MINE_CLASSES =
+  "bg-blue-500 ring-2 ring-blue-300 ring-inset dark:bg-blue-500 dark:ring-blue-300";
 
 interface DateCellProps {
   date: Date;
@@ -83,8 +85,7 @@ function DateCell({
       <div
         className={[
           "h-10 w-10 cursor-pointer rounded-sm",
-          HEAT_CLASSES[heat],
-          isMine ? MINE_RING : "",
+          isMine ? MINE_CLASSES : HEAT_CLASSES[heat],
         ].join(" ")}
       />
     </div>
@@ -178,6 +179,20 @@ export function TripAvailabilityGridView({
                 />
               );
             })}
+          </div>
+          <div className="flex flex-wrap gap-4">
+            <div className="flex items-center gap-1.5">
+              <div className="h-3 w-3 rounded-sm bg-blue-500" />
+              <span className="text-xs text-zinc-500">
+                {TRIP_AVAILABILITY_GRID_COPY.legendMine}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="h-3 w-3 rounded-sm bg-emerald-500 dark:bg-emerald-400" />
+              <span className="text-xs text-zinc-500">
+                {TRIP_AVAILABILITY_GRID_COPY.legendOthers}
+              </span>
+            </div>
           </div>
         </>
       )}

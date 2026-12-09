@@ -181,3 +181,21 @@ describe("Criterion 4 — my own availability is reflected in cell state", () =>
     expect(cell.dataset["mine"]).toBe("false");
   });
 });
+
+describe("Legend", () => {
+  it("explains the colour for the viewer's own dates", () => {
+    render(
+      <TripAvailabilityGridView
+        dates={DATES}
+        myAvailableDates={new Set()}
+        memberCountByDate={{}}
+        memberCount={2}
+        isLoading={false}
+        onToggleDates={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(TRIP_AVAILABILITY_GRID_COPY.legendMine),
+    ).toBeDefined();
+  });
+});
