@@ -21,13 +21,13 @@ import {
   updateActivityProposal,
 } from "@/services/activities";
 import { getTripMemberRole } from "@/services/trips";
-import { PATCH } from "./route";
+import { PUT } from "./route";
 
 afterEach(() => {
   vi.clearAllMocks();
 });
 
-function makePatchRequest(uid: string | undefined, body: unknown) {
+function makePutRequest(uid: string | undefined, body: unknown) {
   const headers = new Headers({ "Content-Type": "application/json" });
   if (uid !== undefined) {
     headers.set(X_USER_ID_HEADER, uid);
@@ -35,7 +35,7 @@ function makePatchRequest(uid: string | undefined, body: unknown) {
   return new NextRequest(
     "http://localhost/api/trips/trip-2/stops/stop-6/activities/act-3",
     {
-      method: "PATCH",
+      method: "PUT",
       headers,
       body: typeof body === "string" ? body : JSON.stringify(body),
     },
@@ -59,26 +59,23 @@ const context = {
   }),
 };
 
-describe("PATCH /api/trips/[tripId]/stops/[stopId]/activities/[activityId]", () => {
+describe("PUT /api/trips/[tripId]/stops/[stopId]/activities/[activityId]", () => {
   it("returns 401 when x-user-id header is absent", async () => {
-    const response = await PATCH(
-      makePatchRequest(undefined, makeProposalBody()),
+    const response = await PUT(
+      makePutRequest(undefined, makeProposalBody()),
       context,
     );
     expect(response.status).toBe(401);
   });
 
   it("returns 400 for a body that is not JSON", async () => {
-    const response = await PATCH(
-      makePatchRequest("uid-member", "{oops"),
-      context,
-    );
+    const response = await PUT(makePutRequest("uid-member", "{oops"), context);
     expect(response.status).toBe(400);
   });
 
   it("returns 400 for an invalid proposal", async () => {
-    const response = await PATCH(
-      makePatchRequest("uid-member", makeProposalBody({ stopId: "stop-9" })),
+    const response = await PUT(
+      makePutRequest("uid-member", makeProposalBody({ stopId: "stop-9" })),
       context,
     );
     expect(response.status).toBe(400);
@@ -87,8 +84,8 @@ describe("PATCH /api/trips/[tripId]/stops/[stopId]/activities/[activityId]", () 
   it("returns 403 for non-members", async () => {
     vi.mocked(getTripMemberRole).mockResolvedValue(undefined);
 
-    const response = await PATCH(
-      makePatchRequest("uid-stranger", makeProposalBody()),
+    const response = await PUT(
+      makePutRequest("uid-stranger", makeProposalBody()),
       context,
     );
     expect(response.status).toBe(403);
@@ -97,7 +94,7 @@ describe("PATCH /api/trips/[tripId]/stops/[stopId]/activities/[activityId]", () 
   it("passes the caller's role and the parsed proposal to the service", async () => {
     vi.mocked(getTripMemberRole).mockResolvedValue(TripRole.Planner);
 
-    await PATCH(makePatchRequest("uid-planner", makeProposalBody()), context);
+    await PUT(makePutRequest("uid-planner", makeProposalBody()), context);
 
     expect(updateActivityProposal).toHaveBeenCalledWith(
       "uid-planner",
@@ -116,8 +113,8 @@ describe("PATCH /api/trips/[tripId]/stops/[stopId]/activities/[activityId]", () 
   it("returns 200 with the activity id", async () => {
     vi.mocked(getTripMemberRole).mockResolvedValue(TripRole.Guest);
 
-    const response = await PATCH(
-      makePatchRequest("uid-proposer", makeProposalBody()),
+    const response = await PUT(
+      makePutRequest("uid-proposer", makeProposalBody()),
       context,
     );
 
@@ -133,8 +130,8 @@ describe("PATCH /api/trips/[tripId]/stops/[stopId]/activities/[activityId]", () 
       new ActivityEditForbiddenError(),
     );
 
-    const response = await PATCH(
-      makePatchRequest("uid-other-guest", makeProposalBody()),
+    const response = await PUT(
+      makePutRequest("uid-other-guest", makeProposalBody()),
       context,
     );
     expect(response.status).toBe(403);
@@ -146,8 +143,8 @@ describe("PATCH /api/trips/[tripId]/stops/[stopId]/activities/[activityId]", () 
       new NotFoundError("Activity act-3 not found"),
     );
 
-    const response = await PATCH(
-      makePatchRequest("uid-planner", makeProposalBody()),
+    const response = await PUT(
+      makePutRequest("uid-planner", makeProposalBody()),
       context,
     );
     expect(response.status).toBe(404);

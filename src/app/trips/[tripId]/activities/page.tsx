@@ -16,25 +16,26 @@ import { useTrip, useTripMembers } from "@/features/trips";
 import { useAuth } from "@/hooks/use-auth";
 import { useStops } from "@/hooks/use-stops";
 import { findActivityPollOption } from "@/lib/polls/activity-poll";
-import type { ActivityProposalInput } from "@/lib/types/activity";
+import type { Activity, ActivityProposalInput } from "@/lib/types/activity";
 import { ActivitiesTripPageView } from "./ActivitiesTripPageView";
 import { ACTIVITIES_TRIP_PAGE_COPY } from "./ActivitiesTripPageView.copy";
 import { buildActivityProposals } from "./build-activity-proposals";
 
 const COPY = ACTIVITIES_TRIP_PAGE_COPY;
 
-/** Closed, proposing a new activity, or editing the activity with this id. */
-type FormState =
-  | { mode: "closed" }
-  | { mode: "propose" }
-  | { mode: "edit"; activityId: string };
+/**
+ * What the proposal sheet holds: a new proposal, or a snapshot of the activity
+ * being edited. Kept while the sheet closes so its content does not flip.
+ */
+type FormState = { mode: "propose" } | { mode: "edit"; activity: Activity };
 
 export default function ActivitiesTripPage() {
   const params = useParams<{ tripId: string }>();
   const router = useRouter();
   const tripId = params.tripId;
   const { user } = useAuth();
-  const [form, setForm] = useState<FormState>({ mode: "closed" });
+  const [form, setForm] = useState<FormState>({ mode: "propose" });
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const trip = useTrip(tripId);
   const stops = useStops(tripId);
@@ -57,26 +58,20 @@ export default function ActivitiesTripPage() {
     viewerUid: user?.uid,
     role,
   });
-  const editing =
-    form.mode === "edit"
-      ? activityList.find((activity) => activity.activityId === form.activityId)
-      : undefined;
+  const editing = form.mode === "edit" ? form.activity : undefined;
   const saveMutation = form.mode === "edit" ? updateActivity : proposeActivity;
 
   const closeForm = () => {
-    setForm({ mode: "closed" });
+    setIsFormOpen(false);
     proposeActivity.reset();
     updateActivity.reset();
   };
 
   const handleSubmit = (input: ActivityProposalInput) => {
     if (form.mode === "edit") {
-      if (editing === undefined) {
-        closeForm();
-        return;
-      }
+      const { activityId, stopId } = form.activity;
       updateActivity.mutate(
-        { activityId: editing.activityId, input, stopId: editing.stopId },
+        { activityId, input, stopId },
         { onSuccess: closeForm },
       );
     } else if (firstStopId !== undefined) {
@@ -131,15 +126,21 @@ export default function ActivitiesTripPage() {
           ? {
               onPropose: () => {
                 setForm({ mode: "propose" });
+                setIsFormOpen(true);
               },
             }
           : {})}
         onEdit={(activityId) => {
-          setForm({ mode: "edit", activityId });
+          const activity = activityList.find(
+            (candidate) => candidate.activityId === activityId,
+          );
+          if (activity === undefined) return;
+          setForm({ mode: "edit", activity });
+          setIsFormOpen(true);
         }}
       />
       <Sheet
-        open={form.mode !== "closed"}
+        open={isFormOpen}
         onOpenChange={(open) => {
           if (!open) closeForm();
         }}

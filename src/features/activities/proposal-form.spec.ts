@@ -96,4 +96,19 @@ describe("parseProposalForm", () => {
       ),
     ).toEqual({ groupSize: SCREEN_ACTIVITIES_COPY.groupSizeInvalid });
   });
+
+  it("rejects a negative cost", () => {
+    expect(
+      errorsOf(
+        makeProposalFormValues({
+          optionalFields: {
+            groupSizeMin: "",
+            groupSizeMax: "",
+            costPerPerson: "-5",
+            transport: "",
+          },
+        }),
+      ),
+    ).toEqual({ cost: SCREEN_ACTIVITIES_COPY.costInvalid });
+  });
 });

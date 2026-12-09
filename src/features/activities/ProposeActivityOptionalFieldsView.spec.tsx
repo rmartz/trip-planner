@@ -73,4 +73,15 @@ describe("ProposeActivityOptionalFieldsView", () => {
     );
     expect(screen.getByText(COPY.groupSizeInvalid)).toBeDefined();
   });
+
+  it("shows the cost error when given", () => {
+    render(
+      <ProposeActivityOptionalFieldsView
+        values={makeValues()}
+        onChange={vi.fn()}
+        costError={COPY.costInvalid}
+      />,
+    );
+    expect(screen.getByText(COPY.costInvalid)).toBeDefined();
+  });
 });

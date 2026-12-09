@@ -115,7 +115,8 @@ export async function createActivityProposal(
 
 /**
  * Replaces an activity's proposal fields and upserts its poll option, so the
- * label stays in step and an activity missing from the poll becomes votable. Only the proposer or a Planner may edit. Pinning is left untouched.
+ * label stays in step and an activity missing from the poll becomes votable.
+ * Only the proposer or a Planner may edit. Pinning is left untouched.
  */
 export async function updateActivityProposal(
   uid: string,

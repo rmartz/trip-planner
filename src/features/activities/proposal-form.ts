@@ -17,6 +17,7 @@ export interface ProposalFormValues {
 }
 
 export interface ProposalFormErrors {
+  cost?: string;
   name?: string;
   duration?: string;
   groupSize?: string;
@@ -51,6 +52,9 @@ export function parseProposalForm(
     (min !== undefined && max !== undefined && min > max) ||
     [min, max].some((size) => size !== undefined && !isPositiveInteger(size));
   const errors: ProposalFormErrors = {
+    ...(cost !== undefined && !(Number.isFinite(cost) && cost >= 0)
+      ? { cost: SCREEN_ACTIVITIES_COPY.costInvalid }
+      : {}),
     ...(name === "" ? { name: SCREEN_ACTIVITIES_COPY.nameRequired } : {}),
     ...(!isPositiveInteger(duration)
       ? { duration: SCREEN_ACTIVITIES_COPY.durationRequired }

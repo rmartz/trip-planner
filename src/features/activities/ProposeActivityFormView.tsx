@@ -204,6 +204,7 @@ export function ProposeActivityFormView({
         {...(errors.groupSize !== undefined
           ? { groupSizeError: errors.groupSize }
           : {})}
+        {...(errors.cost !== undefined ? { costError: errors.cost } : {})}
       />
 
       <div className="flex gap-2 pt-2">

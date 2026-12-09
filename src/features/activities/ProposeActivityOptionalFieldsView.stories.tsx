@@ -45,3 +45,15 @@ export const GroupSizeError: Story = {
     groupSizeError: SCREEN_ACTIVITIES_COPY.groupSizeInvalid,
   },
 };
+
+export const InvalidCost: Story = {
+  args: {
+    values: {
+      groupSizeMin: "",
+      groupSizeMax: "",
+      costPerPerson: "-5",
+      transport: "",
+    },
+    costError: SCREEN_ACTIVITIES_COPY.costInvalid,
+  },
+};

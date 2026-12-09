@@ -4,6 +4,7 @@ export const SCREEN_ACTIVITIES_COPY = {
   activityMenuLabel: (name: string) => `Activity options for ${name}`,
   cancelButton: "Cancel",
   changeSlotOption: "Change time slot…",
+  costInvalid: "Cost must be a number of at least 0",
   costLabel: "Cost per person ($)",
   descriptionLabel: "Description",
   descriptionPlaceholder: "Optional description",

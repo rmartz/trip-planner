@@ -12,8 +12,11 @@ interface RouteContext {
   params: Promise<{ tripId: string; stopId: string; activityId: string }>;
 }
 
-/** The proposer or a Planner replaces an activity's proposal fields. */
-export async function PATCH(request: NextRequest, { params }: RouteContext) {
+/**
+ * The proposer or a Planner replaces an activity's proposal fields. Optional
+ * fields the body leaves out are removed, so this is a PUT, not a PATCH.
+ */
+export async function PUT(request: NextRequest, { params }: RouteContext) {
   const uid = request.headers.get(X_USER_ID_HEADER);
   if (!uid) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

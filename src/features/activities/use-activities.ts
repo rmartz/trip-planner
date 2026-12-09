@@ -25,7 +25,7 @@ export function useActivities(tripId: string) {
 
 async function sendProposal(
   url: string,
-  method: "PATCH" | "POST",
+  method: "POST" | "PUT",
   body: object,
 ): Promise<string> {
   const response = await fetch(url, {
@@ -58,10 +58,11 @@ export function useProposeActivity(tripId: string) {
   const invalidate = useInvalidateActivities(tripId);
   return useMutation({
     mutationFn: ({ input, stopId }: ProposeActivityInput) =>
-      sendProposal(`/api/trips/${tripId}/activities`, "POST", {
-        ...input,
-        stopId,
-      }),
+      sendProposal(
+        `/api/trips/${tripId}/stops/${stopId}/activities`,
+        "POST",
+        input,
+      ),
     onSuccess: invalidate,
   });
 }
@@ -78,7 +79,7 @@ export function useUpdateActivity(tripId: string) {
     mutationFn: ({ activityId, input, stopId }: UpdateActivityInput) =>
       sendProposal(
         `/api/trips/${tripId}/stops/${stopId}/activities/${activityId}`,
-        "PATCH",
+        "PUT",
         input,
       ),
     onSuccess: invalidate,

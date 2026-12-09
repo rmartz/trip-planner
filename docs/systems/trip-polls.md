@@ -40,6 +40,10 @@ if needed) for an activity that predates its poll. Only the proposer or a
 Planner may edit. Clients find an activity's option by its `subject` with
 `findActivityPollOption`, also in `src/lib/polls/activity-poll.ts`.
 
+Members propose with `POST /api/trips/{tripId}/stops/{stopId}/activities` and
+edit with `PUT /api/trips/{tripId}/stops/{stopId}/activities/{activityId}`. An
+edit replaces the proposal: optional fields it leaves out are removed.
+
 ## Votes and tallies
 
 - `PUT /api/trips/{tripId}/polls/{pollId}/ballot` with

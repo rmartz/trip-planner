@@ -17,6 +17,7 @@ export interface ProposeActivityOptionalFieldsViewProps {
   values: ProposeActivityOptionalFieldsValues;
   onChange: (values: ProposeActivityOptionalFieldsValues) => void;
   groupSizeError?: string;
+  costError?: string;
 }
 
 const TRANSPORT_OPTIONS: {
@@ -40,6 +41,7 @@ const TRANSPORT_OPTIONS: {
 
 /** Group size, cost and transport fields of the activity proposal form. */
 export function ProposeActivityOptionalFieldsView({
+  costError,
   groupSizeError,
   onChange,
   values,
@@ -96,6 +98,9 @@ export function ProposeActivityOptionalFieldsView({
             onChange({ ...values, costPerPerson: e.target.value });
           }}
         />
+        {costError !== undefined && (
+          <p className="text-sm text-destructive">{costError}</p>
+        )}
       </div>
 
       <fieldset className="flex flex-col gap-1.5">
