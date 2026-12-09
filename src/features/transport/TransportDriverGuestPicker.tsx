@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { tripMembersQueryOptions } from "@/features/trips";
 import type { TransportDirection } from "@/lib/types/transportation";
+import { type SeatOfferDraft, toggleSeatOfferDraft } from "./seat-offer-draft";
 import { TransportDriverGuestPickerView } from "./TransportDriverGuestPickerView";
 import { TRANSPORT_DRIVER_GUEST_PICKER_COPY } from "./TransportDriverGuestPickerView.copy";
 import { transportQueryKeys } from "./use-transport";
@@ -43,7 +44,7 @@ export function TransportDriverGuestPicker({
   const queryClient = useQueryClient();
   // Unsaved edits; until the driver toggles someone, the selection is what
   // the server last reported.
-  const [editedUids, setEditedUids] = useState<ReadonlySet<string>>();
+  const [draft, setDraft] = useState<SeatOfferDraft>();
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
 
@@ -54,7 +55,7 @@ export function TransportDriverGuestPicker({
   });
 
   const selectedUids: ReadonlySet<string> =
-    editedUids ?? new Set(candidatesQuery.data?.offeredToUids);
+    draft?.selected ?? new Set(candidatesQuery.data?.offeredToUids);
 
   const guests = useMemo(() => {
     const candidateUids = new Set(candidatesQuery.data?.candidateUids);
@@ -75,11 +76,14 @@ export function TransportDriverGuestPicker({
       await actions.setSeatOffers(
         direction,
         guests.map((guest) => guest.uid).filter((uid) => selectedUids.has(uid)),
-        candidatesQuery.data?.offeredToUids ?? [],
+        draft?.base ?? candidatesQuery.data?.offeredToUids ?? [],
       );
-      setEditedUids(undefined);
+      setDraft(undefined);
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : String(error));
+      // Start over from the refetched list rather than resaving edits made
+      // against a list that has since changed.
+      setDraft(undefined);
       await queryClient.invalidateQueries({
         queryKey: [...transportQueryKeys.offers(tripId), direction],
       });
@@ -108,15 +112,13 @@ export function TransportDriverGuestPicker({
         void save();
       }}
       onToggleGuest={(uid) => {
-        setEditedUids((current) => {
-          const next = new Set(current ?? selectedUids);
-          if (next.has(uid)) {
-            next.delete(uid);
-          } else {
-            next.add(uid);
-          }
-          return next;
-        });
+        setDraft((current) =>
+          toggleSeatOfferDraft(
+            current,
+            candidatesQuery.data.offeredToUids,
+            uid,
+          ),
+        );
       }}
       saveError={saveError}
       selectedUids={selectedUids}
