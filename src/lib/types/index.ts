@@ -37,3 +37,15 @@ export type { Trip, TripMember, Stop, Leg } from "./trip";
 export type { TripAvailability } from "./trip-availability";
 export type { UnavailableRange } from "./unavailable-range";
 export type { UserProfile } from "./user-profile";
+export { PollBallotType, PollStatus } from "./poll";
+export type {
+  Poll,
+  PollOption,
+  PollSubject,
+  PollSubjectType,
+  PollWithTally,
+  YesMaybeNoBallot,
+  YesMaybeNoCounts,
+  YesMaybeNoOptionTally,
+  YesMaybeNoVoters,
+} from "./poll";

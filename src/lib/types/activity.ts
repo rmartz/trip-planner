@@ -50,4 +50,6 @@ export interface Activity {
   transportationRequired?: TransportationMode;
   pinned?: boolean;
   pinnedSlot?: TimeOfDaySlot;
+  /** uid of the member who proposed it; absent on activities that predate proposals. */
+  proposedBy?: string;
 }
