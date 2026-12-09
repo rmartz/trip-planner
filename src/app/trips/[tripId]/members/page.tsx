@@ -134,7 +134,7 @@ export default function MembersPage() {
         inviteToken={inviteToken}
         currentUserRole={currentUserRole}
         currentUserUid={user?.uid}
-        stayRange={trip !== undefined ? trip.dayRange : undefined}
+        stayRange={trip?.dayRange}
         accountMembers={data?.accountMembers ?? []}
         nonAccountMembers={data?.nonAccountMembers ?? []}
         isLoading={isLoading}

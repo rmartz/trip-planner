@@ -34,7 +34,8 @@ export async function getTripMemberUids(tripId: string): Promise<string[]> {
 
 /**
  * Everyone who can share an expense: account members plus non-account
- * members (by `nonAccountMemberId`).
+ * members (by `nonAccountMemberId`). Unlike `getMembersForTrip`, it skips the
+ * display-name lookups.
  */
 export async function getTripParticipantIds(tripId: string): Promise<string[]> {
   const db = getAdminFirestore();

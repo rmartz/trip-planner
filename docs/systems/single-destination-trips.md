@@ -57,7 +57,9 @@ derives day keys from them. `GET /api/trips/{tripId}` returns `dayRange`
 service validates against. Use it for any day-based UI.
 
 Nothing claims a non-account member yet. Whatever adds claiming must copy the
-member's stay dates onto the claimant's member document.
+member's stay dates onto the claimant's member document, and rewrite the
+`nonAccountMemberId` to the claimant's uid in expenses' `participantUids` and
+participant amount/share maps.
 
 `countStayNights(stay, range)` in `src/lib/trips/stay.ts` returns a member's
 nights: the days between their resolved arrival and departure, clamped to the
