@@ -4,11 +4,10 @@ import { NotFoundError, ValidationError } from "@/services/errors";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 import { isTransportDirection } from "@/lib/firebase/schema/transportation";
 import {
+  MAX_ROUTE_NAME_LENGTH,
   SELF_TRANSPORT_STATUSES,
   type SelfTransportStatus,
 } from "@/lib/trips/transport";
-
-const MAX_ROUTE_NAME_LENGTH = 120;
 
 interface RouteContext {
   params: Promise<{ tripId: string; direction: string }>;

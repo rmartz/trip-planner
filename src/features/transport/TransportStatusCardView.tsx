@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  MAX_ROUTE_NAME_LENGTH,
   MAX_TRANSPORT_SEAT_COUNT,
   type OwnTransportStatusInput,
   SELF_TRANSPORT_STATUSES,
@@ -169,7 +170,7 @@ export function TransportStatusCardView({
               </Label>
               <Input
                 id={`transport-route-${direction}`}
-                maxLength={120}
+                maxLength={MAX_ROUTE_NAME_LENGTH}
                 placeholder={COPY.routePlaceholder}
                 value={draftRoute}
                 onChange={(event) => {

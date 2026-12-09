@@ -53,9 +53,10 @@ surfaces as 500.
   stops offering seats sends their riders back to `NeedTransportation`.
 - `GET|PUT …/transport/{direction}/offers` lets a driver offering seats see and
   choose which members get an offer: account members, Planners included, who
-  need a ride in that direction. The save runs in a transaction, so it can't
-  overwrite a member's decline. Newly offered members get a `TransportOffer`
-  notification.
+  need a ride in that direction. The picker sends the list it started from,
+  and the server applies only the driver's additions and removals to the
+  current list, so a member who declined meanwhile stays declined. Newly
+  offered members get a `TransportOffer` notification.
 - `POST …/transport/{direction}/seats/{driverUid}` with `{ accept }` claims a
   seat (needs an offer, `NeedTransportation` and a free seat) or declines. A
   rider can always leave the car they ride in, even after the offer is

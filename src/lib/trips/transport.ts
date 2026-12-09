@@ -17,6 +17,9 @@ export type SelfTransportStatus = (typeof SELF_TRANSPORT_STATUSES)[number];
 
 export const MAX_TRANSPORT_SEAT_COUNT = 8;
 
+/** Longest route note a driver can save. */
+export const MAX_ROUTE_NAME_LENGTH = 120;
+
 export interface OwnTransportStatusInput {
   /** Short note on the route, e.g. "I-90 from Spokane". */
   routeName?: string;

@@ -176,8 +176,8 @@ export async function respondToSeatOffer(
 }
 
 /**
- * Lets a Planner mark a non-account member as making their own way (or not)
- * for one direction.
+ * Lets a Planner mark a non-account member as making their own way for one
+ * direction; un-marking deletes the entry, returning them to "no reply".
  */
 export async function setMemberSortedOwnTransport(
   plannerUid: string,

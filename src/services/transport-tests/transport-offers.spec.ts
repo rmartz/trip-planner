@@ -129,8 +129,39 @@ describe("setSeatOffer", () => {
   it("rejects offering a seat to someone who doesn't need a ride", async () => {
     useFakeDb({ "uid-driver_there": DRIVER });
     await expect(
-      setSeatOffer("uid-driver", "trip-1", "there", ["uid-a"]),
+      setSeatOffer("uid-driver", "trip-1", "there", ["uid-a", "uid-b"]),
     ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("keeps a decline made after the picker loaded", async () => {
+    // The picker loaded with uid-a offered; uid-a then declined.
+    const { transportation } = useFakeDb({
+      "uid-a_there": needsRide("uid-a"),
+      "uid-b_there": needsRide("uid-b"),
+      "uid-driver_there": { ...DRIVER, offeredToUids: [] },
+    });
+    await setSeatOffer(
+      "uid-driver",
+      "trip-1",
+      "there",
+      ["uid-a", "uid-b"],
+      ["uid-a"],
+    );
+    expect(transportation.get("uid-driver_there")?.["offeredToUids"]).toEqual([
+      "uid-b",
+    ]);
+  });
+
+  it("removes only the offers the driver unticked", async () => {
+    const { transportation } = useFakeDb({
+      "uid-a_there": needsRide("uid-a"),
+      "uid-b_there": needsRide("uid-b"),
+      "uid-driver_there": { ...DRIVER, offeredToUids: ["uid-a", "uid-b"] },
+    });
+    await setSeatOffer("uid-driver", "trip-1", "there", ["uid-b"], ["uid-a"]);
+    expect(transportation.get("uid-driver_there")?.["offeredToUids"]).toEqual([
+      "uid-b",
+    ]);
   });
 
   it("notifies only newly offered members", async () => {

@@ -22,6 +22,10 @@ function errorResponse(err: unknown) {
 }
 
 /** Members a driver can offer seats to, and whom they've offered them to. */
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((id) => typeof id === "string");
+}
+
 export async function GET(request: NextRequest, { params }: RouteContext) {
   const uid = request.headers.get(X_USER_ID_HEADER);
   if (!uid) {
@@ -51,28 +55,38 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Unknown direction" }, { status: 404 });
   }
 
-  let offeredToUids: unknown;
+  let body: { offeredToUids?: unknown; previousOfferedToUids?: unknown };
   try {
     const parsed: unknown = await request.json();
-    offeredToUids =
-      parsed !== null && typeof parsed === "object"
-        ? (parsed as { offeredToUids?: unknown }).offeredToUids
-        : undefined;
+    body = parsed !== null && typeof parsed === "object" ? parsed : {};
   } catch {
     return NextResponse.json({ error: "Bad Request" }, { status: 400 });
   }
-  if (
-    !Array.isArray(offeredToUids) ||
-    !offeredToUids.every((id): id is string => typeof id === "string")
-  ) {
+  const { offeredToUids, previousOfferedToUids } = body;
+  if (!isStringArray(offeredToUids)) {
     return NextResponse.json(
       { error: "offeredToUids must be an array of strings" },
       { status: 400 },
     );
   }
+  if (
+    previousOfferedToUids !== undefined &&
+    !isStringArray(previousOfferedToUids)
+  ) {
+    return NextResponse.json(
+      { error: "previousOfferedToUids must be an array of strings" },
+      { status: 400 },
+    );
+  }
 
   try {
-    await setSeatOffer(uid, tripId, direction, offeredToUids);
+    await setSeatOffer(
+      uid,
+      tripId,
+      direction,
+      offeredToUids,
+      previousOfferedToUids,
+    );
   } catch (err) {
     return errorResponse(err);
   }
