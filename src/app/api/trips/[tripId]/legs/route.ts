@@ -90,6 +90,5 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     notes,
   );
 
-
   return NextResponse.json({ legId });
 }

@@ -20,6 +20,7 @@ import {
   tripPath,
 } from "./sample-trip";
 import { activityDocs } from "./sample-activities";
+import { transportDocs } from "./sample-transport";
 import { SEED_USERS } from "./seed-users";
 
 const { alex, jordan, morgan, sam, taylor } = SEED_USERS;
@@ -160,10 +161,11 @@ function notificationDocs(now: Date): SeedDoc[] {
   }));
 }
 
-/** Lodging, activities, expenses, availability and notifications for the seeded trip. */
+/** Lodging, transport, activities, expenses, availability and notifications for the seeded trip. */
 export function buildPlanDocs(now: Date, tripStart: Date): SeedDoc[] {
   return [
     ...lodgingDocs(now),
+    ...transportDocs(now),
     ...activityDocs(),
     ...expenseDocs(now),
     ...availabilityDocs(tripStart),

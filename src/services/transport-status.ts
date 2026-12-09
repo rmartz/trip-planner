@@ -111,7 +111,9 @@ export async function respondToSeatOffer(
 ): Promise<void> {
   const tripRef = await getTripRefForMember(uid, tripId);
   const transportRef = tripRef.collection("transportation");
-  const driverRef = transportRef.doc(transportationEntryId(driverUid, direction));
+  const driverRef = transportRef.doc(
+    transportationEntryId(driverUid, direction),
+  );
   const ownRef = transportRef.doc(transportationEntryId(uid, direction));
 
   await getAdminFirestore().runTransaction(async (tx) => {
@@ -133,7 +135,9 @@ export async function respondToSeatOffer(
 
     if (accept) {
       if (!isOffered) throw new NotFoundError("Seat offer not found");
-      if (ownDoc.data()?.["status"] !== TransportationStatus.NeedTransportation) {
+      if (
+        ownDoc.data()?.["status"] !== TransportationStatus.NeedTransportation
+      ) {
         throw new ValidationError(
           "Only members who need a ride can claim a seat",
         );

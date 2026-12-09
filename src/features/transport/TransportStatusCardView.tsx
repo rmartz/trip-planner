@@ -76,8 +76,7 @@ export function TransportStatusCardView({
   const showForm = currentStatus === undefined || isEditing;
   const parsedSeatCount = Number(draftSeatCount);
   const isOffering = draftStatus === TransportationStatus.DrivingWithSeats;
-  const isDriving =
-    isOffering || draftStatus === TransportationStatus.Driving;
+  const isDriving = isOffering || draftStatus === TransportationStatus.Driving;
   const canSave =
     draftStatus !== undefined &&
     !isSaving &&

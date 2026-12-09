@@ -1,8 +1,8 @@
 import type { DocumentData } from "firebase/firestore";
 import {
   TRANSPORT_DIRECTIONS,
-  TransportationStatus,
   type TransportationEntry,
+  TransportationStatus,
   type TransportDirection,
 } from "@/lib/types/transportation";
 import { toEnumWithDefault } from "./helpers";

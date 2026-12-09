@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { toDateKey } from "@/lib/dates";
+import { firebaseToTransportationEntry } from "@/lib/firebase/schema/transportation";
+import { computeTransportSummary } from "@/lib/trips/transport";
 import { validateStay } from "@/lib/trips/stay";
 import type { MemberStay } from "@/lib/trips/stay";
+import { TRANSPORT_DIRECTIONS } from "@/lib/types/transportation";
 import { TripRole } from "@/lib/types/trip";
 import { buildSeed, SEED_STOP_ID, SEED_TRIP_ID, SEED_USERS } from "./index";
 
@@ -74,8 +77,37 @@ describe("buildSeed", () => {
     ]);
   });
 
-  it("seeds no legs or transport entries", () => {
-    expect([...docsUnder("legs"), ...docsUnder("transportation")]).toEqual([]);
+  it("seeds no legs", () => {
+    expect(docsUnder("legs")).toEqual([]);
+  });
+
+  it("seeds transport for both directions", () => {
+    const directions = new Set(
+      docsUnder("transportation").map(
+        ({ data }) => data["direction"] as unknown,
+      ),
+    );
+    expect([...directions].sort()).toEqual(["home", "there"]);
+  });
+
+  it("stores the transport gap the seeded entries produce", () => {
+    const { docs } = buildSeed(NOW);
+    const entries = docsUnder("transportation")
+      .map(({ path, data }) =>
+        firebaseToTransportationEntry(path.split("/").at(-1) ?? "", data),
+      )
+      .filter((entry) => entry !== undefined);
+    const memberIds = [
+      ...docsUnder("members"),
+      ...docsUnder("nonAccountMembers"),
+    ].map(({ path }) => path.split("/").at(-1) ?? "");
+    const expected = TRANSPORT_DIRECTIONS.reduce(
+      (total, direction) =>
+        total + computeTransportSummary(direction, memberIds, entries).gapCount,
+      0,
+    );
+    const trip = docs.find(({ path }) => path === tripPath);
+    expect(trip?.data["transportGapCount"]).toBe(expected);
   });
 
   it("starts the trip after the seed date so it stays upcoming", () => {

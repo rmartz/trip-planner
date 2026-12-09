@@ -71,7 +71,6 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     );
   }
 
-
   return NextResponse.json({ success: true });
 }
 
@@ -107,7 +106,6 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
       { status: 500 },
     );
   }
-
 
   return NextResponse.json({ success: true });
 }

@@ -1,0 +1,85 @@
+---
+type: System
+title: Transport There and Home
+description: How trip-level transport works for the single-destination MVP — members' own status per direction, drivers' seat offers, claiming a seat, and the demand, supply and transport gap count.
+resource: src/services/transport-status.ts
+tags: [transport, trips, members, notifications]
+timestamp: 2026-12-08
+---
+
+# Transport There and Home
+
+MVP trips are single-destination ([single-destination trips](single-destination-trips.md)),
+so transport attaches to the trip with a **direction**: `there` (getting to the
+destination) or `home`. Each member has at most one entry per direction at
+`trips/{tripId}/transportation/{uid}_{direction}`, with `uid` and `direction`
+also stored on the doc (`transportationEntryId`, `firebaseToTransportationEntry`
+in `src/lib/firebase/schema/transportation.ts`).
+
+## Leg-keyed transport is gone
+
+Transport used to hang off legs (`legId`). Leg-keyed reads and writes were
+removed rather than kept alongside: the leg seat-offer route, the leg-based
+gap recompute that leg writes triggered, and the
+`backfill-transport-gap-count` script. The converter skips any old entry
+without a direction, so stray leg-keyed docs are ignored. Legs themselves are
+untouched.
+
+## Statuses
+
+| Status               | Meaning                              | Set by                                              |
+| -------------------- | ------------------------------------ | --------------------------------------------------- |
+| `NeedTransportation` | needs a ride                         | the member                                          |
+| `Driving`            | driving, no spare seats              | the member                                          |
+| `DrivingWithSeats`   | driving with `seatCount` (1–8) seats | the member                                          |
+| `FlyingOrOther`      | making their own way                 | the member (or a Planner, for a non-account member) |
+| `RidingWith`         | in the car of `ridingWithUid`        | claiming a seat offer                               |
+| no entry             | hasn't replied                       |                                                     |
+
+## Writes
+
+All writes go through the API with the Admin SDK and recompute the trip's
+`transportGapCount` afterwards (eventually consistent, as for lodging). Status
+and seat writes run in a Firestore transaction, so two riders can't take the
+same last seat and a rider can't claim a seat in a car that is being withdrawn.
+Services raise `ValidationError` (400) and `NotFoundError` (404); anything else
+surfaces as 500.
+
+- `PUT /api/trips/{tripId}/transport/{direction}` sets the requester's own
+  status (`setOwnTransportStatus`), with an optional route note. Offering seats
+  needs a seat count no lower than the riders already in the car. A driver who
+  stops offering seats sends their riders back to `NeedTransportation`.
+- `GET|PUT …/transport/{direction}/offers` lets a driver offering seats see and
+  choose which members get an offer: account members, Planners included, who
+  need a ride in that direction. Newly offered members get a `TransportOffer`
+  notification.
+- `POST …/transport/{direction}/seats/{driverUid}` with `{ accept }` claims a
+  seat (needs an offer, `NeedTransportation` and a free seat) or declines. A
+  rider can always leave the car they ride in, even after the offer is
+  withdrawn.
+- `PUT …/transport/{direction}/members/{memberId}` with `{ sorted }` lets a
+  Planner mark a non-account member as making their own way, or not.
+
+## Reads
+
+- `GET /api/trips/{tripId}/transport` (any member) returns the requester's own
+  entries plus the drivers who offered them a seat (while they need a ride) or
+  whose car they ride in, with each driver's free seats.
+- `GET …/transport/summaries` (Planners only) returns both directions'
+  summaries, every entry and the non-account member ids. The page requests it
+  only for Planners, so guests never get a 403 and the trip overview reads the
+  stored `transportGapCount` from the trip doc instead.
+
+`computeTransportSummary` (`src/lib/trips/transport.ts`) counts, per direction
+over all account and non-account members: **demand** (`needRide`, `driving`,
+`haveOwn` = `FlyingOrOther`, `noReply`), **supply** (each seat-offering
+driver's seats, riders and offers), and the **gap** — members needing a ride
+beyond the free seats, never negative. The trip's `transportGapCount` is the
+sum of both directions' gaps.
+
+## UI
+
+`/trips/{tripId}/transport` shows a status card per direction
+(`TransportStatusCardView`), the seat-offer picker under a direction while
+offering seats, the Planner overview for Planners, and the seat offers a
+member has (for guests always; for Planners once they have one).

@@ -1,52 +1,36 @@
-import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import type { Leg } from "@/lib/types/trip";
+import { fn } from "storybook/test";
 import {
-  type NonAccountMemberTransportSummary,
-  type TransportLegSummary,
-  TransportOfferVisibility,
+  type TransportPlannerDirectionSummary,
   TransportPlannerOverviewView,
 } from "./TransportPlannerOverviewView";
 
-function makeLeg(overrides: Partial<Leg> = {}): Leg {
+function makeSummary(
+  overrides: Partial<TransportPlannerDirectionSummary> = {},
+): TransportPlannerDirectionSummary {
   return {
-    legId: "leg-1",
-    tripId: "trip-1",
-    fromStopId: "stop-1",
-    toStopId: "stop-2",
-    name: "Austin → Wimberley",
-    order: 0,
-    memberUids: ["uid-1"],
-    isActive: true,
-    ...overrides,
-  };
-}
-
-function makeLegSummary(
-  overrides: Partial<TransportLegSummary> = {},
-): TransportLegSummary {
-  return {
-    leg: makeLeg(),
-    demand: { driving: 1, needRide: 3, skipLeg: 0, noReply: 0 },
-    supply: [
+    demand: { driving: 2, haveOwn: 3, needRide: 4, noReply: 1 },
+    direction: "there",
+    drivers: [
       {
         driverName: "Marco",
-        routeName: "Marco's car",
+        offeredCount: 2,
+        routeName: "Coast road",
         seatCount: 4,
-        visibility: TransportOfferVisibility.Public,
+        seatsLeft: 1,
+        uid: "driver-1",
+      },
+      {
+        driverName: "Priya",
+        offeredCount: 0,
+        routeName: "",
+        seatCount: 3,
+        seatsLeft: 3,
+        uid: "driver-2",
       },
     ],
-    ...overrides,
-  };
-}
-
-function makeNonAccountMember(
-  overrides: Partial<NonAccountMemberTransportSummary> = {},
-): NonAccountMemberTransportSummary {
-  return {
-    memberId: "member-1",
-    name: "Dana",
-    sortedOwnTransport: false,
+    gapCount: 0,
+    nonAccountMembers: [],
     ...overrides,
   };
 }
@@ -54,7 +38,7 @@ function makeNonAccountMember(
 const meta: Meta<typeof TransportPlannerOverviewView> = {
   component: TransportPlannerOverviewView,
   args: {
-    legs: [makeLegSummary()],
+    directions: [makeSummary(), makeSummary({ direction: "home" })],
     onToggleMemberSortedOwn: fn(),
   },
 };
@@ -65,86 +49,34 @@ type Story = StoryObj<typeof TransportPlannerOverviewView>;
 
 export const Covered: Story = {};
 
-export const WithGap: Story = {
+export const SeatsShort: Story = {
   args: {
-    legs: [
-      makeLegSummary({
-        demand: { driving: 0, needRide: 5, skipLeg: 0, noReply: 0 },
-        supply: [
-          {
-            driverName: "Marco",
-            routeName: "Marco's car",
-            seatCount: 2,
-            visibility: TransportOfferVisibility.Public,
-          },
-        ],
-      }),
+    directions: [
+      makeSummary({ gapCount: 3 }),
+      makeSummary({ direction: "home" }),
     ],
   },
 };
 
-export const MultipleLegs: Story = {
+export const NoDrivers: Story = {
   args: {
-    legs: [
-      makeLegSummary({
-        leg: makeLeg({ legId: "l1", name: "Austin → Wimberley" }),
-      }),
-      makeLegSummary({
-        leg: makeLeg({
-          legId: "l2",
-          name: "Wimberley → San Antonio",
-        }),
-        demand: { driving: 0, needRide: 4, skipLeg: 0, noReply: 0 },
-        supply: [],
-      }),
+    directions: [
+      makeSummary({ drivers: [], gapCount: 4 }),
+      makeSummary({ direction: "home", drivers: [], gapCount: 4 }),
     ],
-  },
-};
-
-export const MultipleDrivers: Story = {
-  args: {
-    legs: [
-      makeLegSummary({
-        demand: { driving: 2, needRide: 5, skipLeg: 0, noReply: 2 },
-        supply: [
-          {
-            driverName: "Marco",
-            routeName: "Marco's car",
-            seatCount: 4,
-            visibility: TransportOfferVisibility.Public,
-          },
-          {
-            driverName: "Tara",
-            routeName: "Tara's SUV",
-            seatCount: 6,
-            visibility: TransportOfferVisibility.InviteOnly,
-            inviteeCount: 3,
-          },
-        ],
-      }),
-    ],
-  },
-};
-
-export const Empty: Story = {
-  args: {
-    legs: [],
   },
 };
 
 export const WithNonAccountMembers: Story = {
   args: {
-    legs: [
-      makeLegSummary({
+    directions: [
+      makeSummary({
         nonAccountMembers: [
-          makeNonAccountMember({ memberId: "m-1", name: "Dana" }),
-          makeNonAccountMember({
-            memberId: "m-2",
-            name: "Eli",
-            sortedOwnTransport: true,
-          }),
+          { memberId: "nam-riley", name: "Riley", sortedOwnTransport: false },
+          { memberId: "nam-jo", name: "Jo", sortedOwnTransport: true },
         ],
       }),
+      makeSummary({ direction: "home" }),
     ],
   },
 };

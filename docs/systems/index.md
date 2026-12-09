@@ -26,3 +26,6 @@ Cross-cutting subsystems that span several files. Return here from the
 - [Lodging Status, Offers and Gap Count](lodging.md) — how members set their
   own lodging status, how hosts offer spare beds and guests answer, and how
   demand, supply and the trip's lodging gap count are computed.
+- [Transport There and Home](transport.md) — trip-level transport keyed by
+  direction: members' own status, drivers' seat offers, claiming a seat, and
+  the per-direction demand, supply and transport gap count.

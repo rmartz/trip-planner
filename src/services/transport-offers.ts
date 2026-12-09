@@ -36,7 +36,9 @@ async function getOfferingDriver(
     .doc(transportationEntryId(driverUid, direction));
   const doc = await ref.get();
   if (!doc.exists) {
-    throw new NotFoundError("You haven't set your transport for this direction");
+    throw new NotFoundError(
+      "You haven't set your transport for this direction",
+    );
   }
   if (doc.data()?.["status"] !== TransportationStatus.DrivingWithSeats) {
     throw new ValidationError("Only drivers offering seats can offer them");
