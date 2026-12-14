@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import type { PointerEvent } from "react";
 import { toDateKey } from "@/lib/dates";
-import { dateKeyRange, paintAvailableDates } from "./availability";
 import { TRIP_AVAILABILITY_GRID_COPY } from "./TripAvailabilityGridView.copy";
+import { useDateRangeDrag } from "./use-date-range-drag";
 
 /** Short day label: "Jun 10". */
 function toShortLabel(date: Date): string {
@@ -43,10 +43,9 @@ interface DateCellProps {
   date: Date;
   isMine: boolean;
   heat: "all" | "some" | "none";
-  onDragStart: (key: string) => void;
-  onDragEnter: (key: string) => void;
-  onDragCancel: () => void;
-  onKeyToggle: (key: string) => void;
+  onDragStart: (key: string, event: PointerEvent) => void;
+  onDragEnter: (key: string, event: PointerEvent) => void;
+  onToggle: (key: string) => void;
 }
 
 function DateCell({
@@ -55,16 +54,14 @@ function DateCell({
   heat,
   onDragStart,
   onDragEnter,
-  onDragCancel,
-  onKeyToggle,
+  onToggle,
 }: DateCellProps) {
   const key = toDateKey(date);
   const label = toShortLabel(date);
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
       aria-label={TRIP_AVAILABILITY_GRID_COPY.toggleCellLabel(label)}
       aria-pressed={isMine}
       data-testid={`avail-input-cell-${key}`}
@@ -72,44 +69,33 @@ function DateCell({
       data-heat={heat}
       className="flex touch-none select-none flex-col items-center gap-0.5"
       onPointerDown={(e) => {
-        // Only the main button or first finger paints dates.
-        if (e.button !== 0 || !e.isPrimary) return;
-        e.preventDefault();
         // Touch pointers are implicitly captured by the first cell; release
         // it so dragging a finger across other cells fires pointerenter.
         if (e.currentTarget.hasPointerCapture(e.pointerId)) {
           e.currentTarget.releasePointerCapture(e.pointerId);
         }
-        onDragStart(key);
+        onDragStart(key, e);
       }}
       onPointerEnter={(e) => {
-        // No button held means the release was missed, e.g. taken by a menu.
-        if (e.buttons === 0) onDragCancel();
-        else onDragEnter(key);
+        onDragEnter(key, e);
       }}
-      onKeyDown={(e) => {
-        if (e.key === " " || e.key === "Enter") {
-          e.preventDefault();
-          onKeyToggle(key);
-        }
+      onClick={(e) => {
+        // Pointer clicks were already handled as a tap or drag. The keyboard
+        // and assistive tech send a click with no pointer, so detail is 0.
+        if (e.detail === 0) onToggle(key);
       }}
     >
       <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
         {label}
       </span>
-      <div
+      <span
         className={[
-          "h-10 w-10 cursor-pointer rounded-sm",
+          "block h-10 w-10 cursor-pointer rounded-sm",
           isMine ? MINE_CLASSES : HEAT_CLASSES[heat],
         ].join(" ")}
       />
-    </div>
+    </button>
   );
-}
-
-interface DateDrag {
-  startKey: string;
-  endKey: string;
 }
 
 export interface TripAvailabilityGridViewProps {
@@ -137,59 +123,15 @@ export function TripAvailabilityGridView({
   isLoading,
   onToggleDates,
 }: TripAvailabilityGridViewProps) {
-  // A drag covers every date between the cell it started on and the latest one
-  // it reached. Pointer events are sampled, so a fast drag skips cells; using
-  // the range instead of the cells that fired events leaves no gaps. The ref is
-  // what gets saved; the state mirrors it to preview the result while dragging.
-  const drag = useRef<DateDrag | undefined>(undefined);
-  const [preview, setPreview] = useState<DateDrag | undefined>(undefined);
-  const dateKeys = dates.map(toDateKey);
-  const shownDates =
-    preview === undefined
-      ? myAvailableDates
-      : new Set(
-          paintAvailableDates(
-            myAvailableDates,
-            dateKeyRange(dateKeys, preview.startKey, preview.endKey),
-          ),
-        );
-
-  function setDrag(next: DateDrag | undefined) {
-    drag.current = next;
-    setPreview(next);
-  }
-
-  function handleDragStart(key: string) {
-    setDrag({ startKey: key, endKey: key });
-  }
-
-  function handleDragEnter(key: string) {
-    if (drag.current === undefined) return;
-    setDrag({ startKey: drag.current.startKey, endKey: key });
-  }
-
-  function handleDragEnd() {
-    if (drag.current === undefined) return;
-    const { startKey, endKey } = drag.current;
-    setDrag(undefined);
-    const keys = dateKeyRange(dateKeys, startKey, endKey);
-    if (keys.length > 0) onToggleDates(keys);
-  }
-
-  function handleDragCancel() {
-    setDrag(undefined);
-  }
+  const { containerProps, handleDragEnter, handleDragStart, shownDates } =
+    useDateRangeDrag({
+      dateKeys: dates.map(toDateKey),
+      savedDates: myAvailableDates,
+      onDragEnd: onToggleDates,
+    });
 
   return (
-    <div
-      className="flex flex-col gap-4"
-      onPointerUp={handleDragEnd}
-      onPointerLeave={(e) => {
-        if (e.buttons === 0) handleDragCancel();
-        else handleDragEnd();
-      }}
-      onPointerCancel={handleDragCancel}
-    >
+    <div className="flex flex-col gap-4" {...containerProps}>
       {isLoading && (
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {TRIP_AVAILABILITY_GRID_COPY.loadingText}
@@ -213,8 +155,7 @@ export function TripAvailabilityGridView({
                   heat={heatLabel(count, otherMemberCount)}
                   onDragStart={handleDragStart}
                   onDragEnter={handleDragEnter}
-                  onDragCancel={handleDragCancel}
-                  onKeyToggle={(toggledKey) => {
+                  onToggle={(toggledKey) => {
                     onToggleDates([toggledKey]);
                   }}
                 />
