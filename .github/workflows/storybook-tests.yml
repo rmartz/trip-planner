@@ -37,6 +37,6 @@ permissions:
 
 jobs:
   storybook-tests:
-    uses: rmartz/storybook-ci/.github/workflows/storybook-tests.yml@79ff7e72084243ecf5962ddec52d098215a3d08c # v3.0.2
+    uses: rmartz/storybook-ci/.github/workflows/storybook-tests.yml@eb7654085decdee6ed9555af05dcc2ec7e78e129 # v3.0.3
     with:
       test-command: pnpm test:storybook
