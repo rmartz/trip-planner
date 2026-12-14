@@ -1,14 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCreateTrip } from "@/hooks/use-create-trip";
 import { AppShell } from "@/features/nav";
+import { useCreateTrip } from "@/features/trips";
 import { CreateTripPageView } from "./CreateTripPageView";
 import { CREATE_TRIP_PAGE_COPY } from "./copy";
 
 export default function CreateTripPage() {
   const router = useRouter();
-  const { mutate, isPending } = useCreateTrip();
+  const { mutate, isError, isPending, isSuccess } = useCreateTrip();
 
   return (
     <AppShell
@@ -28,7 +28,12 @@ export default function CreateTripPage() {
             },
           });
         }}
-        isSubmitting={isPending}
+        // Stay disabled while the new trip's page loads, so a second click
+        // can't create a duplicate.
+        isSubmitting={isPending || isSuccess}
+        submitError={
+          isError ? CREATE_TRIP_PAGE_COPY.errorCreateFailed : undefined
+        }
       />
     </AppShell>
   );
