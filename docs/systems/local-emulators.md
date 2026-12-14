@@ -4,7 +4,7 @@ title: Local Firebase Emulators
 description: How the app runs fully locally against the Firebase Emulator Suite (Auth, Firestore, Realtime Database), how emulator mode is gated out of production, and the seeded sample trip.
 resource: src/lib/firebase/emulator.ts
 tags: [firebase, emulators, local-development, seed, auth]
-timestamp: 2026-12-07
+timestamp: 2026-12-13
 ---
 
 # Local Firebase Emulators
@@ -113,6 +113,27 @@ that lands.
 [memberUids fan-out invariant](member-uids-fan-out.md). `src/server/dev-seed`
 specs assert this, along with the single stop and the absence of legs and
 transport entries.
+
+## Testing alongside another worktree
+
+Each running copy needs its own emulators, port and host:
+
+- **Emulators:** the ports are hard-coded. Copy `firebase.json` and the three
+  rules and index files it names to a scratch directory, change every port there
+  (and add `hub`, `logging` and Firestore `websocketPort`, which otherwise use
+  shared defaults), then make the matching edit to `EMULATOR_PORTS` in
+  `src/lib/firebase/emulator.ts`. Start them with
+  `pnpm exec firebase emulators:start --project demo-trip-planner --config <scratch>/firebase.json`.
+  Never commit the edit.
+- **Host:** cookies are shared across `localhost` ports, so signing in to one
+  copy signs you out of another. Browse at `http://<name>.localhost:<port>` and
+  add that host to `allowedDevOrigins` in `next.config.ts`, also uncommitted.
+- **Switching users:** run `await fetch("/api/auth/session", { method: "DELETE" })`
+  in the browser console, then sign in again.
+- **Trip dates:** hosted servers run in UTC. To check dates as a browser west of
+  UTC sees them, run both the seed and the server in UTC (`TZ=UTC pnpm emulators:seed`,
+  `TZ=UTC pnpm dev`) and use a browser in a US timezone. With both on the same
+  local timezone, an off-by-one-day bug stays hidden.
 
 ## Relation to debug auth
 
