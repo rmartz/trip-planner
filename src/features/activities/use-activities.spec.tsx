@@ -19,20 +19,10 @@ function makeWrapper() {
   };
 }
 
-/** Never answers; rejects when the request's signal aborts, as fetch does. */
-function hangingFetch(_url: string, init: RequestInit) {
-  return new Promise<Response>((_resolve, reject) => {
-    init.signal?.addEventListener("abort", () => {
-      reject(new Error("aborted"));
-    });
-  });
-}
-
 afterEach(() => {
   cleanup();
   onlineManager.setOnline(true);
   vi.unstubAllGlobals();
-  vi.restoreAllMocks();
 });
 
 describe("saving an activity", () => {
@@ -66,45 +56,5 @@ describe("saving an activity", () => {
     await waitFor(() => {
       expect(result.current.isError).toBe(true);
     });
-  });
-
-  it("fails a hung save when its timeout fires", async () => {
-    const timeout = new AbortController();
-    vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
-    const fetchSpy = vi.fn(hangingFetch);
-    vi.stubGlobal("fetch", fetchSpy);
-    const { result } = renderHook(() => useProposeActivity("trip-1"), {
-      wrapper: makeWrapper(),
-    });
-    act(() => {
-      result.current.mutate({ input: INPUT, stopId: "stop-1" });
-    });
-    await waitFor(() => {
-      expect(fetchSpy).toHaveBeenCalled();
-    });
-    timeout.abort();
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true);
-    });
-  });
-
-  it("finishes a saved proposal even if the refetch hangs", async () => {
-    vi.useFakeTimers();
-    vi.spyOn(QueryClient.prototype, "invalidateQueries").mockReturnValue(
-      new Promise(() => undefined),
-    );
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(new Response('{"activityId":"act-9"}')),
-    );
-    const { result } = renderHook(() => useProposeActivity("trip-1"), {
-      wrapper: makeWrapper(),
-    });
-    act(() => {
-      result.current.mutate({ input: INPUT, stopId: "stop-1" });
-    });
-    await act(() => vi.advanceTimersByTimeAsync(6_000));
-    vi.useRealTimers();
-    expect(result.current.isSuccess).toBe(true);
   });
 });

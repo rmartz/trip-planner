@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SAVE_TIMEOUT_MS } from "@/lib/constants";
 import type { InterestVote } from "@/lib/types/interest-vote";
 import type { PollWithTally } from "@/lib/types/poll";
 
@@ -45,8 +44,6 @@ async function castVote(tripId: string, input: CastVoteInput): Promise<void> {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ votes: { [input.optionId]: input.vote } }),
-      // Later votes wait for this one, so a hung request must not hold them.
-      signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
     },
   );
   if (!response.ok) throw new Error("Failed to save vote");

@@ -51,7 +51,7 @@ maintain the invariant:
 
 Firestore caps a `WriteBatch` at 500 operations. Both seams chunk their writes
 into batches of at most 499, committing a batch per chunk, so a trip with 500+
-trip-scoped documents never throws on commit.
+client-readable trip documents never throws on commit.
 
 Chunks commit atomically **within** a chunk but not **across** chunks. For the
 add/refresh path a partial fan-out is only an availability nuisance (corrected by
