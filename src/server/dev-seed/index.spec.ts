@@ -13,7 +13,29 @@ function docsUnder(collection: string) {
   );
 }
 
+function findUndefinedPaths(value: unknown, path: string): string[] {
+  if (value === undefined) return [path];
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) =>
+      findUndefinedPaths(item, `${path}[${String(index)}]`),
+    );
+  }
+  if (typeof value === "object" && value !== null) {
+    return Object.entries(value).flatMap(([key, child]) =>
+      findUndefinedPaths(child, `${path}.${key}`),
+    );
+  }
+  return [];
+}
+
 describe("buildSeed", () => {
+  it("writes no undefined values (Firestore rejects them)", () => {
+    const { docs } = buildSeed(NOW);
+    expect(
+      docs.flatMap(({ path, data }) => findUndefinedPaths(data, path)),
+    ).toEqual([]);
+  });
+
   it("keeps memberUids identical on the trip, members and stops", () => {
     const { docs } = buildSeed(NOW);
     const tripMemberUids = docs.find(({ path }) => path === tripPath)?.data[
