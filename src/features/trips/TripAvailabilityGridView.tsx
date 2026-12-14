@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon } from "lucide-react";
 import type { PointerEvent } from "react";
 import { toDateKey } from "@/lib/dates";
 import { TRIP_AVAILABILITY_GRID_COPY } from "./TripAvailabilityGridView.copy";
@@ -10,39 +11,18 @@ function toShortLabel(date: Date): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-/** Heat level label for data attribute and styling. */
-function heatLabel(count: number, total: number): "all" | "some" | "none" {
-  if (total === 0 || count === 0) return "none";
-  if (count >= total) return "all";
-  return "some";
-}
-
-const HEAT_CLASSES: Record<"all" | "some" | "none", string> = {
-  all: "bg-emerald-500 dark:bg-emerald-400",
-  some: "bg-emerald-200 dark:bg-emerald-700",
-  none: "bg-zinc-100 dark:bg-zinc-800",
-};
+/** The check mark and outline tell the two states apart without color. */
+const MARKED_CLASSES = "bg-blue-500 text-white";
+const UNMARKED_CLASSES = "border border-zinc-500 dark:border-zinc-400";
 
 const LEGEND_ITEMS = [
-  { swatch: "bg-blue-500", label: TRIP_AVAILABILITY_GRID_COPY.legendMine },
-  {
-    swatch: "bg-emerald-500 dark:bg-emerald-400",
-    label: TRIP_AVAILABILITY_GRID_COPY.legendAllOthers,
-  },
-  {
-    swatch: "bg-emerald-200 dark:bg-emerald-700",
-    label: TRIP_AVAILABILITY_GRID_COPY.legendSomeOthers,
-  },
+  { isMarked: true, label: TRIP_AVAILABILITY_GRID_COPY.legendMarked },
+  { isMarked: false, label: TRIP_AVAILABILITY_GRID_COPY.legendUnmarked },
 ] as const;
-
-/** Your own selection replaces the group heat so it reads at a glance. */
-const MINE_CLASSES =
-  "bg-blue-500 ring-2 ring-blue-300 ring-inset dark:bg-blue-500 dark:ring-blue-300";
 
 interface DateCellProps {
   date: Date;
   isMine: boolean;
-  heat: "all" | "some" | "none";
   onDragStart: (key: string, event: PointerEvent) => void;
   onDragEnter: (key: string, event: PointerEvent) => void;
   onToggle: (key: string) => void;
@@ -51,7 +31,6 @@ interface DateCellProps {
 function DateCell({
   date,
   isMine,
-  heat,
   onDragStart,
   onDragEnter,
   onToggle,
@@ -66,7 +45,6 @@ function DateCell({
       aria-pressed={isMine}
       data-testid={`avail-input-cell-${key}`}
       data-mine={isMine ? "true" : "false"}
-      data-heat={heat}
       className="flex touch-none select-none flex-col items-center gap-0.5"
       onPointerDown={(e) => {
         // Touch pointers are implicitly captured by the first cell; release
@@ -95,10 +73,16 @@ function DateCell({
       </span>
       <span
         className={[
-          "block h-10 w-10 cursor-pointer rounded-sm",
-          isMine ? MINE_CLASSES : HEAT_CLASSES[heat],
+          "flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm",
+          isMine ? MARKED_CLASSES : UNMARKED_CLASSES,
         ].join(" ")}
-      />
+      >
+        {/* A press clears the date and removes the icon, so the icon must not be
+            the press target: the browser would then drop the click. */}
+        {isMine && (
+          <CheckIcon aria-hidden className="pointer-events-none size-5" />
+        )}
+      </span>
     </button>
   );
 }
@@ -108,10 +92,6 @@ export interface TripAvailabilityGridViewProps {
   dates: Date[];
   /** The current user's selected available dates (YYYY-MM-DD keys). */
   myAvailableDates: ReadonlySet<string>;
-  /** Map of YYYY-MM-DD → number of *other* members available on that date. */
-  otherMemberCountByDate: Record<string, number>;
-  /** Number of other trip members who can respond (excludes the viewer). */
-  otherMemberCount: number;
   isLoading: boolean;
   /**
    * Called with every date key from the start to the end of a tap or drag. The
@@ -123,8 +103,6 @@ export interface TripAvailabilityGridViewProps {
 export function TripAvailabilityGridView({
   dates,
   myAvailableDates,
-  otherMemberCountByDate,
-  otherMemberCount,
   isLoading,
   onToggleDates,
 }: TripAvailabilityGridViewProps) {
@@ -151,13 +129,11 @@ export function TripAvailabilityGridView({
           <div className="flex flex-wrap gap-2">
             {dates.map((date) => {
               const key = toDateKey(date);
-              const count = otherMemberCountByDate[key] ?? 0;
               return (
                 <DateCell
                   key={key}
                   date={date}
                   isMine={shownDates.has(key)}
-                  heat={heatLabel(count, otherMemberCount)}
                   onDragStart={handleDragStart}
                   onDragEnter={handleDragEnter}
                   onToggle={(toggledKey) => {
@@ -168,9 +144,16 @@ export function TripAvailabilityGridView({
             })}
           </div>
           <div className="flex flex-wrap gap-4">
-            {LEGEND_ITEMS.map(({ swatch, label }) => (
+            {LEGEND_ITEMS.map(({ isMarked, label }) => (
               <div key={label} className="flex items-center gap-1.5">
-                <div className={`h-3 w-3 rounded-sm ${swatch}`} />
+                <div
+                  className={[
+                    "flex h-3 w-3 items-center justify-center rounded-sm",
+                    isMarked ? MARKED_CLASSES : UNMARKED_CLASSES,
+                  ].join(" ")}
+                >
+                  {isMarked && <CheckIcon aria-hidden className="size-2.5" />}
+                </div>
                 <span className="text-xs text-zinc-500 dark:text-zinc-400">
                   {label}
                 </span>

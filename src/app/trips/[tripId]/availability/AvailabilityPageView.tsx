@@ -68,12 +68,6 @@ function AvailabilityContent({
   const dateKeys = dates.map(toDateKey);
   const responses = memberAvailability(availability, trip.memberUids);
   const countByDate = countAvailableByDate(responses, dateKeys);
-  // The input grid shades each date by how many *other* members are free, so
-  // the viewer can spot dates that work for everyone else.
-  const othersCountByDate = countAvailableByDate(
-    responses.filter((entry) => entry.uid !== currentUid),
-    dateKeys,
-  );
   const memberCount = trip.memberUids.length;
   const myDates = new Set(
     responses.find((entry) => entry.uid === currentUid)?.availableDates,
@@ -103,8 +97,6 @@ function AvailabilityContent({
         <TripAvailabilityGridView
           dates={dates}
           myAvailableDates={myDates}
-          otherMemberCountByDate={othersCountByDate}
-          otherMemberCount={Math.max(0, memberCount - 1)}
           isLoading={false}
           onToggleDates={(keys) => {
             onSaveMyDates(paintAvailableDates(myDates, keys));

@@ -21,8 +21,6 @@ describe("Criterion 1 — grid renders a cell for each date in the trip range", 
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set()}
-        otherMemberCountByDate={{}}
-        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -38,8 +36,6 @@ describe("Criterion 1 — grid renders a cell for each date in the trip range", 
       <TripAvailabilityGridView
         dates={[]}
         myAvailableDates={new Set()}
-        otherMemberCountByDate={{}}
-        otherMemberCount={2}
         isLoading={true}
         onToggleDates={vi.fn()}
       />,
@@ -63,8 +59,6 @@ function renderGrid(myAvailableDates = new Set<string>()) {
     <TripAvailabilityGridView
       dates={DATES}
       myAvailableDates={saved}
-      otherMemberCountByDate={{}}
-      otherMemberCount={2}
       isLoading={false}
       onToggleDates={onToggleDates}
     />
@@ -262,64 +256,12 @@ describe("Drag preview", () => {
   });
 });
 
-describe("Criterion 3 — cell heat reflects aggregate member counts", () => {
-  it("gives data-heat='all' when all members are available on a date", () => {
-    render(
-      <TripAvailabilityGridView
-        dates={DATES}
-        myAvailableDates={new Set()}
-        otherMemberCountByDate={{ "2025-06-10": 2 }}
-        otherMemberCount={2}
-        isLoading={false}
-        onToggleDates={vi.fn()}
-      />,
-    );
-
-    const cell = screen.getByTestId("avail-input-cell-2025-06-10");
-    expect(cell.dataset["heat"]).toBe("all");
-  });
-
-  it("gives data-heat='none' when no members are available on a date", () => {
-    render(
-      <TripAvailabilityGridView
-        dates={DATES}
-        myAvailableDates={new Set()}
-        otherMemberCountByDate={{ "2025-06-10": 0 }}
-        otherMemberCount={2}
-        isLoading={false}
-        onToggleDates={vi.fn()}
-      />,
-    );
-
-    const cell = screen.getByTestId("avail-input-cell-2025-06-10");
-    expect(cell.dataset["heat"]).toBe("none");
-  });
-
-  it("gives data-heat='some' when a partial number of members are available", () => {
-    render(
-      <TripAvailabilityGridView
-        dates={DATES}
-        myAvailableDates={new Set()}
-        otherMemberCountByDate={{ "2025-06-10": 1 }}
-        otherMemberCount={2}
-        isLoading={false}
-        onToggleDates={vi.fn()}
-      />,
-    );
-
-    const cell = screen.getByTestId("avail-input-cell-2025-06-10");
-    expect(cell.dataset["heat"]).toBe("some");
-  });
-});
-
-describe("Criterion 4 — my own availability is reflected in cell state", () => {
+describe("Criterion 3 — my own availability is reflected in cell state", () => {
   it("gives data-mine='true' for dates in myAvailableDates", () => {
     render(
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set(["2025-06-10"])}
-        otherMemberCountByDate={{}}
-        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -334,8 +276,6 @@ describe("Criterion 4 — my own availability is reflected in cell state", () =>
       <TripAvailabilityGridView
         dates={DATES}
         myAvailableDates={new Set(["2025-06-11"])}
-        otherMemberCountByDate={{}}
-        otherMemberCount={2}
         isLoading={false}
         onToggleDates={vi.fn()}
       />,
@@ -346,20 +286,30 @@ describe("Criterion 4 — my own availability is reflected in cell state", () =>
   });
 });
 
+describe("Telling the two states apart without color", () => {
+  it("shows a check mark on a marked date", () => {
+    const { cell10 } = renderGrid(new Set(["2025-06-10"]));
+    expect(cell10.querySelector("svg")).not.toBeNull();
+  });
+
+  it("shows no check mark on an unmarked date", () => {
+    const { cell10 } = renderGrid();
+    expect(cell10.querySelector("svg")).toBeNull();
+  });
+});
+
 describe("Legend", () => {
-  it("explains the colour for the viewer's own dates", () => {
-    render(
-      <TripAvailabilityGridView
-        dates={DATES}
-        myAvailableDates={new Set()}
-        otherMemberCountByDate={{}}
-        otherMemberCount={2}
-        isLoading={false}
-        onToggleDates={vi.fn()}
-      />,
-    );
+  it("explains marked dates", () => {
+    renderGrid();
     expect(
-      screen.getByText(TRIP_AVAILABILITY_GRID_COPY.legendMine),
+      screen.getByText(TRIP_AVAILABILITY_GRID_COPY.legendMarked),
+    ).toBeDefined();
+  });
+
+  it("explains unmarked dates", () => {
+    renderGrid();
+    expect(
+      screen.getByText(TRIP_AVAILABILITY_GRID_COPY.legendUnmarked),
     ).toBeDefined();
   });
 });
