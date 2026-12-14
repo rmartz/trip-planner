@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuthContext } from "@/components/auth/AuthProvider";
 import { TEST_PROFILES } from "@/lib/debug-auth/test-profiles";
 import { DebugUserMenuView } from "./DebugUserMenuView";
@@ -13,12 +13,15 @@ export function DebugUserMenu() {
   const [pendingUid, setPendingUid] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
 
+  const channelRef = useRef<BroadcastChannel>(undefined);
+
   // Other tabs on this host share the sign-in, and the browser's back/forward
   // cache can revive a page from before the switch. Reload both, so neither
   // keeps showing the previous user's data.
   useEffect(() => {
     const channel = new BroadcastChannel(SWITCH_CHANNEL);
     channel.onmessage = reloadAsNewUser;
+    channelRef.current = channel;
     const handlePageShow = (event: PageTransitionEvent) => {
       if (event.persisted) window.location.reload();
     };
@@ -34,9 +37,8 @@ export function DebugUserMenu() {
     setPendingUid(uid);
     try {
       await signInAsTestUser(uid);
-      const channel = new BroadcastChannel(SWITCH_CHANNEL);
-      channel.postMessage(uid);
-      channel.close();
+      // Posting from the listening channel skips this tab, which reloads itself.
+      channelRef.current?.postMessage(uid);
       reloadAsNewUser();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

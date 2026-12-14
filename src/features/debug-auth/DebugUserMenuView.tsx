@@ -53,7 +53,14 @@ function triggerLabel({
 // Colors are explicit rather than theme tokens, so the menu stands out from the
 // product UI and stays legible in light and dark mode.
 export function DebugUserMenuView(props: DebugUserMenuViewProps) {
-  const { profiles, currentUser, loading, pendingUid, error, onSelect } = props;
+  const {
+    profiles,
+    currentUser,
+    loading = false,
+    pendingUid,
+    error,
+    onSelect,
+  } = props;
 
   return (
     <>
@@ -71,7 +78,7 @@ export function DebugUserMenuView(props: DebugUserMenuViewProps) {
         )}
         <DropdownMenu>
           <DropdownMenuTrigger
-            disabled={loading === true || pendingUid !== undefined}
+            disabled={loading || pendingUid !== undefined}
             render={
               <Button
                 variant="outline"

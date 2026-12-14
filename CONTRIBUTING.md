@@ -22,7 +22,8 @@ pnpm emulators:seed         # terminal 2: load the sample trip
 pnpm dev
 ```
 
-Sign in at <http://localhost:3000/sign-in> as `alex@trip-planner.test` (a
+Open <http://localhost:3000> and pick a user from the **Viewing as…** menu, or sign
+in at <http://localhost:3000/sign-in> as `alex@trip-planner.test` (a
 planner) or `jordan@trip-planner.test` (a guest), password `password`. See
 [Local Firebase Emulators](docs/systems/local-emulators.md) for every seeded
 account and what the sample trip contains.

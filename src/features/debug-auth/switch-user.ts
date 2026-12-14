@@ -5,6 +5,7 @@ import {
 import { getClientAuth } from "@/lib/firebase/client";
 import { getNextPath } from "@/lib/next-path";
 import { createSession, deleteSession } from "@/services/auth";
+import { DEBUG_USER_MENU_COPY } from "./DebugUserMenuView.copy";
 
 /**
  * Signs in as a test user for real: a custom token, then the session cookie,
@@ -18,7 +19,7 @@ export async function signInAsTestUser(uid: string): Promise<void> {
     body: JSON.stringify({ uid }),
   });
   if (!response.ok) {
-    throw new Error(`Impersonation failed (${String(response.status)})`);
+    throw new Error(DEBUG_USER_MENU_COPY.endpointRefused(response.status));
   }
   const { customToken } = (await response.json()) as { customToken: string };
   const { user } = await signInWithCustomToken(getClientAuth(), customToken);

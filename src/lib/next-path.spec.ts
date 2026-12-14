@@ -12,10 +12,15 @@ describe("getNextPath", () => {
     expect(getNextPath(new URLSearchParams())).toBe("/");
   });
 
-  it.each(["//evil.test", "/\\evil.test", "https://evil.test", "trips"])(
-    "falls back to the home page for %s",
-    (next) => {
-      expect(getNextPath(new URLSearchParams({ next }))).toBe("/");
-    },
-  );
+  it.each([
+    "//evil.test",
+    "/\\evil.test",
+    "/\t/evil.test",
+    "/\n/evil.test",
+    "/\r\\evil.test",
+    "https://evil.test",
+    "trips",
+  ])("falls back to the home page for %j", (next) => {
+    expect(getNextPath(new URLSearchParams({ next }))).toBe("/");
+  });
 });

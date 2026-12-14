@@ -42,7 +42,11 @@ async function main(): Promise<void> {
   const { docs } = buildSeed(new Date());
   assertOwnedDocs(docs);
 
-  console.log(`Project: ${STAGING_PROJECT_ID}`);
+  // The Admin SDK honors this variable, so say so rather than claim staging was reset.
+  const emulatorHost = process.env["FIRESTORE_EMULATOR_HOST"];
+  console.log(
+    `Project: ${STAGING_PROJECT_ID}${emulatorHost ? ` on the EMULATOR at ${emulatorHost}, not staging` : ""}`,
+  );
   console.log("Deletes, with everything beneath:");
   for (const root of STAGING_OWNED_ROOTS) console.log(`  ${root}`);
   console.log(`Writes ${String(docs.length)} documents:`);

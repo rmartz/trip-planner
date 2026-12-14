@@ -47,9 +47,18 @@ outside it.
 It doesn't write:
 
 - **Auth accounts.** Firebase creates an account on the first custom-token
-  sign-in. The emulators' password never exists on staging.
+  sign-in, without an email, so the app drawer shows none on previews. The
+  emulators' password never exists on staging.
 - **Realtime Database.** Staging has none, so the unread counts live only on the
   `users/{uid}` documents.
+
+Two things survive a reset. Invite links testers made for the sample trip live in
+`invites/{token}` and still admit people to it. `users/synthetic:planner`,
+`users/synthetic:guest` and `users/synthetic:driver` from the old script are no
+longer used, and can be deleted by hand.
+
+To try a real run without touching staging, set `FIRESTORE_EMULATOR_HOST` to a
+local emulator; the first line of output says that the emulator is the target.
 
 ## Safety
 

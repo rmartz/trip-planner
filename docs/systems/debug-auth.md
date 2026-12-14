@@ -28,20 +28,26 @@ The cast is the same everywhere:
 
 Everyone is on **Seattle Group Trip** (`/trips/seed-seattle-trip`). Locally it
 comes from [`pnpm emulators:seed`](../scripts/seed-emulators.md), and on staging
-from [`pnpm staging:seed`](../scripts/seed-staging.md).
+from [`pnpm staging:seed`](../scripts/seed-staging.md), which someone has to have
+run once; until then a preview signs in but has no trip.
 
 ## Two users side by side
 
-A sign-in belongs to a host name, and cookies ignore the port, so every
-`localhost` tab shares one user. To keep two signed in at once:
+A sign-in belongs to a host name, so the tabs on one host share one user. To keep
+two signed in at once:
 
 - **Locally,** use a different `*.localhost` name for each. They all reach the same
   dev server with nothing to set up: open `http://alex.localhost:3000` and
   `http://jordan.localhost:3000`, and pick the matching user in each. Chrome and
-  Firefox resolve these names by themselves. Agents sharing a machine should each
-  use their own host name too.
+  Firefox resolve these names by themselves.
 - **On a preview,** open the second user in a private window or another browser
   profile. Each preview URL also has its own sign-in.
+
+Give each dev server its own host name too. Two servers on different `localhost`
+ports share the session cookie, which the server goes by, but not the Firebase
+sign-in, which the menu shows. Switching on one port would leave the other saying
+"Viewing as Alex" while its requests run as Jordan. If the two ever disagree, pick
+a user from the menu again: that sets both.
 
 ## How a switch works
 

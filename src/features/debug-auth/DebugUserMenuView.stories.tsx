@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { TEST_CAST, TEST_PROFILES } from "@/lib/debug-auth/test-profiles";
+import { DEBUG_USER_MENU_COPY } from "./DebugUserMenuView.copy";
 import { DebugUserMenuView } from "./DebugUserMenuView";
 
 const meta: Meta<typeof DebugUserMenuView> = {
@@ -34,5 +35,5 @@ export const Switching: Story = {
 };
 
 export const WithError: Story = {
-  args: { error: "Impersonation failed (404)" },
+  args: { error: DEBUG_USER_MENU_COPY.endpointRefused(404) },
 };

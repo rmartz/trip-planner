@@ -4,7 +4,7 @@ title: seed-emulators
 description: Wipes the local Firebase emulators and reseeds them with a sample group trip and sign-in accounts. Emulator-only by construction.
 resource: scripts/seed-emulators.ts
 tags: [firebase, emulators, seed, local-development]
-timestamp: 2026-12-07
+timestamp: 2026-12-13
 ---
 
 # seed-emulators.ts
