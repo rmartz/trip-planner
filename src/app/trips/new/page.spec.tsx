@@ -7,7 +7,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-vi.mock("@/hooks/use-create-trip");
+vi.mock("@/features/trips/use-create-trip");
 vi.mock("next/navigation");
 
 // AppShell is not under test here; stubbing it keeps this spec from pulling in
@@ -16,7 +16,7 @@ vi.mock("@/features/nav/AppShell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-import { useCreateTrip } from "@/hooks/use-create-trip";
+import { useCreateTrip } from "@/features/trips/use-create-trip";
 import { useRouter } from "next/navigation";
 import { CreateTripPageView } from "./CreateTripPageView";
 import CreateTripPage from "./page";

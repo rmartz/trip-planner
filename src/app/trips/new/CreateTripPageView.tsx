@@ -9,11 +9,13 @@ import { CREATE_TRIP_PAGE_COPY } from "./copy";
 export interface CreateTripPageViewProps {
   onSubmit: (input: { name: string; startDate: Date; endDate: Date }) => void;
   isSubmitting: boolean;
+  submitError?: string;
 }
 
 export function CreateTripPageView({
   onSubmit,
   isSubmitting,
+  submitError,
 }: CreateTripPageViewProps) {
   const [name, setName] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -95,6 +97,12 @@ export function CreateTripPageView({
         />
         {dateError && <p className="text-sm text-destructive">{dateError}</p>}
       </div>
+
+      {submitError && (
+        <p role="alert" className="text-sm text-destructive">
+          {submitError}
+        </p>
+      )}
 
       <Button type="submit" disabled={isSubmitting}>
         {CREATE_TRIP_PAGE_COPY.submitButton}
