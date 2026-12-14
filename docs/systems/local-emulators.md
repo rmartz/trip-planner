@@ -4,7 +4,7 @@ title: Local Firebase Emulators
 description: How the app runs fully locally against the Firebase Emulator Suite (Auth, Firestore, Realtime Database), how emulator mode is gated out of production, and the seeded sample trip.
 resource: src/lib/firebase/emulator.ts
 tags: [firebase, emulators, local-development, seed, auth]
-timestamp: 2026-12-07
+timestamp: 2026-12-13
 ---
 
 # Local Firebase Emulators
@@ -27,7 +27,8 @@ pnpm emulators:seed   # terminal 2: wipe and reseed the emulators
 pnpm dev              # terminal 2: the app on :3000
 ```
 
-Sign in at `/sign-in` with any seeded email and the password `password`:
+Pick a user from the **Viewing as…** menu in the bottom-right corner of any page,
+or sign in at `/sign-in` with a seeded email and the password `password`:
 
 | Email                      | Name          | Role    |
 | -------------------------- | ------------- | ------- |
@@ -114,8 +115,10 @@ that lands.
 specs assert this, along with the single stop and the absence of legs and
 transport entries.
 
-## Relation to debug auth
+## Switching users
 
-[Debug auth](debug-auth.md) signs in synthetic profiles on hosted
-staging/preview through custom tokens. Locally it isn't needed: seeded accounts
-sign in through the normal email/password form against the Auth emulator.
+The **Viewing as…** menu on every page signs in as any seeded account in one
+click, with the same endpoint and cast as PR previews. [Debug auth](debug-auth.md)
+covers how it works and how to keep
+[two users signed in side by side](debug-auth.md#two-users-side-by-side). The
+email/password form keeps working for testing sign-in itself.

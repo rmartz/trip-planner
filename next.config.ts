@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { isDebugUserMenuInBuild } from "@/lib/debug-auth/gate";
 import { getSentryBuildOptions } from "@/lib/sentry/build-config";
 
 const nextConfig: NextConfig = {
@@ -13,6 +14,9 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  // Always inlined (see isDebugUserMenuInBuild), so production builds drop the
+  // test-user menu as dead code.
+  env: { DEBUG_USER_MENU: String(isDebugUserMenuInBuild()) },
   reactCompiler: true,
 };
 

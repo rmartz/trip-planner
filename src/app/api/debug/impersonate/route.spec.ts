@@ -7,6 +7,7 @@ vi.mock("@/lib/firebase/admin", () => ({
   getAdminAuth: () => ({ createCustomToken }),
 }));
 
+import { STAGING_PROJECT_ID } from "@/lib/debug-auth/gate";
 import { POST } from "./route";
 
 const SYNTHETIC_TOKEN = "custom-token-xyz";
@@ -21,6 +22,7 @@ function makeRequest(uid: unknown) {
 
 beforeEach(() => {
   vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("FIREBASE_PROJECT_ID", STAGING_PROJECT_ID);
   createCustomToken.mockResolvedValue(SYNTHETIC_TOKEN);
 });
 
@@ -29,13 +31,16 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("POST /api/debug/impersonate is unavailable in production", () => {
-  it("returns 404 when VERCEL_ENV is production", async () => {
-    vi.stubEnv("VERCEL_ENV", "production");
-    const response = await POST(makeRequest("synthetic:planner"));
-    expect(response.status).toBe(404);
-    expect(createCustomToken).not.toHaveBeenCalled();
-  });
+describe("POST /api/debug/impersonate is unavailable outside its allowed cases", () => {
+  it.each(["production", undefined])(
+    "returns 404 when VERCEL_ENV is %s",
+    async (vercelEnv) => {
+      vi.stubEnv("VERCEL_ENV", vercelEnv);
+      const response = await POST(makeRequest("synthetic:alex"));
+      expect(response.status).toBe(404);
+      expect(createCustomToken).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("POST /api/debug/impersonate rejects ineligible uids", () => {
@@ -60,15 +65,15 @@ describe("POST /api/debug/impersonate rejects ineligible uids", () => {
 
 describe("POST /api/debug/impersonate mints a synthetic custom token", () => {
   it("returns the minted token for an eligible uid", async () => {
-    const response = await POST(makeRequest("synthetic:planner"));
+    const response = await POST(makeRequest("synthetic:alex"));
     expect(response.status).toBe(200);
     const data = (await response.json()) as { customToken: string };
     expect(data.customToken).toBe(SYNTHETIC_TOKEN);
   });
 
   it("mints with the synthetic claim", async () => {
-    await POST(makeRequest("synthetic:guest"));
-    expect(createCustomToken).toHaveBeenCalledWith("synthetic:guest", {
+    await POST(makeRequest("synthetic:jordan"));
+    expect(createCustomToken).toHaveBeenCalledWith("synthetic:jordan", {
       synthetic: true,
     });
   });

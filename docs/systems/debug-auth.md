@@ -1,73 +1,103 @@
 ---
 type: System
-title: Debug Auth (Staging/Preview Impersonation)
-description: A staging/preview-only sign-in mode that mints Firebase custom tokens for synthetic profiles, sidestepping the OAuth authorized-domains restriction on dynamic preview URLs.
+title: Debug Auth (Test Users)
+description: The "Viewing as…" menu that signs in as any test user in one click on PR previews and against the local emulators, how it works, and what keeps it out of production.
 resource: src/app/api/debug/impersonate/route.ts
-tags: [auth, firebase, debug, staging, preview, security]
-timestamp: 2026-06-28
+tags: [auth, firebase, debug, staging, preview, emulators, security]
+timestamp: 2026-12-13
 ---
 
-# Debug Auth (Staging/Preview Impersonation)
+# Debug Auth (Test Users)
 
-Firebase OAuth (`signInWithPopup`) requires the requesting domain to be in the
-Firebase **Authorized domains** list. Vercel preview deployments get dynamic,
-per-deployment URLs that cannot be safely allowlisted, which blocks OAuth sign-in
-on preview/staging.
+Planners and guests see and do different things, so testing means being several
+people. On PR previews and against the [local emulators](local-emulators.md),
+every page has a **Viewing as…** menu in the bottom-right corner. It shows who is
+signed in, and picking another test user signs in as them and reloads the page.
+It works signed out too: on the sign-in page it continues to the page you were
+after.
 
-Custom-token auth is **not** subject to the authorized-domains list. So this mode
-lets testers switch between synthetic profiles by minting Firebase **custom
-tokens** server-side and signing in with `signInWithCustomToken`. Because this
-yields a real Firebase ID token, Firestore rules and Admin `verifyIdToken`
-authorize exactly as in production — the auth _model_ is unchanged, only the
-sign-in _mechanism_ is swapped. There is no client-side session faking and no
-DB-layer bypass.
+The cast is the same everywhere:
+
+| Test user     | Role on the sample trip |
+| ------------- | ----------------------- |
+| Alex Rivera   | Planner                 |
+| Sam Chen      | Planner                 |
+| Jordan Patel  | Guest                   |
+| Morgan Lee    | Guest                   |
+| Taylor Brooks | Guest                   |
+
+Everyone is on **Seattle Group Trip** (`/trips/seed-seattle-trip`). Locally it
+comes from [`pnpm emulators:seed`](../scripts/seed-emulators.md), and on staging
+from [`pnpm staging:seed`](../scripts/seed-staging.md).
+
+## Two users side by side
+
+A sign-in belongs to a host name, and cookies ignore the port, so every
+`localhost` tab shares one user. To keep two signed in at once:
+
+- **Locally,** use a different `*.localhost` name for each. They all reach the same
+  dev server with nothing to set up: open `http://alex.localhost:3000` and
+  `http://jordan.localhost:3000`, and pick the matching user in each. Chrome and
+  Firefox resolve these names by themselves. Agents sharing a machine should each
+  use their own host name too.
+- **On a preview,** open the second user in a private window or another browser
+  profile. Each preview URL also has its own sign-in.
+
+## How a switch works
+
+It is a real sign-in, so Firestore rules and API permissions apply exactly as
+they do for a real account:
+
+1. `POST /api/debug/impersonate` returns
+   `createCustomToken(uid, { synthetic: true })`. Custom tokens don't need the
+   domain to be on Firebase's authorized-domains list, which is what blocks OAuth
+   on the per-deployment preview URLs.
+2. The client signs in with the token and creates the session cookie, as the
+   OAuth buttons do.
+3. The page reloads in full, which drops the previous user's React Query cache,
+   router cache and component state. Other tabs on the same host reload too, and
+   so does a page the browser restores from its back/forward cache.
+
+The endpoint signs people in, so `src/proxy.ts` leaves it out of the matcher;
+otherwise a signed-out call would be redirected to `/sign-in`.
 
 ## Components
 
-- **Seed script** —
-  [`scripts/seed-test-profiles.mjs`](../scripts/seed-test-profiles.md) seeds the
-  synthetic `users/{uid}` profiles in the staging Firebase project.
-- **Impersonation endpoint** — `src/app/api/debug/impersonate/route.ts` returns
-  `getAdminAuth().createCustomToken(uid, { synthetic: true })` for an eligible
-  uid. (Admin uses cert-based creds, so `createCustomToken` signs directly with
-  no extra IAM roles.)
-- **Switcher UI** — `src/components/debug/DebugUserSwitcher.tsx` (a thin wrapper
-  wiring hooks) + `DebugUserSwitcherView.tsx` (presentational). Surfaced from the
-  sign-in screen, gated on `NEXT_PUBLIC_ENABLE_DEBUG_AUTH`.
-- **Shared profile source** —
-  [`src/lib/debug-auth/test-profiles.json`](../../src/lib/debug-auth/test-profiles.json),
-  imported by both the TS app code and the `.mjs` seed script so the seeded uids
-  and the endpoint allowlist never drift.
+- **Cast** — [`src/lib/debug-auth/test-profiles.ts`](../../src/lib/debug-auth/test-profiles.ts),
+  the single source for the endpoint's allowlist, the menu and both seeds.
+- **Gates** — [`src/lib/debug-auth/gate.ts`](../../src/lib/debug-auth/gate.ts).
+- **Endpoint** — `src/app/api/debug/impersonate/route.ts`.
+- **Menu** — `src/features/debug-auth/`, mounted once in `src/app/layout.tsx`.
 
 ## Defense in depth
 
-The endpoint is an impersonate-as-uid oracle, so it is gated on multiple
-independent layers — any single layer failing still bounds the blast radius:
+The endpoint mints sign-ins for whoever asks, so several independent layers bound
+it:
 
-1. **Environment gate (primary control)** — `if (process.env.VERCEL_ENV ===
-"production") return 404`. The same code deploys to prod, so this is what
-   keeps the endpoint out of production.
-2. **Reserved uid namespace** — only mint for uids with the `synthetic:` prefix.
-   Real Firebase uids are 28-char random strings, so a real user's uid cannot
-   match, making real-user impersonation structurally impossible.
-3. **Explicit allowlist** — the uid must also be one of the seeded profiles.
-4. **Synthetic token claim** — minted with `{ synthetic: true }` so sessions are
-   detectable for logging/metrics exclusion (and optional Firestore-rule
-   confinement later).
-5. **Public UI flag** — `NEXT_PUBLIC_ENABLE_DEBUG_AUTH`, set only in
-   `deployment/preview.yml`, so the switcher is absent from the production
-   bundle.
+1. **Environment gate, fails closed.** `isImpersonationAllowed()` takes either
+   `VERCEL_ENV=preview` together with `FIREBASE_PROJECT_ID=trip-planner-staging`,
+   or [emulator mode](local-emulators.md#emulator-mode-and-its-production-gate).
+   Anything else, including a missing value, is a 404.
+2. **Reserved uid namespace.** Only uids with the `synthetic:` prefix. Real
+   Firebase uids are 28-character random strings with no colon, so no real user's
+   uid can match.
+3. **Allowlist.** The uid must also belong to the cast.
+4. **Token claim.** Tokens carry `{ synthetic: true }`, so these sessions can be
+   told apart from real ones.
+5. **Not in the production bundle.** `next.config.ts` inlines
+   `isDebugUserMenuInBuild()` as `DEBUG_USER_MENU`, and other builds drop the
+   menu as dead code. It needs emulator mode, or `NEXT_PUBLIC_ENABLE_DEBUG_AUTH`
+   (set only in `deployment/preview.yml`) on the staging project. Testing the
+   flag directly in a component is not enough: Next.js doesn't inline an unset
+   `NEXT_PUBLIC_*` variable, so the code stays in the bundle.
 
-Worst case (endpoint somehow reachable) is bounded to: non-prod only ×
-synthetic-prefixed × allowlisted uids, sessions clearly labeled — never a real
-account.
+To check the last layer, build with production's public values and look for the
+menu in the client files. The second command should print nothing:
 
-## Setup
+```bash
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=trip-planner-ae59d pnpm build
+grep -rl "Viewing as" .next/static
+```
 
-1. Seed the staging profiles:
-   `node scripts/seed-test-profiles.mjs` (see the
-   [script page](../scripts/seed-test-profiles.md)).
-2. `NEXT_PUBLIC_ENABLE_DEBUG_AUTH: "true"` is already set in
-   `deployment/preview.yml` (and must never be added to `production.yml`).
-3. On a preview deployment's sign-in screen, the **Debug sign-in** panel lists
-   the synthetic profiles; selecting one signs in via custom token.
+If every layer but the namespace and allowlist failed, the result would still
+be a test user with no access to real users' data.
