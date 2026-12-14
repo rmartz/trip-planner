@@ -198,7 +198,7 @@ describe("AvailabilityPageView — my availability", () => {
       onSaveMyDates,
     });
     const cell = screen.getByTestId("avail-input-cell-2025-06-10");
-    fireEvent.pointerDown(cell);
+    fireEvent.pointerDown(cell, { isPrimary: true });
     fireEvent.pointerUp(cell);
     expect(onSaveMyDates).toHaveBeenCalledWith(["2025-06-10", "2025-06-12"]);
   });
@@ -215,7 +215,7 @@ describe("AvailabilityPageView — my availability", () => {
       onSaveMyDates,
     });
     const cell = screen.getByTestId("avail-input-cell-2025-06-12");
-    fireEvent.pointerDown(cell);
+    fireEvent.pointerDown(cell, { isPrimary: true });
     fireEvent.pointerUp(cell);
     expect(onSaveMyDates).toHaveBeenCalledWith(["2025-06-10"]);
   });

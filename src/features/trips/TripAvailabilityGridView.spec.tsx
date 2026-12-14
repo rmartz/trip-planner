@@ -51,104 +51,126 @@ describe("Criterion 1 — grid renders a cell for each date in the trip range", 
   });
 });
 
-describe("Criterion 2 — tap a cell to toggle availability", () => {
+// A pointer press or move with the main button held.
+const PRESS = { isPrimary: true, buttons: 1 };
+
+function renderGrid(myAvailableDates = new Set<string>()) {
+  const onToggleDates = vi.fn();
+  render(
+    <TripAvailabilityGridView
+      dates={DATES}
+      myAvailableDates={myAvailableDates}
+      otherMemberCountByDate={{}}
+      otherMemberCount={2}
+      isLoading={false}
+      onToggleDates={onToggleDates}
+    />,
+  );
+  return {
+    cell10: screen.getByTestId("avail-input-cell-2025-06-10"),
+    cell11: screen.getByTestId("avail-input-cell-2025-06-11"),
+    cell12: screen.getByTestId("avail-input-cell-2025-06-12"),
+    onToggleDates,
+  };
+}
+
+describe("Criterion 2 — tap or drag to toggle availability", () => {
   it("calls onToggleDates with the date key when a cell is clicked", () => {
-    const onToggleDates = vi.fn();
-    render(
-      <TripAvailabilityGridView
-        dates={DATES}
-        myAvailableDates={new Set()}
-        otherMemberCountByDate={{}}
-        otherMemberCount={2}
-        isLoading={false}
-        onToggleDates={onToggleDates}
-      />,
-    );
-
-    const cell = screen.getByTestId("avail-input-cell-2025-06-10");
-    fireEvent.pointerDown(cell);
-    fireEvent.pointerUp(cell);
-
+    const { cell10, onToggleDates } = renderGrid();
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerUp(cell10);
     expect(onToggleDates).toHaveBeenCalledWith(["2025-06-10"]);
   });
 
-  it("includes dates a fast drag skipped over", () => {
-    const onToggleDates = vi.fn();
-    render(
-      <TripAvailabilityGridView
-        dates={DATES}
-        myAvailableDates={new Set()}
-        otherMemberCountByDate={{}}
-        otherMemberCount={2}
-        isLoading={false}
-        onToggleDates={onToggleDates}
-      />,
-    );
-
-    const cell10 = screen.getByTestId("avail-input-cell-2025-06-10");
-    const cell12 = screen.getByTestId("avail-input-cell-2025-06-12");
-
-    fireEvent.pointerDown(cell10);
-    fireEvent.pointerEnter(cell12);
-    fireEvent.pointerUp(cell12);
-
-    expect(onToggleDates).toHaveBeenCalledWith([
-      "2025-06-10",
-      "2025-06-11",
-      "2025-06-12",
-    ]);
+  it("saves a drag once", () => {
+    const { cell10, cell11, onToggleDates } = renderGrid();
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerEnter(cell11, PRESS);
+    fireEvent.pointerUp(cell11);
+    expect(onToggleDates).toHaveBeenCalledTimes(1);
   });
 
-  it("puts the starting date first when dragging backwards", () => {
-    const onToggleDates = vi.fn();
-    render(
-      <TripAvailabilityGridView
-        dates={DATES}
-        myAvailableDates={new Set()}
-        otherMemberCountByDate={{}}
-        otherMemberCount={2}
-        isLoading={false}
-        onToggleDates={onToggleDates}
-      />,
-    );
-
-    const cell10 = screen.getByTestId("avail-input-cell-2025-06-10");
-    const cell12 = screen.getByTestId("avail-input-cell-2025-06-12");
-
-    fireEvent.pointerDown(cell12);
-    fireEvent.pointerEnter(cell10);
-    fireEvent.pointerUp(cell10);
-
+  it("includes dates a fast drag skipped over", () => {
+    const { cell10, cell12, onToggleDates } = renderGrid();
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerEnter(cell12, PRESS);
+    fireEvent.pointerUp(cell12);
     expect(onToggleDates).toHaveBeenCalledWith([
-      "2025-06-12",
-      "2025-06-11",
       "2025-06-10",
+      "2025-06-11",
+      "2025-06-12",
     ]);
   });
 
   it("drops dates the drag backed out of before release", () => {
-    const onToggleDates = vi.fn();
-    render(
-      <TripAvailabilityGridView
-        dates={DATES}
-        myAvailableDates={new Set()}
-        otherMemberCountByDate={{}}
-        otherMemberCount={2}
-        isLoading={false}
-        onToggleDates={onToggleDates}
-      />,
-    );
-
-    const cell10 = screen.getByTestId("avail-input-cell-2025-06-10");
-    const cell11 = screen.getByTestId("avail-input-cell-2025-06-11");
-    const cell12 = screen.getByTestId("avail-input-cell-2025-06-12");
-
-    fireEvent.pointerDown(cell10);
-    fireEvent.pointerEnter(cell12);
-    fireEvent.pointerEnter(cell11);
+    const { cell10, cell11, cell12, onToggleDates } = renderGrid();
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerEnter(cell12, PRESS);
+    fireEvent.pointerEnter(cell11, PRESS);
     fireEvent.pointerUp(cell11);
-
     expect(onToggleDates).toHaveBeenCalledWith(["2025-06-10", "2025-06-11"]);
+  });
+
+  it("saves the range when the drag leaves the grid", () => {
+    const { cell10, cell11, onToggleDates } = renderGrid();
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerEnter(cell11, PRESS);
+    fireEvent.pointerLeave(cell11, { ...PRESS, relatedTarget: document.body });
+    expect(onToggleDates).toHaveBeenCalledWith(["2025-06-10", "2025-06-11"]);
+  });
+
+  it("saves nothing when the drag is cancelled", () => {
+    const { cell10, onToggleDates } = renderGrid();
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerCancel(cell10);
+    fireEvent.pointerUp(cell10);
+    expect(onToggleDates).not.toHaveBeenCalled();
+  });
+
+  it("ignores a right-click", () => {
+    const { cell10, onToggleDates } = renderGrid();
+    fireEvent.pointerDown(cell10, { isPrimary: true, button: 2, buttons: 2 });
+    fireEvent.pointerUp(cell10);
+    expect(onToggleDates).not.toHaveBeenCalled();
+  });
+
+  it("drops the drag when the pointer comes back with no button held", () => {
+    const { cell10, cell12, onToggleDates } = renderGrid();
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerEnter(cell12, { isPrimary: true, buttons: 0 });
+    fireEvent.pointerUp(cell12);
+    expect(onToggleDates).not.toHaveBeenCalled();
+  });
+
+  it("toggles one date from the keyboard", () => {
+    const { cell11, onToggleDates } = renderGrid();
+    fireEvent.keyDown(cell11, { key: "Enter" });
+    expect(onToggleDates).toHaveBeenCalledWith(["2025-06-11"]);
+  });
+});
+
+describe("Drag preview", () => {
+  it("shows dates as marked before the drag is released", () => {
+    const { cell10, cell11, cell12 } = renderGrid();
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerEnter(cell12, PRESS);
+    expect(cell11.dataset["mine"]).toBe("true");
+  });
+
+  it("shows dates as cleared when the drag starts on a marked date", () => {
+    const { cell10, cell11 } = renderGrid(
+      new Set(["2025-06-10", "2025-06-11"]),
+    );
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerEnter(cell11, PRESS);
+    expect(cell11.dataset["mine"]).toBe("false");
+  });
+
+  it("goes back to the saved dates when the drag is cancelled", () => {
+    const { cell10 } = renderGrid();
+    fireEvent.pointerDown(cell10, PRESS);
+    fireEvent.pointerCancel(cell10);
+    expect(cell10.dataset["mine"]).toBe("false");
   });
 });
 

@@ -18,16 +18,15 @@ function toShortLabel(date: Date): string {
 
 /**
  * Returns the heat level (0–4) for a given free count out of total.
- * l0 = 0 free, l4 = all free.
+ * l0 = 0 free, l4 = everyone free and nothing less, to match the legend.
  */
 function heatLevel(free: number, total: number): 0 | 1 | 2 | 3 | 4 {
-  if (total === 0) return 0;
+  if (total === 0 || free === 0) return 0;
+  if (free >= total) return 4;
   const ratio = free / total;
-  if (ratio === 0) return 0;
   if (ratio <= 0.25) return 1;
   if (ratio <= 0.5) return 2;
-  if (ratio <= 0.75) return 3;
-  return 4;
+  return 3;
 }
 
 const HEAT_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
@@ -37,6 +36,18 @@ const HEAT_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
   3: "bg-emerald-400 dark:bg-emerald-600",
   4: "bg-emerald-600 dark:bg-emerald-400",
 };
+
+const CONFLICT_CLASSES = "bg-amber-300 dark:bg-amber-500";
+
+const LEGEND_ITEMS = [
+  { swatches: [HEAT_CLASSES[0]], label: COPY.legendNoneFree },
+  {
+    swatches: [HEAT_CLASSES[1], HEAT_CLASSES[2], HEAT_CLASSES[3]],
+    label: COPY.legendSomeFree,
+  },
+  { swatches: [HEAT_CLASSES[4]], label: COPY.legendAllFree },
+  { swatches: [CONFLICT_CLASSES], label: COPY.legendConflictsYou },
+];
 
 interface AvailCellProps {
   date: Date;
@@ -49,13 +60,12 @@ function AvailCell({ date, free, total, isConflict }: AvailCellProps) {
   const key = toDateKey(date);
   const label = toShortLabel(date);
   const level = heatLevel(free, total);
-  const heatClass = isConflict
-    ? "bg-amber-300 dark:bg-amber-500"
-    : HEAT_CLASSES[level];
+  const heatClass = isConflict ? CONFLICT_CLASSES : HEAT_CLASSES[level];
 
   return (
     <div
       data-testid={`avail-cell-${key}`}
+      data-heat={level}
       data-conflict={isConflict ? "true" : undefined}
       className="flex flex-col items-center gap-0.5"
     >
@@ -130,7 +140,6 @@ function BestWindowCard({
     currentUserRanges,
   );
   const dateLabel = `${toShortLabel(start)}–${toShortLabel(end)}`;
-  const freeLabel = COPY.freeCountLabel(free, total);
 
   return (
     <div
@@ -140,7 +149,7 @@ function BestWindowCard({
       <p className="text-sm font-medium">
         {dateLabel}
         <span className="ml-2 text-zinc-500 dark:text-zinc-400">
-          {freeLabel} free
+          {COPY.windowFreeLabel(free, total)}
         </span>
       </p>
       {conflict !== undefined && (
@@ -227,34 +236,21 @@ export function ScreenAvailabilityView({
         {/* Legend */}
         {!isLoading && !isError && (
           <div className="mt-3 flex flex-wrap gap-4">
-            <div className="flex items-center gap-1.5">
-              <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[0]}`} />
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                {COPY.legendNoneFree}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="flex gap-0.5">
-                <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[1]}`} />
-                <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[2]}`} />
-                <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[3]}`} />
+            {LEGEND_ITEMS.map(({ swatches, label }) => (
+              <div key={label} className="flex items-center gap-1.5">
+                <div className="flex gap-0.5">
+                  {swatches.map((swatch) => (
+                    <div
+                      key={swatch}
+                      className={`h-3 w-3 rounded-sm ${swatch}`}
+                    />
+                  ))}
+                </div>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {label}
+                </span>
               </div>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                {COPY.legendSomeFree}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[4]}`} />
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                {COPY.legendAllFree}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="h-3 w-3 rounded-sm bg-amber-300 dark:bg-amber-500" />
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                {COPY.legendConflictsYou}
-              </span>
-            </div>
+            ))}
           </div>
         )}
       </div>

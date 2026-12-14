@@ -11,4 +11,6 @@ export const SCREEN_AVAILABILITY_COPY = {
   conflictWarningPrefix: "⚠ overlaps ",
   freeCountLabel: (free: number, total: number) =>
     `${String(free)}/${String(total)}`,
+  windowFreeLabel: (free: number, total: number) =>
+    `${String(free)}/${String(total)} free`,
 } as const;

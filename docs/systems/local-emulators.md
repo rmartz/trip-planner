@@ -126,8 +126,8 @@ Each running copy needs its own emulators, port and host:
   `pnpm exec firebase emulators:start --project demo-trip-planner --config <scratch>/firebase.json`.
   Never commit the edit.
 - **Host:** cookies are shared across `localhost` ports, so signing in to one
-  copy signs you out of another. Browse at `http://<name>.localhost:<port>` and
-  add that host to `allowedDevOrigins` in `next.config.ts`, also uncommitted.
+  copy signs you out of another. Browse at `http://<name>.localhost:<port>`;
+  Next.js allows any `*.localhost` host in development without configuration.
 - **Switching users:** run `await fetch("/api/auth/session", { method: "DELETE" })`
   in the browser console, then sign in again.
 - **Trip dates:** hosted servers run in UTC. To check dates as a browser west of

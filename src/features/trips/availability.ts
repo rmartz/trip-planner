@@ -22,6 +22,24 @@ export function paintAvailableDates(
 }
 
 /**
+ * Returns every date key between `startKey` and `endKey` inclusive, with
+ * `startKey` first so that it decides the paint action. Empty when either key
+ * is not in `dateKeys`.
+ */
+export function dateKeyRange(
+  dateKeys: readonly string[],
+  startKey: string,
+  endKey: string,
+): string[] {
+  const start = dateKeys.indexOf(startKey);
+  const end = dateKeys.indexOf(endKey);
+  if (start === -1 || end === -1) return [];
+  return start <= end
+    ? dateKeys.slice(start, end + 1)
+    : dateKeys.slice(end, start + 1).reverse();
+}
+
+/**
  * Keeps only availability from current trip members. A member who left the
  * trip keeps their availability doc, and it must not count toward the group.
  */

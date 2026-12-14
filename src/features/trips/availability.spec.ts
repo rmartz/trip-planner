@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TripAvailability } from "@/lib/types/trip-availability";
 import {
   countAvailableByDate,
+  dateKeyRange,
   memberAvailability,
   paintAvailableDates,
 } from "./availability";
@@ -45,6 +46,30 @@ describe("paintAvailableDates", () => {
     expect(
       paintAvailableDates(new Set(["2026-01-02", "2026-01-01"]), []),
     ).toEqual(["2026-01-01", "2026-01-02"]);
+  });
+});
+
+describe("dateKeyRange", () => {
+  const KEYS = ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04"];
+
+  it("returns the dates from start to end inclusive", () => {
+    expect(dateKeyRange(KEYS, "2026-01-02", "2026-01-04")).toEqual([
+      "2026-01-02",
+      "2026-01-03",
+      "2026-01-04",
+    ]);
+  });
+
+  it("keeps the start date first when the range runs backwards", () => {
+    expect(dateKeyRange(KEYS, "2026-01-03", "2026-01-01")).toEqual([
+      "2026-01-03",
+      "2026-01-02",
+      "2026-01-01",
+    ]);
+  });
+
+  it("returns nothing when a date is not in the list", () => {
+    expect(dateKeyRange(KEYS, "2026-01-03", "2026-02-01")).toEqual([]);
   });
 });
 
