@@ -189,3 +189,53 @@ describe("ActivitiesTripPageView — voting", () => {
     expect(screen.queryByText(COPY.byNameSubheader)).toBeNull();
   });
 });
+
+describe("ActivitiesTripPageView — failed vote", () => {
+  it("shows the error inside the card whose vote failed", () => {
+    render(
+      <ActivitiesTripPageView
+        proposals={[
+          makeProposal({ proposalId: "prop-1", name: "Hiking" }),
+          makeProposal({ proposalId: "prop-2", name: "Kayaking" }),
+        ]}
+        isLoading={false}
+        isError={false}
+        onVote={vi.fn()}
+        failedVoteIds={["prop-2"]}
+      />,
+    );
+    expect(screen.getByRole("alert").closest("li")?.textContent).toContain(
+      "Kayaking",
+    );
+  });
+
+  it("shows no error when no vote failed", () => {
+    render(
+      <ActivitiesTripPageView
+        proposals={[makeProposal()]}
+        isLoading={false}
+        isError={false}
+        onVote={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("ActivitiesTripPageView — proposed confirmation", () => {
+  it("confirms the activity just proposed", () => {
+    render(
+      <ActivitiesTripPageView
+        proposals={[makeProposal()]}
+        isLoading={false}
+        isError={false}
+        onVote={vi.fn()}
+        onPropose={vi.fn()}
+        proposedName="Ferry to Bainbridge"
+      />,
+    );
+    expect(screen.getByRole("status").textContent).toBe(
+      COPY.proposedConfirmation("Ferry to Bainbridge"),
+    );
+  });
+});

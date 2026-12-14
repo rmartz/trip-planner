@@ -140,6 +140,21 @@ describe("ProposeActivityFormView — submit error", () => {
     );
   });
 
+  it("scrolls the submit error into view", () => {
+    const scrollIntoView = vi
+      .spyOn(HTMLElement.prototype, "scrollIntoView")
+      .mockImplementation(vi.fn());
+    render(
+      <ProposeActivityFormView
+        submitError="Saving failed for this test"
+        onSubmit={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(scrollIntoView.mock.contexts).toEqual([screen.getByRole("alert")]);
+    scrollIntoView.mockRestore();
+  });
+
   it("shows no alert without a submit error", () => {
     render(<ProposeActivityFormView onSubmit={vi.fn()} onCancel={vi.fn()} />);
     expect(screen.queryByRole("alert")).toBeNull();

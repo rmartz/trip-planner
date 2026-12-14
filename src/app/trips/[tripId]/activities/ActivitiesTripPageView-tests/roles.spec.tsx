@@ -101,7 +101,7 @@ describe("ActivitiesTripPageView — planner role: by-name inset visible", () =>
     expect(screen.getByText(/Pat/)).toBeDefined();
   });
 
-  it("shows overflow +N when more than 3 voters in a category", () => {
+  it("names every voter in a category", () => {
     render(
       <ActivitiesTripPageView
         proposals={[
@@ -120,9 +120,7 @@ describe("ActivitiesTripPageView — planner role: by-name inset visible", () =>
         onVote={vi.fn()}
       />,
     );
-    expect(
-      screen.getByText(ACTIVITIES_TRIP_PAGE_COPY.overflowLabel(2)),
-    ).toBeDefined();
+    expect(screen.getByText(/Marco, Jess, Tara, Bob, Carol$/)).toBeDefined();
   });
 
   it("renders aggregate vote counts for planners", () => {

@@ -8,9 +8,10 @@ export const ACTIVITIES_TRIP_PAGE_COPY = {
   loadingText: "Loading activities…",
   maybeCategoryLabel: "M",
   noCategoryLabel: "N",
-  overflowLabel: (n: number) => `+${String(n)}`,
   pageTitle: "Activities",
   proposeButton: "Propose an activity",
+  proposedConfirmation: (name: string) =>
+    `Added “${name}” to the list below. Everyone on the trip can vote on it.`,
   proposedByPrefix: "Proposed by",
   timeHintPrefix: "Suggested time:",
   unknownMemberName: "Unknown member",

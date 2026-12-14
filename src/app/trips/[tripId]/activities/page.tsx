@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useStops } from "@/hooks/use-stops";
 import { findActivityPollOption } from "@/lib/polls/activity-poll";
 import type { Activity, ActivityProposalInput } from "@/lib/types/activity";
+import type { InterestVote } from "@/lib/types/interest-vote";
 import { ActivitiesTripPageView } from "./ActivitiesTripPageView";
 import { ACTIVITIES_TRIP_PAGE_COPY } from "./ActivitiesTripPageView.copy";
 import { buildActivityProposals } from "./build-activity-proposals";
@@ -36,6 +37,8 @@ export default function ActivitiesTripPage() {
   const { user } = useAuth();
   const [form, setForm] = useState<FormState>({ mode: "propose" });
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [proposedName, setProposedName] = useState<string>();
+  const [failedVoteIds, setFailedVoteIds] = useState<string[]>([]);
 
   const trip = useTrip(tripId);
   const stops = useStops(tripId);
@@ -77,8 +80,30 @@ export default function ActivitiesTripPage() {
     } else if (firstStopId !== undefined) {
       proposeActivity.mutate(
         { input, stopId: firstStopId },
-        { onSuccess: closeForm },
+        {
+          onSuccess: () => {
+            closeForm();
+            setProposedName(input.name);
+          },
+        },
       );
+    }
+  };
+
+  const handleVote = async (proposalId: string, vote: InterestVote) => {
+    const target = findActivityPollOption(pollList, proposalId);
+    if (target === undefined) return;
+    const { optionId, pollId } = target;
+    const withoutThis = (ids: string[]) =>
+      ids.filter((id) => id !== proposalId);
+    setFailedVoteIds(withoutThis);
+    // mutateAsync settles per vote, so a later vote elsewhere cannot hide a
+    // failed one.
+    try {
+      await castVote.mutateAsync({ optionId, pollId, vote });
+      setFailedVoteIds(withoutThis);
+    } catch {
+      setFailedVoteIds((ids) => [...withoutThis(ids), proposalId]);
     }
   };
 
@@ -92,11 +117,6 @@ export default function ActivitiesTripPage() {
         },
       }}
     >
-      {castVote.isError && (
-        <p role="alert" className="px-4 pt-4 text-sm text-destructive">
-          {COPY.voteErrorText}
-        </p>
-      )}
       <ActivitiesTripPageView
         proposals={proposals}
         isLoading={
@@ -114,18 +134,15 @@ export default function ActivitiesTripPage() {
         }
         role={role}
         onVote={(proposalId, vote) => {
-          const target = findActivityPollOption(pollList, proposalId);
-          if (target === undefined) return;
-          castVote.mutate({
-            pollId: target.pollId,
-            optionId: target.optionId,
-            vote,
-          });
+          void handleVote(proposalId, vote);
         }}
+        failedVoteIds={failedVoteIds}
+        {...(proposedName !== undefined ? { proposedName } : {})}
         {...(firstStopId !== undefined
           ? {
               onPropose: () => {
                 setForm({ mode: "propose" });
+                setProposedName(undefined);
                 setIsFormOpen(true);
               },
             }

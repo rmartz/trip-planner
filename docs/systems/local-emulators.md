@@ -4,7 +4,7 @@ title: Local Firebase Emulators
 description: How the app runs fully locally against the Firebase Emulator Suite (Auth, Firestore, Realtime Database), how emulator mode is gated out of production, and the seeded sample trip.
 resource: src/lib/firebase/emulator.ts
 tags: [firebase, emulators, local-development, seed, auth]
-timestamp: 2026-12-07
+timestamp: 2026-12-14
 ---
 
 # Local Firebase Emulators
@@ -40,6 +40,18 @@ Sign in at `/sign-in` with any seeded email and the password `password`:
 The trip is at `/trips/seed-seattle-trip`; its one stop is `seed-stop-seattle`. Inspect or edit data in the
 Emulator UI at <http://127.0.0.1:4000>. Emulator data is in memory, so restarting
 `pnpm emulators` clears it; rerun `pnpm emulators:seed` afterwards.
+
+### Switching users
+
+To switch users from any page, end the session in the browser console, then open
+`/sign-in`:
+
+```js
+await fetch("/api/auth/session", { method: "DELETE" });
+```
+
+To act as two people at once, use two browsers or a private window: tabs in one
+browser share a session.
 
 ## Configuration
 

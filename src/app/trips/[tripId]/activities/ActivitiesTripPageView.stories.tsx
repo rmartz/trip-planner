@@ -159,6 +159,44 @@ export const GuestWithActions: Story = {
   },
 };
 
+/** The failed vote's own card carries the error. */
+export const VoteFailed: Story = {
+  args: {
+    role: TripRole.Guest,
+    failedVoteIds: ["p-2"],
+  },
+};
+
+export const JustProposed: Story = {
+  args: {
+    role: TripRole.Guest,
+    onPropose: fn(),
+    proposedName: "Cooking class",
+  },
+};
+
+/** An unbroken name wraps instead of pushing Edit off a phone screen. */
+export const LongUnbrokenName: Story = {
+  args: {
+    role: TripRole.Planner,
+    onEdit: fn(),
+    proposals: [
+      makeProposal({
+        proposalId: "p-1",
+        name: "Supercalifragilistic".repeat(6),
+        canEdit: true,
+      }),
+    ],
+  },
+  decorators: [
+    (StoryComponent) => (
+      <div className="w-80">
+        <StoryComponent />
+      </div>
+    ),
+  ],
+};
+
 export const VoteUnavailable: Story = {
   args: {
     role: TripRole.Guest,

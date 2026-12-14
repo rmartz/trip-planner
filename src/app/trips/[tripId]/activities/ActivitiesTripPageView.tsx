@@ -7,7 +7,6 @@ import { TripRole } from "@/lib/types/trip";
 import { ACTIVITIES_TRIP_PAGE_COPY } from "./ActivitiesTripPageView.copy";
 
 const COPY = ACTIVITIES_TRIP_PAGE_COPY;
-const MAX_VISIBLE_NAMES = 3;
 
 export interface ActivityProposalCounts {
   yes: number;
@@ -42,6 +41,10 @@ export interface ActivitiesTripPageViewProps {
   isError: boolean;
   role?: TripRole;
   onVote: (proposalId: string, vote: InterestVote) => void;
+  /** Proposals whose last vote failed to save; each shows its own error. */
+  failedVoteIds?: string[];
+  /** Name of the activity just proposed, confirmed next to the button. */
+  proposedName?: string;
   /** Shows the propose button when given. */
   onPropose?: () => void;
   /** Shows an edit button on proposals the viewer can edit when given. */
@@ -57,17 +60,9 @@ function VoterNameGroup({ label, names }: VoterNameGroupProps) {
   if (names.length === 0) {
     return null;
   }
-  const visible = names.slice(0, MAX_VISIBLE_NAMES);
-  const overflow = names.length - MAX_VISIBLE_NAMES;
   return (
     <span className="font-mono text-xs">
-      <span className="font-medium">{label}</span> {visible.join(", ")}
-      {overflow > 0 && (
-        <>
-          {", "}
-          <span>{COPY.overflowLabel(overflow)}</span>
-        </>
-      )}
+      <span className="font-medium">{label}</span> {names.join(", ")}
     </span>
   );
 }
@@ -104,22 +99,33 @@ function PlannerByNameInset({ voterNames }: PlannerByNameInsetProps) {
 }
 
 export function ActivitiesTripPageView({
+  failedVoteIds = [],
   isError,
   isLoading,
   onEdit,
   onPropose,
   onVote,
   proposals,
+  proposedName,
   role,
 }: ActivitiesTripPageViewProps) {
   const isPlanner = role === TripRole.Planner;
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-4 p-4 wrap-anywhere">
       {!isLoading && !isError && onPropose !== undefined && (
-        <Button type="button" className="self-start" onClick={onPropose}>
-          {COPY.proposeButton}
-        </Button>
+        <div>
+          <Button type="button" onClick={onPropose}>
+            {COPY.proposeButton}
+          </Button>
+          <div role="status">
+            {proposedName !== undefined && (
+              <p className="pt-2 text-sm">
+                {COPY.proposedConfirmation(proposedName)}
+              </p>
+            )}
+          </div>
+        </div>
       )}
       {isLoading && (
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
@@ -195,6 +201,11 @@ export function ActivitiesTripPageView({
                       onVote(proposal.proposalId, vote);
                     }}
                   />
+                )}
+                {failedVoteIds.includes(proposal.proposalId) && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {COPY.voteErrorText}
+                  </p>
                 )}
                 {isPlanner && hasVoters(proposal.voterNames) && (
                   <PlannerByNameInset voterNames={proposal.voterNames} />

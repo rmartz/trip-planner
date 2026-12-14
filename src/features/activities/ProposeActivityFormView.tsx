@@ -25,12 +25,17 @@ export interface ProposeActivityFormViewProps {
   isSubmitting?: boolean;
   /** Prefills the form to edit an existing proposal. */
   initialValues?: ActivityProposalInput;
-  /** Shown under the buttons when saving failed. */
+  /** Shown above the buttons, and scrolled to, when saving failed. */
   submitError?: string;
 }
 
 function numberField(value: number | undefined): string {
   return value !== undefined ? String(value) : "";
+}
+
+/** The form scrolls inside its sheet, so an error can land out of view. */
+function scrollIntoView(element: HTMLElement | null) {
+  element?.scrollIntoView({ block: "nearest" });
 }
 
 const TIME_OF_DAY_OPTIONS: { value: TimeOfDaySlot; label: string }[] = [
@@ -207,6 +212,16 @@ export function ProposeActivityFormView({
         {...(errors.cost !== undefined ? { costError: errors.cost } : {})}
       />
 
+      {submitError !== undefined && (
+        <p
+          ref={scrollIntoView}
+          role="alert"
+          className="text-sm text-destructive"
+        >
+          {submitError}
+        </p>
+      )}
+
       <div className="flex gap-2 pt-2">
         <Button type="submit" disabled={isSubmitting}>
           {isEdit
@@ -217,11 +232,6 @@ export function ProposeActivityFormView({
           {SCREEN_ACTIVITIES_COPY.cancelButton}
         </Button>
       </div>
-      {submitError !== undefined && (
-        <p role="alert" className="text-sm text-destructive">
-          {submitError}
-        </p>
-      )}
     </form>
   );
 }

@@ -7,6 +7,8 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-14** — Added how to switch between seeded users to
+  [Local Firebase Emulators](systems/local-emulators.md).
 - **2026-12-08** — Added the [Trip Polls and Activity Votes](systems/trip-polls.md)
   System page (#680) and noted the seeded activity poll and ballots in
   [Local Firebase Emulators](systems/local-emulators.md).
