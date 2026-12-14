@@ -10,6 +10,7 @@ export * from "./ScreenAvailabilityView";
 export * from "./TripAvailabilityGridView";
 export * from "./TripDashboardView";
 export * from "./TripList";
+export * from "./use-create-trip";
 export * from "./use-trip";
 export * from "./use-trip-availability";
 export * from "./use-trip-members";

@@ -23,6 +23,12 @@ export const Submitting: Story = {
   },
 };
 
+export const CreateFailed: Story = {
+  args: {
+    submitError: CREATE_TRIP_PAGE_COPY.errorCreateFailed,
+  },
+};
+
 export const NameMissingError: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

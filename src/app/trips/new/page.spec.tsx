@@ -7,7 +7,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-vi.mock("@/hooks/use-create-trip");
+vi.mock("@/features/trips/use-create-trip");
 vi.mock("next/navigation");
 
 // AppShell is not under test here; stubbing it keeps this spec from pulling in
@@ -16,7 +16,7 @@ vi.mock("@/features/nav/AppShell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-import { useCreateTrip } from "@/hooks/use-create-trip";
+import { useCreateTrip } from "@/features/trips/use-create-trip";
 import { useRouter } from "next/navigation";
 import { CreateTripPageView } from "./CreateTripPageView";
 import CreateTripPage from "./page";
@@ -48,6 +48,38 @@ describe("CreateTripPageView — renders form fields", () => {
     expect(
       screen.getByRole("button", { name: CREATE_TRIP_PAGE_COPY.submitButton }),
     ).toBeDefined();
+  });
+});
+
+describe("CreateTripPageView — submit error", () => {
+  it("shows the submit error", () => {
+    render(
+      <CreateTripPageView
+        onSubmit={vi.fn()}
+        isSubmitting={false}
+        submitError={CREATE_TRIP_PAGE_COPY.errorCreateFailed}
+      />,
+    );
+
+    expect(screen.getByRole("alert").textContent).toBe(
+      CREATE_TRIP_PAGE_COPY.errorCreateFailed,
+    );
+  });
+
+  it("hides the submit error while a field is invalid", () => {
+    render(
+      <CreateTripPageView
+        onSubmit={vi.fn()}
+        isSubmitting={false}
+        submitError={CREATE_TRIP_PAGE_COPY.errorCreateFailed}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: CREATE_TRIP_PAGE_COPY.submitButton }),
+    );
+
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 
