@@ -4,7 +4,7 @@ title: Debug Auth (Test Users)
 description: The "Viewing as…" menu that signs in as any test user in one click on PR previews and against the local emulators, how it works, and what keeps it out of production.
 resource: src/app/api/debug/impersonate/route.ts
 tags: [auth, firebase, debug, staging, preview, emulators, security]
-timestamp: 2026-12-13
+timestamp: 2026-12-14
 ---
 
 # Debug Auth (Test Users)
@@ -43,6 +43,8 @@ two signed in at once:
   dev server with nothing to set up: open `http://alex.localhost:3000` and
   `http://jordan.localhost:3000`, and pick the matching user in each. Chrome and
   Firefox resolve these names by themselves.
+  A name you haven't used yet starts signed out, which is the quickest way to test
+  that state.
 - **On a preview,** open the second user in a private window or another browser
   profile. Each preview URL also has its own sign-in.
 
