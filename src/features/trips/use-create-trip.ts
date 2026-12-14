@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { toDateKey } from "@/lib/dates";
 
 interface CreateTripInput {
   name: string;
@@ -18,8 +19,8 @@ async function createTrip({
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       name,
-      startDate: startDate.toISOString(),
-      endDate: endDate.toISOString(),
+      startDate: toDateKey(startDate),
+      endDate: toDateKey(endDate),
     }),
   });
   if (!response.ok) throw new Error("Failed to create trip");
