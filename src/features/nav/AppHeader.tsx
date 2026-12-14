@@ -51,7 +51,11 @@ export function AppHeader(props: AppHeaderProps) {
   ) : (
     <>
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="left" showCloseButton={false}>
+        <SheetContent
+          side="left"
+          showCloseButton={false}
+          className="bg-background"
+        >
           <SheetTitle className="sr-only">
             {APP_HEADER_COPY.navigationSheetTitle}
           </SheetTitle>
