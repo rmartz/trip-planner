@@ -166,6 +166,17 @@ describe("AvailabilityPageView — my availability", () => {
     ).toBe("true");
   });
 
+  it("leaves a date only another member marked unselected", () => {
+    renderView({
+      availability: [
+        makeTripAvailability({ uid: "uid-2", availableDates: ["2025-06-10"] }),
+      ],
+    });
+    expect(
+      screen.getByTestId("avail-input-cell-2025-06-10").dataset["mine"],
+    ).toBe("false");
+  });
+
   it("saves the viewer's dates with a tapped date added", () => {
     const onSaveMyDates = vi.fn();
     renderView({

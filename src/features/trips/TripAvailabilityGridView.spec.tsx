@@ -160,6 +160,18 @@ describe("Criterion 2 — tap or drag to toggle availability", () => {
     expect(onToggleDates).not.toHaveBeenCalled();
   });
 
+  it("releases a touch captured by the square so a finger can drag on", () => {
+    const { cell10 } = renderGrid();
+    const square = cell10.lastElementChild as HTMLElement;
+    const releasePointerCapture = vi.fn();
+    Object.assign(square, {
+      hasPointerCapture: () => true,
+      releasePointerCapture,
+    });
+    fireEvent.pointerDown(square, PRESS);
+    expect(releasePointerCapture).toHaveBeenCalledWith(PRESS.pointerId);
+  });
+
   it("ignores a second finger touching a date", () => {
     const { cell10, onToggleDates } = renderGrid();
     fireEvent.pointerDown(cell10, SECOND_FINGER);

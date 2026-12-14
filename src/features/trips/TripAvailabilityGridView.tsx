@@ -11,7 +11,8 @@ function toShortLabel(date: Date): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-/** The check mark and outline tell the two states apart without color. */
+// Marked dates also get a check mark and unmarked ones an outline, so the two
+// states do not rely on color.
 const MARKED_CLASSES = "bg-blue-500 text-white";
 const UNMARKED_CLASSES = "border border-zinc-500 dark:border-zinc-400";
 
@@ -47,10 +48,15 @@ function DateCell({
       data-mine={isMine ? "true" : "false"}
       className="flex touch-none select-none flex-col items-center gap-0.5"
       onPointerDown={(e) => {
-        // Touch pointers are implicitly captured by the first cell; release
-        // it so dragging a finger across other cells fires pointerenter.
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
+        // Touch pointers are implicitly captured by the pressed element, which
+        // can be inside the button; release it so dragging a finger across
+        // other cells fires pointerenter.
+        const pressed = e.target;
+        if (
+          pressed instanceof Element &&
+          pressed.hasPointerCapture(e.pointerId)
+        ) {
+          pressed.releasePointerCapture(e.pointerId);
         }
         onDragStart(key, e);
       }}
@@ -77,8 +83,8 @@ function DateCell({
           isMine ? MARKED_CLASSES : UNMARKED_CLASSES,
         ].join(" ")}
       >
-        {/* A press clears the date and removes the icon, so the icon must not be
-            the press target: the browser would then drop the click. */}
+        {/* Pressing a marked date removes the icon mid-press, so it must not be
+            the press target. */}
         {isMine && (
           <CheckIcon aria-hidden className="pointer-events-none size-5" />
         )}
