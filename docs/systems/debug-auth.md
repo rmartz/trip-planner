@@ -16,6 +16,9 @@ signed in, and picking another test user signs in as them and reloads the page.
 It works signed out too: on the sign-in page it continues to the page you were
 after.
 
+The one screen without the menu is the app-wide crash page, which replaces the
+whole layout. Open `/` to switch from there.
+
 The cast is the same everywhere:
 
 | Test user     | Role on the sample trip |
