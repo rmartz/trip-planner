@@ -127,10 +127,10 @@ export default function ActivitiesTripPage() {
           members.isLoading
         }
         isError={
-          stops.isError ||
-          activities.isError ||
-          polls.isError ||
-          members.isError
+          stops.isLoadingError ||
+          activities.isLoadingError ||
+          polls.isLoadingError ||
+          members.isLoadingError
         }
         role={role}
         onVote={(proposalId, vote) => {
@@ -152,6 +152,7 @@ export default function ActivitiesTripPage() {
             (candidate) => candidate.activityId === activityId,
           );
           if (activity === undefined) return;
+          setProposedName(undefined);
           setForm({ mode: "edit", activity });
           setIsFormOpen(true);
         }}
@@ -159,7 +160,8 @@ export default function ActivitiesTripPage() {
       <Sheet
         open={isFormOpen}
         onOpenChange={(open) => {
-          if (!open) closeForm();
+          // Closing mid-save would hide whether the save worked.
+          if (!open && !saveMutation.isPending) closeForm();
         }}
       >
         <SheetContent

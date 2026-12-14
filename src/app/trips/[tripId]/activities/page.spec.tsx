@@ -56,45 +56,84 @@ function jsonResponse(body: object, status = 200) {
 }
 
 const ballotStatuses: number[] = [];
+const pollsStatuses: number[] = [];
+const saveStatuses: number[] = [];
 
-/** Serves two votable activities; each ballot takes the next queued status. */
+function sentRequests(method: string) {
+  return vi
+    .mocked(fetch)
+    .mock.calls.filter(([, init]) => init?.method === method);
+}
+
+/** Serves two votable activities; requests take their next queued status. */
 function fakeFetch(url: string, init?: RequestInit) {
   if (url.endsWith("/ballot")) {
     return Promise.resolve(jsonResponse({}, ballotStatuses.shift()));
   }
-  if (init?.method === "POST") {
-    return Promise.resolve(jsonResponse({ activityId: "act-3" }, 201));
+  if (init?.method !== undefined) {
+    return Promise.resolve(
+      jsonResponse({ activityId: "act-3" }, saveStatuses.shift()),
+    );
   }
   if (url.endsWith("/polls")) {
     return Promise.resolve(
-      jsonResponse({
-        polls: [
-          {
-            pollId: "activities-stop-1",
-            createdAt: "2026-12-01T00:00:00.000Z",
-            options: [makeOption("act-1"), makeOption("act-2")],
-            tally: [],
-            viewerVotes: {},
-          },
-        ],
-      }),
+      jsonResponse(
+        {
+          polls: [
+            {
+              pollId: "activities-stop-1",
+              createdAt: "2026-12-01T00:00:00.000Z",
+              options: [makeOption("act-1"), makeOption("act-2")],
+              tally: [],
+              viewerVotes: {},
+            },
+          ],
+        },
+        pollsStatuses.shift(),
+      ),
     );
   }
   return Promise.resolve(
     jsonResponse({
       activities: [
         { activityId: "act-1", stopId: "stop-1", name: "Hiking" },
-        { activityId: "act-2", stopId: "stop-1", name: "Kayaking" },
+        {
+          activityId: "act-2",
+          stopId: "stop-2",
+          name: "Kayaking",
+          proposedBy: "uid-1",
+          estimatedDurationMinutes: 45,
+        },
       ],
     }),
   );
 }
 
 function renderPage() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <ActivitiesTripPage />
     </QueryClientProvider>,
+  );
+  return queryClient;
+}
+
+async function openEditForm() {
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: COPY.editButtonLabel("Kayaking"),
+    }),
+  );
+  return screen.findByLabelText(SCREEN_ACTIVITIES_COPY.nameLabel);
+}
+
+async function saveEditAs(name: string) {
+  fireEvent.change(await openEditForm(), { target: { value: name } });
+  fireEvent.click(
+    screen.getByRole("button", { name: SCREEN_ACTIVITIES_COPY.saveButton }),
   );
 }
 
@@ -108,6 +147,8 @@ async function voteYesOn(name: string) {
 
 beforeEach(() => {
   ballotStatuses.length = 0;
+  pollsStatuses.length = 0;
+  saveStatuses.length = 0;
   vi.stubGlobal("fetch", vi.fn(fakeFetch));
 });
 
@@ -119,12 +160,13 @@ afterEach(() => {
 describe("ActivitiesTripPage — failed votes", () => {
   it("keeps a failed vote's error after a later vote on another card saves", async () => {
     ballotStatuses.push(500, 200);
-    renderPage();
+    const queryClient = renderPage();
     await voteYesOn("Hiking");
     await screen.findByRole("alert");
     await voteYesOn("Kayaking");
     await waitFor(() => {
-      expect(ballotStatuses).toEqual([]);
+      expect(sentRequests("PUT").length).toBe(2);
+      expect(queryClient.isMutating()).toBe(0);
     });
     expect(screen.getByRole("alert").closest("li")?.textContent).toContain(
       "Hiking",
@@ -140,6 +182,52 @@ describe("ActivitiesTripPage — failed votes", () => {
     await waitFor(() => {
       expect(screen.queryByRole("alert")).toBeNull();
     });
+  });
+});
+
+describe("ActivitiesTripPage — refetch failure", () => {
+  it("keeps the list when polls fail to refetch after a vote", async () => {
+    pollsStatuses.push(200, 500);
+    const queryClient = renderPage();
+    await voteYesOn("Hiking");
+    await waitFor(() => {
+      expect(queryClient.getQueryState(["polls", "trip-1"])?.status).toBe(
+        "error",
+      );
+    });
+    expect(screen.getByText("Hiking")).toBeDefined();
+  });
+
+  it("shows the load error when polls never load", async () => {
+    pollsStatuses.push(500);
+    renderPage();
+    expect(await screen.findByText(COPY.errorText)).toBeDefined();
+  });
+});
+
+describe("ActivitiesTripPage — editing", () => {
+  it("prefills the form with the activity", async () => {
+    renderPage();
+    expect((await openEditForm()).getAttribute("value")).toBe("Kayaking");
+  });
+
+  it("saves to the activity's own stop", async () => {
+    renderPage();
+    await saveEditAs("Sea kayaking");
+    await waitFor(() => {
+      expect(sentRequests("PUT").map(([url]) => url)).toEqual([
+        "/api/trips/trip-1/stops/stop-2/activities/act-2",
+      ]);
+    });
+  });
+
+  it("keeps the form open with an error when saving fails", async () => {
+    saveStatuses.push(500);
+    renderPage();
+    await saveEditAs("Sea kayaking");
+    expect(
+      await screen.findByText(SCREEN_ACTIVITIES_COPY.saveError),
+    ).toBeDefined();
   });
 });
 

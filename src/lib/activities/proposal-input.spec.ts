@@ -42,6 +42,19 @@ describe("parseActivityProposalInput", () => {
     });
   });
 
+  it("rejects a repeated time-of-day slot", () => {
+    const result = parseActivityProposalInput(
+      makeProposalBody({
+        timeOfDaySlot: {
+          type: TimeOfDaySlotType.PreferredIn,
+          slots: [TimeOfDaySlot.Evening, TimeOfDaySlot.Evening],
+        },
+      }),
+    );
+
+    expect(result.success).toBe(false);
+  });
+
   it("trims the name", () => {
     const result = parseActivityProposalInput(
       makeProposalBody({ name: "  Night market  " }),

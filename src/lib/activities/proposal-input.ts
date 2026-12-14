@@ -21,7 +21,12 @@ const proposalInputSchema = z
     timeOfDaySlot: z
       .object({
         type: z.enum(TimeOfDaySlotType),
-        slots: z.array(z.enum(TimeOfDaySlot)).min(1),
+        slots: z
+          .array(z.enum(TimeOfDaySlot))
+          .min(1)
+          .refine((slots) => new Set(slots).size === slots.length, {
+            error: "slots must not repeat",
+          }),
       })
       .optional(),
     groupSize: z

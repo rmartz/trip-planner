@@ -38,12 +38,12 @@ function scrollIntoView(element: HTMLElement | null) {
   element?.scrollIntoView({ block: "nearest" });
 }
 
-const TIME_OF_DAY_OPTIONS: { value: TimeOfDaySlot; label: string }[] = [
-  { value: TimeOfDaySlot.EarlyMorning, label: "Early Morning" },
-  { value: TimeOfDaySlot.Morning, label: "Morning" },
-  { value: TimeOfDaySlot.Afternoon, label: "Afternoon" },
-  { value: TimeOfDaySlot.Evening, label: "Evening" },
-  { value: TimeOfDaySlot.LateEvening, label: "Late Evening" },
+const TIME_OF_DAY_SLOTS = [
+  TimeOfDaySlot.EarlyMorning,
+  TimeOfDaySlot.Morning,
+  TimeOfDaySlot.Afternoon,
+  TimeOfDaySlot.Evening,
+  TimeOfDaySlot.LateEvening,
 ];
 
 export function ProposeActivityFormView({
@@ -187,17 +187,17 @@ export function ProposeActivityFormView({
           </label>
         </div>
         <div className="flex flex-wrap gap-2 mt-1">
-          {TIME_OF_DAY_OPTIONS.map(({ value, label }) => (
-            <label key={value} className="flex items-center gap-1.5 text-sm">
+          {TIME_OF_DAY_SLOTS.map((slot) => (
+            <label key={slot} className="flex items-center gap-1.5 text-sm">
               <input
                 type="checkbox"
-                value={value}
-                checked={selectedSlots.includes(value)}
+                value={slot}
+                checked={selectedSlots.includes(slot)}
                 onChange={() => {
-                  handleSlotToggle(value);
+                  handleSlotToggle(slot);
                 }}
               />
-              {label}
+              {SCREEN_ACTIVITIES_COPY.slotLabel(slot)}
             </label>
           ))}
         </div>
@@ -228,7 +228,12 @@ export function ProposeActivityFormView({
             ? SCREEN_ACTIVITIES_COPY.saveButton
             : SCREEN_ACTIVITIES_COPY.submitButton}
         </Button>
-        <Button type="button" variant="outline" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isSubmitting}
+          onClick={onCancel}
+        >
           {SCREEN_ACTIVITIES_COPY.cancelButton}
         </Button>
       </div>

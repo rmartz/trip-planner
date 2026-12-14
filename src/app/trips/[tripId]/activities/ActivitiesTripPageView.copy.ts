@@ -10,9 +10,9 @@ export const ACTIVITIES_TRIP_PAGE_COPY = {
   noCategoryLabel: "N",
   pageTitle: "Activities",
   proposeButton: "Propose an activity",
+  proposedByPrefix: "Proposed by",
   proposedConfirmation: (name: string) =>
     `Added “${name}” to the list below. Everyone on the trip can vote on it.`,
-  proposedByPrefix: "Proposed by",
   timeHintPrefix: "Suggested time:",
   unknownMemberName: "Unknown member",
   voteErrorText: "Couldn't save your vote. Please try again.",

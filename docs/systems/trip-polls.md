@@ -49,7 +49,9 @@ edit replaces the proposal: optional fields it leaves out are removed.
 - `PUT /api/trips/{tripId}/polls/{pollId}/ballot` with
   `{ votes: { [optionId]: vote } }` merges into the caller's ballot, so voting
   on one activity keeps their other votes. Any account member can vote. Unknown
-  options are rejected with a 400 and closed polls with a 409.
+  options are rejected with a 400 and closed polls with a 409. The client
+  (`useCastVote`) shows a vote at once but sends votes one at a time, so quick
+  changes are saved in the order they were made.
 - `GET /api/trips/{tripId}/polls` returns every poll with its tally and the
   caller's own votes. The tally (`tallyYesMaybeNo` in
   [`src/lib/polls/tally.ts`](../../src/lib/polls/tally.ts)) gives per-option
