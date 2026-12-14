@@ -98,7 +98,7 @@ export function CreateTripPageView({
         {dateError && <p className="text-sm text-destructive">{dateError}</p>}
       </div>
 
-      {submitError && (
+      {submitError && !nameError && !dateError && (
         <p role="alert" className="text-sm text-destructive">
           {submitError}
         </p>

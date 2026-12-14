@@ -104,6 +104,21 @@ describe("New trip form against POST /api/trips", () => {
     });
   });
 
+  it("keeps the button disabled after the trip is created", async () => {
+    vi.mocked(createTripForUser).mockResolvedValue("trip-new");
+
+    submitTrip();
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalled();
+    });
+    expect(
+      screen
+        .getByRole("button", { name: CREATE_TRIP_PAGE_COPY.submitButton })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
   it("shows an error when the request fails", async () => {
     vi.stubGlobal("fetch", () =>
       Promise.resolve(new Response(undefined, { status: 500 })),
@@ -124,6 +139,12 @@ describe("New trip form against POST /api/trips", () => {
     submitTrip();
 
     await screen.findByRole("alert");
-    expect(screen.getByDisplayValue("Portland Weekend")).toBeDefined();
+    expect(
+      [
+        CREATE_TRIP_PAGE_COPY.nameLabel,
+        CREATE_TRIP_PAGE_COPY.startDateLabel,
+        CREATE_TRIP_PAGE_COPY.endDateLabel,
+      ].map((label) => screen.getByLabelText<HTMLInputElement>(label).value),
+    ).toEqual(["Portland Weekend", "2027-02-10", "2027-02-13"]);
   });
 });

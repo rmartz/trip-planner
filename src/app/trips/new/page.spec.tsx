@@ -51,6 +51,38 @@ describe("CreateTripPageView — renders form fields", () => {
   });
 });
 
+describe("CreateTripPageView — submit error", () => {
+  it("shows the submit error", () => {
+    render(
+      <CreateTripPageView
+        onSubmit={vi.fn()}
+        isSubmitting={false}
+        submitError={CREATE_TRIP_PAGE_COPY.errorCreateFailed}
+      />,
+    );
+
+    expect(screen.getByRole("alert").textContent).toBe(
+      CREATE_TRIP_PAGE_COPY.errorCreateFailed,
+    );
+  });
+
+  it("hides the submit error while a field is invalid", () => {
+    render(
+      <CreateTripPageView
+        onSubmit={vi.fn()}
+        isSubmitting={false}
+        submitError={CREATE_TRIP_PAGE_COPY.errorCreateFailed}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: CREATE_TRIP_PAGE_COPY.submitButton }),
+    );
+
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
 describe("CreateTripPageView — form validation: name required", () => {
   it("shows name required error when submitted without a name", () => {
     render(<CreateTripPageView onSubmit={vi.fn()} isSubmitting={false} />);

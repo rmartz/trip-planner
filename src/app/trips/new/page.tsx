@@ -8,7 +8,7 @@ import { CREATE_TRIP_PAGE_COPY } from "./copy";
 
 export default function CreateTripPage() {
   const router = useRouter();
-  const { mutate, isError, isPending } = useCreateTrip();
+  const { mutate, isError, isPending, isSuccess } = useCreateTrip();
 
   return (
     <AppShell
@@ -28,7 +28,9 @@ export default function CreateTripPage() {
             },
           });
         }}
-        isSubmitting={isPending}
+        // Stay disabled while the new trip's page loads, so a second click
+        // can't create a duplicate.
+        isSubmitting={isPending || isSuccess}
         submitError={
           isError ? CREATE_TRIP_PAGE_COPY.errorCreateFailed : undefined
         }
