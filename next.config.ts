@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   // reminders in next dev/build and DevTools' Vulnerability Insight;
   // Dependabot covers Next.js security bumps.
   agentRules: false,
+  // The idle dev badge covers app controls in its corner. It still appears when
+  // there is a compile or runtime error.
+  devIndicators: false,
   experimental: {
     agentUpgrade: false,
   },
