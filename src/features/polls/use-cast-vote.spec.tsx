@@ -132,6 +132,17 @@ describe("useCastVote", () => {
     });
   });
 
+  it("keeps a newer vote on the same option when the older one fails", async () => {
+    const { viewerVotes, vote } = setup();
+    vote("opt-1", InterestVote.Yes);
+    vote("opt-1", InterestVote.No);
+    await respondTo(0, 500);
+    await waitFor(() => {
+      expect(sent.length).toBe(2);
+    });
+    expect(viewerVotes()).toEqual({ "opt-1": InterestVote.No });
+  });
+
   it("refetches once, after the last pending vote settles", async () => {
     const { invalidate, queryClient, vote } = setup();
     vote("opt-1", InterestVote.Yes);

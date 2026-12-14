@@ -166,6 +166,7 @@ export default function ActivitiesTripPage() {
       >
         <SheetContent
           side="bottom"
+          showCloseButton={!saveMutation.isPending}
           className="max-h-[90vh] overflow-y-auto bg-background"
         >
           <SheetTitle className="sr-only">

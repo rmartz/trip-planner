@@ -10,7 +10,8 @@ timestamp: 2026-06-18
 - **2026-12-14** — Added how to switch between seeded users to
   [Local Firebase Emulators](systems/local-emulators.md), and noted in
   [memberUids Fan-Out Invariant](systems/member-uids-fan-out.md) that polls and
-  activities don't carry `memberUids`.
+  activities don't carry `memberUids`. [Trip Polls and Activity
+  Votes](systems/trip-polls.md) now says how quick vote changes are ordered.
 - **2026-12-08** — Added the [Trip Polls and Activity Votes](systems/trip-polls.md)
   System page (#680) and noted the seeded activity poll and ballots in
   [Local Firebase Emulators](systems/local-emulators.md).

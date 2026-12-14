@@ -58,6 +58,8 @@ function jsonResponse(body: object, status = 200) {
 const ballotStatuses: number[] = [];
 const pollsStatuses: number[] = [];
 const saveStatuses: number[] = [];
+/** While set, saves stay pending until the returned promise resolves. */
+let heldSave: Promise<void> | undefined;
 
 function sentRequests(method: string) {
   return vi
@@ -66,47 +68,42 @@ function sentRequests(method: string) {
 }
 
 /** Serves two votable activities; requests take their next queued status. */
-function fakeFetch(url: string, init?: RequestInit) {
+async function fakeFetch(url: string, init?: RequestInit) {
   if (url.endsWith("/ballot")) {
-    return Promise.resolve(jsonResponse({}, ballotStatuses.shift()));
+    return jsonResponse({}, ballotStatuses.shift());
   }
   if (init?.method !== undefined) {
-    return Promise.resolve(
-      jsonResponse({ activityId: "act-3" }, saveStatuses.shift()),
-    );
+    await heldSave;
+    return jsonResponse({ activityId: "act-3" }, saveStatuses.shift());
   }
   if (url.endsWith("/polls")) {
-    return Promise.resolve(
-      jsonResponse(
-        {
-          polls: [
-            {
-              pollId: "activities-stop-1",
-              createdAt: "2026-12-01T00:00:00.000Z",
-              options: [makeOption("act-1"), makeOption("act-2")],
-              tally: [],
-              viewerVotes: {},
-            },
-          ],
-        },
-        pollsStatuses.shift(),
-      ),
+    return jsonResponse(
+      {
+        polls: [
+          {
+            pollId: "activities-stop-1",
+            createdAt: "2026-12-01T00:00:00.000Z",
+            options: [makeOption("act-1"), makeOption("act-2")],
+            tally: [],
+            viewerVotes: {},
+          },
+        ],
+      },
+      pollsStatuses.shift(),
     );
   }
-  return Promise.resolve(
-    jsonResponse({
-      activities: [
-        { activityId: "act-1", stopId: "stop-1", name: "Hiking" },
-        {
-          activityId: "act-2",
-          stopId: "stop-2",
-          name: "Kayaking",
-          proposedBy: "uid-1",
-          estimatedDurationMinutes: 45,
-        },
-      ],
-    }),
-  );
+  return jsonResponse({
+    activities: [
+      { activityId: "act-1", stopId: "stop-1", name: "Hiking" },
+      {
+        activityId: "act-2",
+        stopId: "stop-2",
+        name: "Kayaking",
+        proposedBy: "uid-1",
+        estimatedDurationMinutes: 45,
+      },
+    ],
+  });
 }
 
 function renderPage() {
@@ -149,6 +146,7 @@ beforeEach(() => {
   ballotStatuses.length = 0;
   pollsStatuses.length = 0;
   saveStatuses.length = 0;
+  heldSave = undefined;
   vi.stubGlobal("fetch", vi.fn(fakeFetch));
 });
 
@@ -228,6 +226,31 @@ describe("ActivitiesTripPage — editing", () => {
     expect(
       await screen.findByText(SCREEN_ACTIVITIES_COPY.saveError),
     ).toBeDefined();
+  });
+});
+
+describe("ActivitiesTripPage — closing the form", () => {
+  it("stays open when dismissed while a save is pending", async () => {
+    heldSave = new Promise(() => undefined);
+    renderPage();
+    await saveEditAs("Sea kayaking");
+    await waitFor(() => {
+      expect(sentRequests("PUT").length).toBe(1);
+    });
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    // The closing sheet stays mounted for its exit transition, so check its state.
+    expect(screen.getByRole("dialog").hasAttribute("data-open")).toBe(true);
+  });
+
+  it("closes when dismissed with no save pending", async () => {
+    renderPage();
+    await openEditForm();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => {
+      expect(
+        screen.queryByLabelText(SCREEN_ACTIVITIES_COPY.nameLabel),
+      ).toBeNull();
+    });
   });
 });
 

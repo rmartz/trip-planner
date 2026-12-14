@@ -1,7 +1,7 @@
 ---
 type: System
 title: memberUids Fan-Out Invariant
-description: How the denormalized memberUids array is kept in sync across every trip-scoped document whenever membership changes.
+description: How the denormalized memberUids array is kept in sync across every client-readable trip document whenever membership changes.
 resource: src/services/member-uids.ts
 tags: [firestore, security, membership]
 timestamp: 2026-12-14
@@ -9,9 +9,9 @@ timestamp: 2026-12-14
 
 # memberUids Fan-Out Invariant
 
-Every trip-scoped document — the `trips/{tripId}` document itself and each of its
-`members/{uid}`, `stops/{stopId}`, and `legs/{legId}` subcollection documents —
-carries a denormalized `memberUids: string[]` field. Firestore security rules
+Every client-readable trip document — the `trips/{tripId}` document itself and
+each of its `members/{uid}`, `stops/{stopId}`, and `legs/{legId}` subcollection
+documents — carries a denormalized `memberUids: string[]` field. Firestore security rules
 authorize reads against this field (`request.auth.uid in resource.data.memberUids`
 via `isTripMemberFromResource()` in `firestore.rules`), because a rule cannot
 perform a subcollection lookup to check membership on every read. Documents with

@@ -4,7 +4,7 @@ title: Trip Polls and Activity Votes
 description: The trip-scoped poll primitive (Yes/Maybe/No today), how activity proposals are backed by one poll per stop, and how votes are cast, tallied and read.
 resource: src/services/polls.ts
 tags: [firestore, polls, activities, voting]
-timestamp: 2026-12-08
+timestamp: 2026-12-14
 ---
 
 # Trip Polls and Activity Votes
