@@ -103,6 +103,22 @@ describe("MemberStayEditor", () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it("clears the date error once a date is changed", () => {
+    renderEditor({ canEdit: true });
+    openEditor();
+    fireEvent.change(screen.getByLabelText(COPY.arrivalLabel), {
+      target: { value: "2027-06-14" },
+    });
+    fireEvent.change(screen.getByLabelText(COPY.departureLabel), {
+      target: { value: "2027-06-12" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: COPY.save }));
+    fireEvent.change(screen.getByLabelText(COPY.departureLabel), {
+      target: { value: "2027-06-15" },
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("shows an error when the save fails", async () => {
     renderEditor({
       canEdit: true,

@@ -2,7 +2,7 @@ export const MEMBER_STAY_EDITOR_COPY = {
   arrivalLabel: "Arrive",
   cancel: "Cancel",
   departureLabel: "Leave",
-  editDates: "Set dates",
+  editDates: "Change dates",
   errors: {
     departure_before_arrival: "Leaving must be on or after arriving.",
     invalid_date: "Enter a valid date.",

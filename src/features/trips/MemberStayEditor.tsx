@@ -41,6 +41,11 @@ export function MemberStayEditor({
   const [draft, setDraft] = useState(() => resolveStay(stay, range));
   const [error, setError] = useState<string | undefined>(undefined);
 
+  function updateDraft(change: Partial<typeof draft>) {
+    setDraft((prev) => ({ ...prev, ...change }));
+    setError(undefined);
+  }
+
   async function save(next: MemberStay) {
     const invalid = validateStay(next, range);
     if (invalid !== undefined) {
@@ -81,7 +86,7 @@ export function MemberStayEditor({
         void save(draftStay);
       }}
     >
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <div className="flex flex-1 flex-col gap-1">
           <Label htmlFor={`${memberId}-arrival`}>{COPY.arrivalLabel}</Label>
           <Input
@@ -91,10 +96,7 @@ export function MemberStayEditor({
             max={range.endDate}
             value={draft.arrivalDate}
             onChange={(event) => {
-              setDraft((prev) => ({
-                ...prev,
-                arrivalDate: event.target.value,
-              }));
+              updateDraft({ arrivalDate: event.target.value });
             }}
           />
         </div>
@@ -107,10 +109,7 @@ export function MemberStayEditor({
             max={range.endDate}
             value={draft.departureDate}
             onChange={(event) => {
-              setDraft((prev) => ({
-                ...prev,
-                departureDate: event.target.value,
-              }));
+              updateDraft({ departureDate: event.target.value });
             }}
           />
         </div>
@@ -157,7 +156,7 @@ export function MemberStayEditor({
           type="button"
           variant="link"
           size="sm"
-          className="h-auto p-0 text-xs"
+          className="h-auto p-0 text-xs underline"
           onClick={() => {
             setDraft(resolveStay(stay, range));
             setIsEditing(true);

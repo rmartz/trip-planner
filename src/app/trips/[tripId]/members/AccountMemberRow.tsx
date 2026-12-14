@@ -35,9 +35,9 @@ export function AccountMemberRow({
 
   return (
     <div className="flex flex-col rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-200 text-sm font-medium dark:bg-zinc-700">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-sm font-medium dark:bg-zinc-700">
             {displayLabel.charAt(0).toUpperCase()}
           </div>
           <div>
@@ -47,7 +47,7 @@ export function AccountMemberRow({
         </div>
         {currentUserRole === TripRole.Planner &&
           member.role === TripRole.Guest && (
-            <div className="flex gap-2">
+            <div className="flex gap-2 max-sm:pl-8">
               <Button
                 variant="ghost"
                 size="sm"

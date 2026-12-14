@@ -29,9 +29,9 @@ export function NonAccountMemberRow({
 
   return (
     <div className="flex flex-col rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-zinc-400 text-sm text-zinc-400">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-zinc-400 text-sm text-zinc-400">
             ?
           </div>
           <div>
@@ -50,6 +50,7 @@ export function NonAccountMemberRow({
           <Button
             variant="ghost"
             size="sm"
+            className="max-sm:ml-8"
             onClick={() => {
               void navigator.clipboard.writeText(claimUrl);
             }}
