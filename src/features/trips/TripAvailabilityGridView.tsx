@@ -80,9 +80,14 @@ function DateCell({
         onDragEnter(key, e);
       }}
       onClick={(e) => {
-        // Pointer clicks were already handled as a tap or drag. The keyboard
-        // and assistive tech send a click with no pointer, so detail is 0.
-        if (e.detail === 0) onToggle(key);
+        // Mouse, touch and pen clicks were already handled as a tap or drag.
+        // The keyboard sends detail 0, and a screen reader in Firefox sends
+        // detail 1 with no pointer type.
+        const isVirtual =
+          e.detail === 0 ||
+          (e.nativeEvent instanceof PointerEvent &&
+            e.nativeEvent.pointerType === "");
+        if (isVirtual) onToggle(key);
       }}
     >
       <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">

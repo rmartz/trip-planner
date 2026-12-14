@@ -195,10 +195,28 @@ describe("Criterion 2 — tap or drag to toggle availability", () => {
     expect(onToggleDates).toHaveBeenCalledWith(["2025-06-11"]);
   });
 
-  it("does not toggle again on the click that follows a tap", () => {
+  it("toggles one date on a screen reader press in Firefox", () => {
     const { cell11, onToggleDates } = renderGrid();
-    fireEvent.click(cell11, { detail: 1 });
-    expect(onToggleDates).not.toHaveBeenCalled();
+    fireEvent(
+      cell11,
+      new PointerEvent("click", { bubbles: true, detail: 1, pointerType: "" }),
+    );
+    expect(onToggleDates).toHaveBeenCalledWith(["2025-06-11"]);
+  });
+
+  it("toggles once for a tap and the click that follows it", () => {
+    const { cell11, onToggleDates } = renderGrid();
+    fireEvent.pointerDown(cell11, PRESS);
+    fireEvent.pointerUp(cell11, RELEASE);
+    fireEvent(
+      cell11,
+      new PointerEvent("click", {
+        bubbles: true,
+        detail: 1,
+        pointerType: "mouse",
+      }),
+    );
+    expect(onToggleDates).toHaveBeenCalledTimes(1);
   });
 });
 
