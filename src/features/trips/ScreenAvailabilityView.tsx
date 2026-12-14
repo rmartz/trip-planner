@@ -63,7 +63,7 @@ function AvailCell({ date, free, total, isConflict }: AvailCellProps) {
         {label}
       </span>
       <div className={["h-10 w-10 rounded-sm", heatClass].join(" ")} />
-      <span className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
+      <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
         {COPY.freeCountLabel(free, total)}
       </span>
     </div>
@@ -139,7 +139,9 @@ function BestWindowCard({
     >
       <p className="text-sm font-medium">
         {dateLabel}
-        <span className="ml-2 text-zinc-500">{freeLabel} free</span>
+        <span className="ml-2 text-zinc-500 dark:text-zinc-400">
+          {freeLabel} free
+        </span>
       </p>
       {conflict !== undefined && (
         <p className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
@@ -194,11 +196,15 @@ export function ScreenAvailabilityView({
       {/* Date grid */}
       <div>
         {isLoading && (
-          <p className="text-sm text-zinc-500">{COPY.loadingText}</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            {COPY.loadingText}
+          </p>
         )}
         {isError && <p className="text-sm text-red-500">{COPY.errorText}</p>}
         {!isLoading && !isError && dates.length === 0 && (
-          <p className="text-sm text-zinc-500">{COPY.emptyDatesText}</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            {COPY.emptyDatesText}
+          </p>
         )}
         {!isLoading && !isError && dates.length > 0 && (
           <div className="flex flex-wrap gap-2">
@@ -222,18 +228,30 @@ export function ScreenAvailabilityView({
         {!isLoading && !isError && (
           <div className="mt-3 flex flex-wrap gap-4">
             <div className="flex items-center gap-1.5">
-              <div className="h-3 w-3 rounded-sm bg-zinc-100 dark:bg-zinc-800" />
-              <span className="text-xs text-zinc-500">{COPY.legendFew}</span>
+              <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[0]}`} />
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                {COPY.legendNoneFree}
+              </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="h-3 w-3 rounded-sm bg-emerald-600 dark:bg-emerald-400" />
-              <span className="text-xs text-zinc-500">
+              <div className="flex gap-0.5">
+                <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[1]}`} />
+                <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[2]}`} />
+                <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[3]}`} />
+              </div>
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                {COPY.legendSomeFree}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className={`h-3 w-3 rounded-sm ${HEAT_CLASSES[4]}`} />
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">
                 {COPY.legendAllFree}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="h-3 w-3 rounded-sm bg-amber-300 dark:bg-amber-500" />
-              <span className="text-xs text-zinc-500">
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">
                 {COPY.legendConflictsYou}
               </span>
             </div>
@@ -247,7 +265,9 @@ export function ScreenAvailabilityView({
           {COPY.bestWindowsSectionTitle}
         </h2>
         {!isLoading && !isError && bestWindows.length === 0 && (
-          <p className="text-sm text-zinc-500">{COPY.noBestWindowsText}</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            {COPY.noBestWindowsText}
+          </p>
         )}
         {!isLoading &&
           !isError &&

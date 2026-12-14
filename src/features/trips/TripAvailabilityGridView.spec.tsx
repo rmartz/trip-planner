@@ -72,7 +72,61 @@ describe("Criterion 2 — tap a cell to toggle availability", () => {
     expect(onToggleDates).toHaveBeenCalledWith(["2025-06-10"]);
   });
 
-  it("calls onToggleDates with multiple date keys during a drag sequence", () => {
+  it("includes dates a fast drag skipped over", () => {
+    const onToggleDates = vi.fn();
+    render(
+      <TripAvailabilityGridView
+        dates={DATES}
+        myAvailableDates={new Set()}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
+        isLoading={false}
+        onToggleDates={onToggleDates}
+      />,
+    );
+
+    const cell10 = screen.getByTestId("avail-input-cell-2025-06-10");
+    const cell12 = screen.getByTestId("avail-input-cell-2025-06-12");
+
+    fireEvent.pointerDown(cell10);
+    fireEvent.pointerEnter(cell12);
+    fireEvent.pointerUp(cell12);
+
+    expect(onToggleDates).toHaveBeenCalledWith([
+      "2025-06-10",
+      "2025-06-11",
+      "2025-06-12",
+    ]);
+  });
+
+  it("puts the starting date first when dragging backwards", () => {
+    const onToggleDates = vi.fn();
+    render(
+      <TripAvailabilityGridView
+        dates={DATES}
+        myAvailableDates={new Set()}
+        otherMemberCountByDate={{}}
+        otherMemberCount={2}
+        isLoading={false}
+        onToggleDates={onToggleDates}
+      />,
+    );
+
+    const cell10 = screen.getByTestId("avail-input-cell-2025-06-10");
+    const cell12 = screen.getByTestId("avail-input-cell-2025-06-12");
+
+    fireEvent.pointerDown(cell12);
+    fireEvent.pointerEnter(cell10);
+    fireEvent.pointerUp(cell10);
+
+    expect(onToggleDates).toHaveBeenCalledWith([
+      "2025-06-12",
+      "2025-06-11",
+      "2025-06-10",
+    ]);
+  });
+
+  it("drops dates the drag backed out of before release", () => {
     const onToggleDates = vi.fn();
     render(
       <TripAvailabilityGridView
@@ -87,14 +141,14 @@ describe("Criterion 2 — tap a cell to toggle availability", () => {
 
     const cell10 = screen.getByTestId("avail-input-cell-2025-06-10");
     const cell11 = screen.getByTestId("avail-input-cell-2025-06-11");
+    const cell12 = screen.getByTestId("avail-input-cell-2025-06-12");
 
     fireEvent.pointerDown(cell10);
+    fireEvent.pointerEnter(cell12);
     fireEvent.pointerEnter(cell11);
     fireEvent.pointerUp(cell11);
 
-    expect(onToggleDates).toHaveBeenCalledWith(
-      expect.arrayContaining(["2025-06-10", "2025-06-11"]),
-    );
+    expect(onToggleDates).toHaveBeenCalledWith(["2025-06-10", "2025-06-11"]);
   });
 });
 

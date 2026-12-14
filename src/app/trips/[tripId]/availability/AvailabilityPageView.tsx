@@ -94,7 +94,7 @@ function AvailabilityContent({
             className={
               saveStatus === "error"
                 ? "text-xs text-red-500"
-                : "text-xs text-zinc-500"
+                : "text-xs text-zinc-500 dark:text-zinc-400"
             }
           >
             {SAVE_STATUS_TEXT[saveStatus]}
@@ -163,12 +163,18 @@ export function AvailabilityPageView({
   const isReady = !isLoading && !isError;
   return (
     <div className="px-4 py-6 sm:px-6 lg:px-8">
-      {isLoading && <p className="text-sm text-zinc-500">{COPY.loadingText}</p>}
+      {isLoading && (
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          {COPY.loadingText}
+        </p>
+      )}
       {!isLoading && isError && (
         <p className="text-sm text-red-500">{COPY.errorText}</p>
       )}
       {isReady && trip === undefined && (
-        <p className="text-sm text-zinc-500">{COPY.notFoundText}</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          {COPY.notFoundText}
+        </p>
       )}
       {isReady && trip !== undefined && currentUid !== undefined && (
         <AvailabilityContent

@@ -287,6 +287,12 @@ describe("ScreenAvailabilityView — date grid renders", () => {
     expect(
       screen.getByText(SCREEN_AVAILABILITY_COPY.legendAllFree),
     ).toBeDefined();
+    expect(
+      screen.getByText(SCREEN_AVAILABILITY_COPY.legendNoneFree),
+    ).toBeDefined();
+    expect(
+      screen.getByText(SCREEN_AVAILABILITY_COPY.legendSomeFree),
+    ).toBeDefined();
   });
 
   it("renders the best windows section heading", () => {

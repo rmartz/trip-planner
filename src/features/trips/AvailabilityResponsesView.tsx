@@ -25,9 +25,11 @@ export function AvailabilityResponsesView({
     >
       <p>{COPY.respondedSummary(respondedCount, memberCount)}</p>
       {waitingOnNames.length === 0 ? (
-        <p className="text-xs text-zinc-500">{COPY.allResponded}</p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          {COPY.allResponded}
+        </p>
       ) : (
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {COPY.waitingOnPrefix}
           {waitingOnNames.map((name) => name ?? COPY.unnamedMember).join(", ")}
         </p>

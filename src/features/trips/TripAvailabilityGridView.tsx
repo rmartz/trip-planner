@@ -119,7 +119,10 @@ export interface TripAvailabilityGridViewProps {
   /** Number of other trip members who can respond (excludes the viewer). */
   otherMemberCount: number;
   isLoading: boolean;
-  /** Called with the array of date keys that were toggled. */
+  /**
+   * Called with every date key from the start to the end of a tap or drag. The
+   * date it started on comes first.
+   */
   onToggleDates: (dateKeys: string[]) => void;
 }
 
@@ -131,34 +134,36 @@ export function TripAvailabilityGridView({
   isLoading,
   onToggleDates,
 }: TripAvailabilityGridViewProps) {
-  const isDragging = useRef(false);
-  const draggedKeys = useRef<string[]>([]);
+  // A drag covers every date between the cell it started on and the latest one
+  // it reached. Pointer events are sampled, so a fast drag skips cells; using
+  // the range instead of the cells that fired events leaves no gaps.
+  const drag = useRef<{ start: number; end: number } | undefined>(undefined);
+  const dateKeys = dates.map(toDateKey);
 
   function handleDragStart(key: string) {
-    isDragging.current = true;
-    draggedKeys.current = [key];
+    const index = dateKeys.indexOf(key);
+    drag.current = { start: index, end: index };
   }
 
   function handleDragEnter(key: string) {
-    if (!isDragging.current) return;
-    if (!draggedKeys.current.includes(key)) {
-      draggedKeys.current = [...draggedKeys.current, key];
-    }
+    if (drag.current === undefined) return;
+    drag.current = { ...drag.current, end: dateKeys.indexOf(key) };
   }
 
   function handleDragEnd() {
-    if (!isDragging.current) return;
-    const keys = draggedKeys.current;
-    isDragging.current = false;
-    draggedKeys.current = [];
-    if (keys.length > 0) {
-      onToggleDates(keys);
-    }
+    if (drag.current === undefined) return;
+    const { start, end } = drag.current;
+    drag.current = undefined;
+    // The date the drag started on goes first: it decides mark or clear.
+    onToggleDates(
+      start <= end
+        ? dateKeys.slice(start, end + 1)
+        : dateKeys.slice(end, start + 1).reverse(),
+    );
   }
 
   function handleDragCancel() {
-    isDragging.current = false;
-    draggedKeys.current = [];
+    drag.current = undefined;
   }
 
   return (
@@ -169,7 +174,7 @@ export function TripAvailabilityGridView({
       onPointerCancel={handleDragCancel}
     >
       {isLoading && (
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {TRIP_AVAILABILITY_GRID_COPY.loadingText}
         </p>
       )}
@@ -201,7 +206,9 @@ export function TripAvailabilityGridView({
             {LEGEND_ITEMS.map(({ swatch, label }) => (
               <div key={label} className="flex items-center gap-1.5">
                 <div className={`h-3 w-3 rounded-sm ${swatch}`} />
-                <span className="text-xs text-zinc-500">{label}</span>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {label}
+                </span>
               </div>
             ))}
           </div>
