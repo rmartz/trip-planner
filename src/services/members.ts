@@ -1,7 +1,10 @@
 import { randomUUID } from "crypto";
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { firebaseToTripMember } from "@/lib/firebase/schema/trip";
-import { firebaseToNonAccountMember } from "@/lib/firebase/schema/non-account-member";
+import {
+  firebaseToNonAccountMember,
+  nonAccountMemberToFirebase,
+} from "@/lib/firebase/schema/non-account-member";
 import { TripRole } from "@/lib/types/trip";
 import { NotFoundError, PlannerOnlyError } from "./errors";
 import { removeMemberAndSyncUids } from "./member-uids";
@@ -83,23 +86,16 @@ export async function addNonAccountMember(
   const proxiedByName =
     (plannerProfileSnap.data()?.["displayName"] as string | undefined) ?? uid;
 
-  await nonAccountRef.set({
-    name: name.trim(),
-    proxiedBy: uid,
-    proxiedByName,
-    claimToken,
-    claimedBy: undefined,
-  });
-
-  return {
-    nonAccountMemberId: nonAccountRef.id,
-    tripId,
+  const member = {
     name: name.trim(),
     proxiedBy: uid,
     proxiedByName,
     claimToken,
     claimedBy: undefined,
   };
+  await nonAccountRef.set(nonAccountMemberToFirebase(member));
+
+  return { nonAccountMemberId: nonAccountRef.id, tripId, ...member };
 }
 
 export async function promoteGuestToPlanner(
