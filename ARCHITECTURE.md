@@ -143,7 +143,7 @@ Before deploying rules that authorize via `memberUids`, run `pnpm migrate:member
 RTDB is used exclusively for the notification badge unread count:
 
 - Server increments `users/{uid}/unreadCount` when writing a notification record to Firestore
-- Client subscribes via `onValue` (wrapped in a custom hook) — no polling needed
+- Client subscribes via `onValue` (wrapped in a custom hook) — no polling needed. If `NEXT_PUBLIC_FIREBASE_DATABASE_URL` is empty, it doesn't subscribe and the bell shows no badge
 - All other data is fetched from Firestore via TanStack Query; mutations go through API routes
 
 ### Environment variables
