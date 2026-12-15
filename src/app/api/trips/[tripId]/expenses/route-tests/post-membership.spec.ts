@@ -97,7 +97,7 @@ describe("POST /api/trips/[tripId]/expenses — membership", () => {
     expect(vi.mocked(addExpense)).toHaveBeenCalled();
   });
 
-  it("returns 400 when the payer is a non-account member", async () => {
+  it("rejects a non-account payer with the payer membership error", async () => {
     vi.mocked(getTripParticipantIds).mockResolvedValue([
       "uid-alice",
       "nam-riley",
