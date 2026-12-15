@@ -72,6 +72,12 @@ export function getClientFirestore(): Firestore {
   return getFirestore(getClientApp());
 }
 
-export function getClientDatabase(): Database {
-  return getDatabase(getClientApp());
+/**
+ * Undefined when no Realtime Database is configured. `getDatabase` throws on an
+ * empty URL, which is how `deployment/*.yml` spells "not set up".
+ */
+export function getClientDatabase(): Database | undefined {
+  return isEmulatorMode() || firebaseConfig.databaseURL
+    ? getDatabase(getClientApp())
+    : undefined;
 }

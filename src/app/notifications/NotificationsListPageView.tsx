@@ -118,15 +118,9 @@ export function NotificationsListPageView({
   const effectiveNow = now ?? new Date();
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex items-start justify-between gap-3 border-b px-4 py-3">
-        <div className="flex flex-col gap-0.5">
-          <h1 className="text-lg font-semibold">{COPY.heading}</h1>
-          <p className="font-mono text-xs text-muted-foreground">
-            {COPY.headingSubtext}
-          </p>
-        </div>
-        {hasUnread && (
+    <div className="flex flex-col">
+      {hasUnread && (
+        <div className="flex justify-end border-b px-4 py-3">
           <Button
             type="button"
             size="sm"
@@ -136,8 +130,8 @@ export function NotificationsListPageView({
           >
             {COPY.markAllReadButton}
           </Button>
-        )}
-      </header>
+        </div>
+      )}
 
       <main className="flex flex-1 flex-col gap-4 p-4">
         {isLoading && (

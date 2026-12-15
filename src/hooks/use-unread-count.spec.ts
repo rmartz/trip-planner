@@ -16,8 +16,12 @@ vi.mock("firebase/database", () => ({
   ref: (db: unknown, path: string) => mockRef(db, path),
 }));
 
+const mockGetClientDatabase = vi.fn<() => { __db: true } | undefined>(() => ({
+  __db: true,
+}));
+
 vi.mock("@/lib/firebase/client", () => ({
-  getClientDatabase: vi.fn(() => ({ __db: true })),
+  getClientDatabase: () => mockGetClientDatabase(),
 }));
 
 import { useUnreadCount } from "./use-unread-count";
@@ -75,6 +79,15 @@ describe("useUnreadCount — disabled when uid is undefined", () => {
   it("does not subscribe and returns 0", () => {
     captureListener();
     const { result } = renderHook(() => useUnreadCount(undefined));
+    expect(mockOnValue).not.toHaveBeenCalled();
+    expect(result.current).toBe(0);
+  });
+});
+
+describe("useUnreadCount — no Realtime Database configured", () => {
+  it("does not subscribe and returns 0", () => {
+    mockGetClientDatabase.mockReturnValueOnce(undefined);
+    const { result } = renderHook(() => useUnreadCount("uid-1"));
     expect(mockOnValue).not.toHaveBeenCalled();
     expect(result.current).toBe(0);
   });

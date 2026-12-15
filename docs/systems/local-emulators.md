@@ -4,7 +4,7 @@ title: Local Firebase Emulators
 description: How the app runs fully locally against the Firebase Emulator Suite (Auth, Firestore, Realtime Database), how emulator mode is gated out of production, and the seeded sample trip.
 resource: src/lib/firebase/emulator.ts
 tags: [firebase, emulators, local-development, seed, auth]
-timestamp: 2026-12-07
+timestamp: 2026-12-13
 ---
 
 # Local Firebase Emulators
@@ -40,6 +40,18 @@ Sign in at `/sign-in` with any seeded email and the password `password`:
 The trip is at `/trips/seed-seattle-trip`; its one stop is `seed-stop-seattle`. Inspect or edit data in the
 Emulator UI at <http://127.0.0.1:4000>. Emulator data is in memory, so restarting
 `pnpm emulators` clears it; rerun `pnpm emulators:seed` afterwards.
+
+- **Java installed but not found.** Homebrew's `openjdk@21` isn't on the `PATH`
+  by default. Prefix the command:
+  `PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH" pnpm emulators`.
+- **Sign out before reseeding.** The seed recreates the accounts, so an open
+  session stops working. Sign in again afterwards.
+- **Running a second set of emulators** (two worktrees at once). Copy
+  `firebase.json` to an untracked file with free ports (give `hub`, `logging`
+  and Firestore's `websocketPort` their own ports too), change `EMULATOR_PORTS`
+  to match, and pass the file with `--config`. Don't commit either change.
+  Browse each app on its own `<name>.localhost` host, because cookies are shared
+  between ports of the same host.
 
 ## Configuration
 

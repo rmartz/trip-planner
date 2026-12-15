@@ -89,26 +89,6 @@ describe("NotificationsListPageView — empty state", () => {
   });
 });
 
-describe("NotificationsListPageView — heading", () => {
-  it("renders the page heading and subtext", () => {
-    render(
-      <NotificationsListPageView
-        notifications={[]}
-        isLoading={false}
-        isError={false}
-        onMarkAllRead={vi.fn()}
-        onNotificationClick={vi.fn()}
-      />,
-    );
-    expect(
-      screen.getByText(NOTIFICATIONS_LIST_PAGE_COPY.heading),
-    ).toBeDefined();
-    expect(
-      screen.getByText(NOTIFICATIONS_LIST_PAGE_COPY.headingSubtext),
-    ).toBeDefined();
-  });
-});
-
 describe("NotificationsListPageView — list rendering", () => {
   it("renders one row per notification", () => {
     const { container } = render(

@@ -1,3 +1,3 @@
 export const HOME_PAGE_COPY = {
-  title: "My Trips",
+  title: "Trip Planner",
 } as const;
