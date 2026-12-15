@@ -3,7 +3,7 @@ import {
   getTripAvailability,
   setMyTripAvailability,
 } from "@/services/trip-availability";
-import { PlannerOnlyError } from "@/services/errors";
+import { NotTripMemberError } from "@/services/errors";
 import { getTripMemberRole } from "@/services/trips";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 
@@ -89,7 +89,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
   try {
     await setMyTripAvailability(uid, tripId, rawDates);
   } catch (err) {
-    if (err instanceof PlannerOnlyError) {
+    if (err instanceof NotTripMemberError) {
       return NextResponse.json({ error: err.message }, { status: 403 });
     }
     const message = err instanceof Error ? err.message : "Unknown error";
