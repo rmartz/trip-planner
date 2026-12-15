@@ -144,6 +144,11 @@ export async function respondToLodgingOffer(
         status: LodgingStatus.SharingWith,
         updatedAt: FieldValue.serverTimestamp(),
       });
+      // Writing the host doc makes two guests accepting at once conflict on a
+      // document both transactions read, so only one can take the last bed.
+      tx.update(lodgingRef.doc(hostUid), {
+        updatedAt: FieldValue.serverTimestamp(),
+      });
       return;
     }
 

@@ -112,7 +112,8 @@ the seed runs, so it is always upcoming, and lasts five nights. It has:
   Riley, proxied by Jordan. Taylor arrives a day late, and Morgan and Riley
   leave early (see [member stays](single-destination-trips.md#member-stays));
 - one stop, Seattle, with its lodging records, including a host with spare
-  capacity who invited two guests and a guest who still needs a place;
+  capacity who invited two guests, a guest who still needs a place (Jordan,
+  invited) and another who hasn't been invited (Morgan);
 - five proposed activities, one of them pinned, each with a proposer, and
   their [activity poll](trip-polls.md) with votes from four members (Sam has
   not voted);

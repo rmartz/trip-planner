@@ -41,6 +41,11 @@ function lodgingDocs(now: Date): SeedDoc[] {
       status: LodgingStatus.NeedLodging,
     },
     {
+      // Not yet invited, so a new host has someone to invite.
+      uid: morgan.uid,
+      status: LodgingStatus.NeedLodging,
+    },
+    {
       uid: taylor.uid,
       status: LodgingStatus.SharingWith,
       sharingWithUid: alex.uid,

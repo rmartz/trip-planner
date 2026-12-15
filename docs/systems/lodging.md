@@ -24,13 +24,16 @@ most one record at `trips/{tripId}/stops/{stopId}/lodging/{memberId}`.
 ## Writes
 
 All writes go through the API with the Admin SDK. Status and offer writes
-run in a Firestore transaction (so two guests can't take the same last bed,
-and a guest can't accept a host who is stopping hosting), then recompute the
-trip's lodging `gapCount`. The recompute runs after the transaction, so the
-stored count is eventually consistent: a rare concurrent write can leave it
-one write behind until the next lodging write. Invitations don't change it.
-Services raise `ValidationError` for refused requests (400); other errors
-surface as 500.
+run in a Firestore transaction, then recompute the trip's lodging `gapCount`.
+Accepting also touches the host's record, so two guests accepting at once
+conflict on that document and can't both take the last bed; a guest also
+can't accept a host who is stopping hosting. The recompute runs after the
+transaction, and a failure there is logged, not returned, because the write
+has already succeeded. So the stored count is eventually consistent: a rare
+concurrent write or failed recompute leaves it behind until the next lodging
+write. Invitations don't change it, and neither does a member leaving the trip
+(until the next lodging write). Services raise `ValidationError` for refused
+requests (400); other errors surface as 500.
 
 - `PUT /api/trips/{tripId}/stops/{stopId}/lodging` sets the requester's own
   status (`setOwnLodgingStatus`). Hosting needs a whole-number `guestCount`

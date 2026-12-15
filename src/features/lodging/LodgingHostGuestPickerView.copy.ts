@@ -3,4 +3,5 @@ export const LODGING_HOST_GUEST_PICKER_COPY = {
   headingSubtext: "Select guests who need lodging to see your offer.",
   noGuestsText: "No guests currently need lodging for this stop.",
   saveButton: "Save",
+  saveFailed: "Couldn't save your invitations. Try again.",
 } as const;

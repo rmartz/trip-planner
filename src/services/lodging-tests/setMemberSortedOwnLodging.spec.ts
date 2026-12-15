@@ -15,7 +15,7 @@ import { getLegMemberRole } from "../legs";
 import { setMemberSortedOwnLodging } from "../lodging";
 import { recomputeLodgingGapCount } from "../lodging-overview";
 
-function makeMockDb() {
+function makeMockDb({ stopExists = true }: { stopExists?: boolean } = {}) {
   const lodgingDocSet = vi.fn();
 
   const lodgingDoc = {
@@ -28,6 +28,7 @@ function makeMockDb() {
 
   const stopDoc = {
     collection: vi.fn(() => lodgingCollection),
+    get: vi.fn().mockResolvedValue({ exists: stopExists }),
   };
 
   const stopsCollection = {
@@ -77,6 +78,7 @@ function makeValidationMockDb({
 
   const stopDoc = {
     collection: vi.fn(() => lodgingCollection),
+    get: vi.fn().mockResolvedValue({ exists: true }),
   };
 
   const stopsCollection = {
@@ -208,6 +210,25 @@ describe("setMemberSortedOwnLodging — non-account member validation", () => {
         "trip-1",
         "stop-1",
         "uid-account",
+        true,
+      ),
+    ).rejects.toThrow(NotFoundError);
+
+    expect(lodgingDocSet).not.toHaveBeenCalled();
+  });
+
+  it("throws NotFoundError without writing when the stop does not exist", async () => {
+    const { mockDb, lodgingDocSet } = makeMockDb({ stopExists: false });
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+
+    await expect(
+      setMemberSortedOwnLodging(
+        "planner-uid",
+        "trip-1",
+        "stop-missing",
+        "member-na-1",
         true,
       ),
     ).rejects.toThrow(NotFoundError);

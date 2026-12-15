@@ -27,7 +27,8 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   const { tripId } = use(params);
   const router = useRouter();
   const { user } = useAuth();
-  const { role, stop } = useTripStop(tripId);
+  const tripStop = useTripStop(tripId);
+  const { role, stop } = tripStop;
   const stopId = stop?.stopId;
   const isPlanner = role === TripRole.Planner;
   const lodgingQuery = useQuery({
@@ -38,6 +39,17 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   const membersQuery = useQuery(tripMembersQueryOptions(tripId));
   const actions = useLodgingActions(tripId);
   const [actionError, setActionError] = useState<string>();
+
+  // The lodging queries wait for the stop, so they only count once it exists;
+  // a failed or empty stop lookup shows the load error, not endless loading.
+  const isLoading =
+    tripStop.isPending ||
+    (stop !== undefined &&
+      (lodgingQuery.isPending || (isPlanner && overviewQuery.isPending)));
+  const loadFailed =
+    tripStop.isError ||
+    lodgingQuery.isError ||
+    (isPlanner && overviewQuery.isError);
 
   const records = lodgingQuery.data ?? [];
   const own = records.find((record) => record.uid === user?.uid);
@@ -70,13 +82,11 @@ export default function LodgingPage({ params }: LodgingPageProps) {
         },
       }}
     >
-      {stop === undefined ||
-      lodgingQuery.isPending ||
-      (isPlanner && overviewQuery.isPending) ? (
+      {isLoading ? (
         <p className="p-4 text-sm text-muted-foreground">
           {LODGING_PAGE_COPY.loading}
         </p>
-      ) : lodgingQuery.isError || (isPlanner && overviewQuery.isError) ? (
+      ) : stop === undefined || loadFailed ? (
         <p role="alert" className="p-4 text-sm text-destructive">
           {LODGING_PAGE_COPY.loadFailed}
         </p>

@@ -2,6 +2,8 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { OwnLodgingStatusInput } from "@/lib/trips/lodging";
+import { LODGING_ACTIONS_COPY } from "./use-lodging-actions.copy";
+import { lodgingOverviewQueryKey } from "./use-lodging-overview";
 
 async function sendJson(url: string, method: string, body: unknown) {
   const response = await fetch(url, {
@@ -10,7 +12,7 @@ async function sendJson(url: string, method: string, body: unknown) {
     method,
   });
   if (!response.ok) {
-    let message = `Request failed (${String(response.status)})`;
+    let message = LODGING_ACTIONS_COPY.requestFailed(response.status);
     try {
       const data = (await response.json()) as { error?: string };
       message = data.error ?? message;
@@ -33,7 +35,7 @@ export function useLodgingActions(tripId: string) {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["lodging", tripId, stopId] }),
       queryClient.invalidateQueries({
-        queryKey: ["lodging-overview", tripId, stopId],
+        queryKey: lodgingOverviewQueryKey(tripId, stopId),
       }),
       queryClient.invalidateQueries({
         queryKey: ["lodging-invitees", tripId, stopId],

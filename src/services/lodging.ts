@@ -41,6 +41,10 @@ export async function setMemberSortedOwnLodging(
   }
 
   const stopRef = tripRef.collection("stops").doc(stopId);
+  const stopDoc = await stopRef.get();
+  if (!stopDoc.exists) {
+    throw new NotFoundError("Stop not found");
+  }
   const lodgingRef = stopRef.collection("lodging").doc(memberId);
 
   if (sortedOwn) {

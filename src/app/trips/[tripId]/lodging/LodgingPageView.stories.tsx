@@ -88,6 +88,17 @@ export const Planner: Story = {
   },
 };
 
+export const Hosting: Story = {
+  args: {
+    currentStatus: LodgingStatus.SecuredCapacity,
+    guestCount: 2,
+    guestSummary: { offers: [], sortedOwnLodging: true, stop },
+    hostPicker: (
+      <p className="p-4 text-sm text-muted-foreground">Host guest picker</p>
+    ),
+  },
+};
+
 export const ActionFailed: Story = {
   args: { actionError: "This offer is full" },
 };

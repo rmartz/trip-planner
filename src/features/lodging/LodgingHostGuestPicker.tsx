@@ -119,11 +119,7 @@ export function LodgingHostGuestPicker({
       guests={guests}
       isSubmitting={saveMutation.isPending}
       onSave={() => {
-        saveMutation.mutate(Array.from(selectedUids), {
-          onError: (error) => {
-            console.error("Failed to save lodging invitees:", error);
-          },
-        });
+        saveMutation.mutate(Array.from(selectedUids));
       }}
       onToggleGuest={(uid) => {
         setEditedUids((currentEditedUids) => {
@@ -138,6 +134,7 @@ export function LodgingHostGuestPicker({
           return nextSelectedUids;
         });
       }}
+      saveFailed={saveMutation.isError}
       selectedUids={selectedUids}
     />
   );

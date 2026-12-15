@@ -42,14 +42,20 @@ async function readStopLodging(
 
 /**
  * Recomputes the trip's lodging gap count from this stop. MVP trips have a
- * single stop (#678), so that stop's gap is the trip's gap.
+ * single stop (#678), so that stop's gap is the trip's gap. Callers run it
+ * after their write has committed, so a failure here is logged rather than
+ * thrown: the write succeeded and the next lodging write recomputes the count.
  */
 export async function recomputeLodgingGapCount(
   tripRef: DocumentReference,
   stopRef: DocumentReference,
 ): Promise<void> {
-  const { gapCount } = await readStopLodging(tripRef, stopRef);
-  await tripRef.update({ gapCount });
+  try {
+    const { gapCount } = await readStopLodging(tripRef, stopRef);
+    await tripRef.update({ gapCount });
+  } catch (error) {
+    console.error("Failed to recompute the lodging gap count", error);
+  }
 }
 
 /** Every lodging record for the stop with demand and supply. Planners only. */
