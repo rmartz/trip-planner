@@ -221,6 +221,20 @@ describe("LodgingGuestOverviewView — offers", () => {
     expect(onDeclineOffer).toHaveBeenCalledWith("stop-42", "offer-99");
   });
 
+  it("labels an offer with no free beds as full", () => {
+    const { container } = render(
+      <LodgingGuestOverviewView
+        stops={[makeStopSummary({ offers: [makeOffer({ bedCount: 0 })] })]}
+        onAcceptOffer={vi.fn()}
+        onDeclineOffer={vi.fn()}
+        onToggleSortedOwn={vi.fn()}
+      />,
+    );
+    expect(container.textContent).toContain(
+      LODGING_GUEST_OVERVIEW_COPY.freeBedsLabel(0),
+    );
+  });
+
   it("renders the Accepted status label for accepted offers", () => {
     render(
       <LodgingGuestOverviewView

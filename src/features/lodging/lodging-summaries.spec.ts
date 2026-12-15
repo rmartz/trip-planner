@@ -41,7 +41,8 @@ describe("makeGuestStopSummary", () => {
       [
         makeLodgingRecord("me", LodgingStatus.NeedLodging),
         makeLodgingRecord("host", LodgingStatus.SecuredCapacity, {
-          guestCount: 2,
+          freeBedCount: 1,
+          guestCount: 3,
         }),
       ],
       "me",
@@ -49,7 +50,7 @@ describe("makeGuestStopSummary", () => {
     );
     expect(summary.offers).toEqual([
       {
-        bedCount: 2,
+        bedCount: 1,
         hostName: "Sam",
         offerId: "host",
         offerLabel: "Seattle",

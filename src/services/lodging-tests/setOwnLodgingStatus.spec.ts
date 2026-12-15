@@ -10,8 +10,16 @@ vi.mock("firebase-admin/firestore", async (importActual) => ({
   ...(await importActual<typeof import("firebase-admin/firestore")>()),
   FieldValue: (await import("./lodging-fake-db")).fakeFieldValue,
 }));
+vi.mock("../lodging-notifications", async (importActual) => ({
+  ...(await importActual<typeof import("../lodging-notifications")>()),
+  notifyLodgingChange: vi.fn(),
+}));
 
 import { getAdminFirestore } from "@/lib/firebase/admin";
+import {
+  LODGING_NOTIFICATION_TITLES,
+  notifyLodgingChange,
+} from "../lodging-notifications";
 import { setOwnLodgingStatus } from "../lodging-status";
 
 const STAMP = fakeFieldValue.serverTimestamp();
@@ -143,6 +151,34 @@ describe("setOwnLodgingStatus", () => {
     expect(lodging.get("uid-guest")?.["status"]).toBe(
       LodgingStatus.NeedLodging,
     );
+  });
+
+  it("tells the guests a host stops hosting that they need a place again", async () => {
+    vi.mocked(notifyLodgingChange).mockClear();
+    useFakeDb({
+      lodging: {
+        "uid-guest": {
+          sharingWithUid: "uid-host",
+          status: LodgingStatus.SharingWith,
+          updatedAt: STAMP,
+        },
+        "uid-host": {
+          guestCount: 2,
+          status: LodgingStatus.SecuredCapacity,
+          updatedAt: STAMP,
+        },
+      },
+    });
+    await setOwnLodgingStatus("uid-host", "trip-1", "stop-1", {
+      status: LodgingStatus.SecuredPrivate,
+    });
+    const [, , actorUid, recipients, title] =
+      vi.mocked(notifyLodgingChange).mock.calls[0] ?? [];
+    expect({ actorUid, recipients, title }).toEqual({
+      actorUid: "uid-host",
+      recipients: ["uid-guest"],
+      title: LODGING_NOTIFICATION_TITLES.hostStopped,
+    });
   });
 
   it("recomputes the trip's lodging gap", async () => {

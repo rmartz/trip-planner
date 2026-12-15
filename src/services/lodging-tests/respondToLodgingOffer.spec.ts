@@ -1,20 +1,24 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LodgingStatus } from "@/lib/types/lodging";
 import { TripRole } from "@/lib/types/trip";
 import { NotFoundError } from "../errors";
-import {
-  FAKE_NOW,
-  fakeFieldValue,
-  makeLodgingFakeDb,
-} from "./lodging-fake-db";
+import { FAKE_NOW, fakeFieldValue, makeLodgingFakeDb } from "./lodging-fake-db";
 
 vi.mock("@/lib/firebase/admin", () => ({ getAdminFirestore: vi.fn() }));
 vi.mock("firebase-admin/firestore", async (importActual) => ({
   ...(await importActual<typeof import("firebase-admin/firestore")>()),
   FieldValue: (await import("./lodging-fake-db")).fakeFieldValue,
 }));
+vi.mock("../lodging-notifications", async (importActual) => ({
+  ...(await importActual<typeof import("../lodging-notifications")>()),
+  notifyLodgingChange: vi.fn(),
+}));
 
 import { getAdminFirestore } from "@/lib/firebase/admin";
+import {
+  LODGING_NOTIFICATION_TITLES,
+  notifyLodgingChange,
+} from "../lodging-notifications";
 import { respondToLodgingOffer } from "../lodging-status";
 
 const STAMP = fakeFieldValue.serverTimestamp();
@@ -157,8 +161,7 @@ describe("respondToLodgingOffer", () => {
       true,
     );
     const updatedAt = lodging.get("uid-host")?.["updatedAt"] as
-      | { toDate: () => Date }
-      | undefined;
+      { toDate: () => Date } | undefined;
     expect(updatedAt?.toDate()).toEqual(FAKE_NOW);
   });
 
@@ -193,5 +196,74 @@ describe("respondToLodgingOffer", () => {
       true,
     );
     expect(tripUpdates).toEqual([{ gapCount: 2 }]);
+  });
+});
+
+describe("respondToLodgingOffer — host notifications", () => {
+  beforeEach(() => {
+    vi.mocked(notifyLodgingChange).mockClear();
+  });
+
+  function notifiedTitle() {
+    const [, , actorUid, recipients, title] =
+      vi.mocked(notifyLodgingChange).mock.calls[0] ?? [];
+    return { actorUid, recipients, title };
+  }
+
+  it("tells the host when a guest accepts", async () => {
+    useFakeDb();
+    await respondToLodgingOffer(
+      "uid-guest",
+      "trip-1",
+      "stop-1",
+      "uid-host",
+      true,
+    );
+    expect(notifiedTitle()).toEqual({
+      actorUid: "uid-guest",
+      recipients: ["uid-host"],
+      title: LODGING_NOTIFICATION_TITLES.accepted,
+    });
+  });
+
+  it("tells the host when an invited guest declines", async () => {
+    useFakeDb();
+    await respondToLodgingOffer(
+      "uid-guest",
+      "trip-1",
+      "stop-1",
+      "uid-host",
+      false,
+    );
+    expect(notifiedTitle().title).toBe(LODGING_NOTIFICATION_TITLES.declined);
+  });
+
+  it("tells the host when a staying guest leaves", async () => {
+    useFakeDb(
+      {},
+      {
+        "uid-guest": {
+          sharingWithUid: "uid-host",
+          status: LodgingStatus.SharingWith,
+          updatedAt: STAMP,
+        },
+      },
+    );
+    await respondToLodgingOffer(
+      "uid-guest",
+      "trip-1",
+      "stop-1",
+      "uid-host",
+      false,
+    );
+    expect(notifiedTitle().title).toBe(LODGING_NOTIFICATION_TITLES.left);
+  });
+
+  it("sends nothing when the answer is refused", async () => {
+    useFakeDb({ invitedUids: [] });
+    await expect(
+      respondToLodgingOffer("uid-guest", "trip-1", "stop-1", "uid-host", true),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    expect(vi.mocked(notifyLodgingChange)).not.toHaveBeenCalled();
   });
 });

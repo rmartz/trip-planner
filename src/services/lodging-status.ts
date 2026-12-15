@@ -7,6 +7,10 @@ import {
 } from "@/lib/trips/lodging";
 import { NotFoundError, ValidationError } from "./errors";
 import {
+  LODGING_NOTIFICATION_TITLES,
+  notifyLodgingChange,
+} from "./lodging-notifications";
+import {
   getTripRefForMember,
   recomputeLodgingGapCount,
 } from "./lodging-overview";
@@ -44,9 +48,9 @@ function validateGuestCount(guestCount: number | undefined): number {
 
 /**
  * Sets the member's own lodging status for the stop. Hosting needs a guest
- * count; leaving hosting sends the host's guests back to needing a place.
- * Runs in a transaction so a guest accepting at the same moment can't be left
- * staying with someone who no longer hosts.
+ * count; leaving hosting sends the host's guests back to needing a place and
+ * notifies them. Runs in a transaction so a guest accepting at the same moment
+ * can't be left staying with someone who no longer hosts.
  */
 export async function setOwnLodgingStatus(
   uid: string,
@@ -62,44 +66,53 @@ export async function setOwnLodgingStatus(
   const isHosting = input.status === LodgingStatus.SecuredCapacity;
   const guestCount = isHosting ? validateGuestCount(input.guestCount) : 0;
 
-  await getAdminFirestore().runTransaction(async (tx) => {
-    const [ownDoc, guests] = await Promise.all([
-      tx.get(lodgingRef.doc(uid)),
-      tx.get(lodgingRef.where("sharingWithUid", "==", uid)),
-    ]);
-    if (isHosting && guests.size > guestCount) {
-      throw new ValidationError(
-        `You already have ${String(guests.size)} guests sharing with you`,
-      );
-    }
+  const releasedGuestUids = await getAdminFirestore().runTransaction(
+    async (tx) => {
+      const [ownDoc, guests] = await Promise.all([
+        tx.get(lodgingRef.doc(uid)),
+        tx.get(lodgingRef.where("sharingWithUid", "==", uid)),
+      ]);
+      if (isHosting && guests.size > guestCount) {
+        throw new ValidationError(
+          `You already have ${String(guests.size)} guests sharing with you`,
+        );
+      }
 
-    const wasHosting =
-      ownDoc.data()?.["status"] === LodgingStatus.SecuredCapacity;
-    tx.set(lodgingRef.doc(uid), {
-      status: input.status,
-      updatedAt: FieldValue.serverTimestamp(),
-      ...(isHosting && {
-        guestCount,
-        invitedUids: wasHosting ? readInvitedUids(ownDoc.data()) : [],
-      }),
-    });
-    if (!isHosting) {
+      const wasHosting =
+        ownDoc.data()?.["status"] === LodgingStatus.SecuredCapacity;
+      tx.set(lodgingRef.doc(uid), {
+        status: input.status,
+        updatedAt: FieldValue.serverTimestamp(),
+        ...(isHosting && {
+          guestCount,
+          invitedUids: wasHosting ? readInvitedUids(ownDoc.data()) : [],
+        }),
+      });
+      if (isHosting) return [];
       for (const guest of guests.docs) {
         tx.set(guest.ref, {
           status: LodgingStatus.NeedLodging,
           updatedAt: FieldValue.serverTimestamp(),
         });
       }
-    }
-  });
+      return guests.docs.map((guest) => guest.id);
+    },
+  );
   await recomputeLodgingGapCount(tripRef, stopRef);
+  await notifyLodgingChange(
+    tripId,
+    stopRef,
+    uid,
+    releasedGuestUids,
+    LODGING_NOTIFICATION_TITLES.hostStopped,
+  );
 }
 
 /**
  * Accepts or declines a host's lodging offer, in a transaction so two guests
  * can't take the same last bed. Accepting needs an invitation and a free bed;
  * declining withdraws the invitation and, if the member was staying with that
- * host, sends them back to needing a place.
+ * host, sends them back to needing a place. The host is notified either way.
  */
 export async function respondToLodgingOffer(
   uid: string,
@@ -114,61 +127,75 @@ export async function respondToLodgingOffer(
     stopId,
   );
 
-  await getAdminFirestore().runTransaction(async (tx) => {
-    const [hostDoc, ownDoc, guests] = await Promise.all([
-      tx.get(lodgingRef.doc(hostUid)),
-      tx.get(lodgingRef.doc(uid)),
-      tx.get(lodgingRef.where("sharingWithUid", "==", hostUid)),
-    ]);
-    const host = hostDoc.data();
-    const isInvited =
-      host?.["status"] === LodgingStatus.SecuredCapacity &&
-      readInvitedUids(host).includes(uid);
-    const isStayingWithHost = ownDoc.data()?.["sharingWithUid"] === hostUid;
+  const wasStayingWithHost = await getAdminFirestore().runTransaction(
+    async (tx) => {
+      const [hostDoc, ownDoc, guests] = await Promise.all([
+        tx.get(lodgingRef.doc(hostUid)),
+        tx.get(lodgingRef.doc(uid)),
+        tx.get(lodgingRef.where("sharingWithUid", "==", hostUid)),
+      ]);
+      const host = hostDoc.data();
+      const isInvited =
+        host?.["status"] === LodgingStatus.SecuredCapacity &&
+        readInvitedUids(host).includes(uid);
+      const isStayingWithHost = ownDoc.data()?.["sharingWithUid"] === hostUid;
 
-    if (accept) {
-      if (!isInvited) {
+      if (accept) {
+        if (!isInvited) {
+          throw new NotFoundError("Offer not found");
+        }
+        if (ownDoc.data()?.["status"] !== LodgingStatus.NeedLodging) {
+          throw new ValidationError(
+            "Only members who need a place can accept an offer",
+          );
+        }
+        const guestCount = (host["guestCount"] as number | undefined) ?? 0;
+        if (guests.size >= guestCount) {
+          throw new ValidationError("This offer is full");
+        }
+        tx.set(lodgingRef.doc(uid), {
+          sharingWithUid: hostUid,
+          status: LodgingStatus.SharingWith,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        // Writing the host doc makes two guests accepting at once conflict on a
+        // document both transactions read, so only one can take the last bed.
+        tx.update(lodgingRef.doc(hostUid), {
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        return false;
+      }
+
+      // A guest can always leave the host they're staying with, even after the
+      // host has since edited their invitation list.
+      if (!isInvited && !isStayingWithHost) {
         throw new NotFoundError("Offer not found");
       }
-      if (ownDoc.data()?.["status"] !== LodgingStatus.NeedLodging) {
-        throw new ValidationError(
-          "Only members who need a place can accept an offer",
-        );
+      if (hostDoc.exists) {
+        tx.update(lodgingRef.doc(hostUid), {
+          invitedUids: FieldValue.arrayRemove(uid),
+          updatedAt: FieldValue.serverTimestamp(),
+        });
       }
-      const guestCount = (host["guestCount"] as number | undefined) ?? 0;
-      if (guests.size >= guestCount) {
-        throw new ValidationError("This offer is full");
+      if (isStayingWithHost) {
+        tx.set(lodgingRef.doc(uid), {
+          status: LodgingStatus.NeedLodging,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
       }
-      tx.set(lodgingRef.doc(uid), {
-        sharingWithUid: hostUid,
-        status: LodgingStatus.SharingWith,
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-      // Writing the host doc makes two guests accepting at once conflict on a
-      // document both transactions read, so only one can take the last bed.
-      tx.update(lodgingRef.doc(hostUid), {
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-      return;
-    }
-
-    // A guest can always leave the host they're staying with, even after the
-    // host has since edited their invitation list.
-    if (!isInvited && !isStayingWithHost) {
-      throw new NotFoundError("Offer not found");
-    }
-    if (hostDoc.exists) {
-      tx.update(lodgingRef.doc(hostUid), {
-        invitedUids: FieldValue.arrayRemove(uid),
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-    }
-    if (isStayingWithHost) {
-      tx.set(lodgingRef.doc(uid), {
-        status: LodgingStatus.NeedLodging,
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-    }
-  });
+      return isStayingWithHost;
+    },
+  );
   await recomputeLodgingGapCount(tripRef, stopRef);
+  await notifyLodgingChange(
+    tripId,
+    stopRef,
+    uid,
+    [hostUid],
+    accept
+      ? LODGING_NOTIFICATION_TITLES.accepted
+      : wasStayingWithHost
+        ? LODGING_NOTIFICATION_TITLES.left
+        : LODGING_NOTIFICATION_TITLES.declined,
+  );
 }

@@ -76,7 +76,8 @@ function OfferRow({ offer, onAccept, onDecline }: OfferRowProps) {
       </div>
       <p className="text-sm text-zinc-500 dark:text-zinc-400">
         {offer.offerLabel}
-        {offer.bedCount !== undefined && ` · ${COPY.bedsLabel(offer.bedCount)}`}
+        {offer.bedCount !== undefined &&
+          ` · ${COPY.freeBedsLabel(offer.bedCount)}`}
       </p>
       <div className="flex gap-2">
         <Button

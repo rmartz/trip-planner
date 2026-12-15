@@ -36,6 +36,7 @@ describe("getLodgingForStop", () => {
   const stopGet = vi.fn();
   const ownDocGet = vi.fn();
   const invitedQueryGet = vi.fn();
+  const guestsQueryGet = vi.fn();
   const firstWhere = vi.fn();
   const secondWhere = vi.fn();
   const tripCollection = vi.fn();
@@ -49,7 +50,10 @@ describe("getLodgingForStop", () => {
       mockDb as unknown as ReturnType<typeof getAdminFirestore>,
     );
 
-    firstWhere.mockReturnValue({ where: secondWhere });
+    // The invited-hosts query chains a second where(); the guests-sharing
+    // query (for free beds) reads straight after the first.
+    firstWhere.mockReturnValue({ get: guestsQueryGet, where: secondWhere });
+    guestsQueryGet.mockResolvedValue({ docs: [] });
     secondWhere.mockReturnValue({ get: invitedQueryGet });
 
     const lodgingCollection = {
@@ -150,6 +154,36 @@ describe("getLodgingForStop", () => {
       "array-contains",
       "uid-viewer",
     );
+  });
+
+  it("gives each inviting host's free beds, net of guests already sharing", async () => {
+    memberGet.mockResolvedValue({ exists: true });
+    stopGet.mockResolvedValue({ exists: true });
+    ownDocGet.mockResolvedValue({ exists: true, data: () => ({}) });
+    vi.mocked(firebaseToLodging)
+      .mockReturnValueOnce(
+        makeRecord({ uid: "uid-viewer", status: LodgingStatus.NeedLodging }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({
+          guestCount: 3,
+          status: LodgingStatus.SecuredCapacity,
+          uid: "uid-host",
+        }),
+      );
+    invitedQueryGet.mockResolvedValue({
+      docs: [{ id: "uid-host", data: () => ({}) }],
+    } satisfies MockQuerySnapshot);
+    guestsQueryGet.mockResolvedValue({
+      docs: [
+        { id: "uid-a", data: () => ({ sharingWithUid: "uid-host" }) },
+        { id: "uid-b", data: () => ({ sharingWithUid: "uid-other" }) },
+      ],
+    } satisfies MockQuerySnapshot);
+
+    const records = await getLodgingForStop("uid-viewer", "trip-1", "stop-1");
+
+    expect(records[1]?.freeBedCount).toBe(2);
   });
 
   it("returns own record and the host's record when sharing with a host", async () => {

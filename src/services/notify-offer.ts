@@ -58,6 +58,24 @@ export async function writeNotificationsForLodgingOffer(
 }
 
 /**
+ * Writes a lodging notification with the given title for each recipient, for
+ * answers to an offer (accept, decline, leave) and a host who stops hosting.
+ * It shares the lodging-offer type, so it links to the lodging view.
+ */
+export async function writeNotificationsForLodgingUpdate(
+  tripId: string,
+  title: string,
+  recipientUids: string[],
+): Promise<void> {
+  await writeOfferNotifications(
+    tripId,
+    title,
+    recipientUids,
+    NotificationType.LodgingOffer,
+  );
+}
+
+/**
  * Writes a transport-offer notification for each guest a driver has newly
  * surfaced their seat availability to, incrementing each guest's unread count.
  * The notification links to the trip's transport logistics view.

@@ -106,10 +106,31 @@ export async function getLodgingForStop(
     .where("status", "==", LodgingStatus.SecuredCapacity)
     .where("invitedUids", "array-contains", uid)
     .get();
+  if (invitedSnapshot.docs.length === 0) {
+    return [ownRecord];
+  }
 
-  const invitedRecords = invitedSnapshot.docs.map((doc) =>
-    firebaseToLodging(doc.id, stopId, doc.data()),
-  );
+  const guestsSnapshot = await lodgingRef
+    .where("status", "==", LodgingStatus.SharingWith)
+    .get();
+  const guestsByHost = new Map<string, number>();
+  for (const doc of guestsSnapshot.docs) {
+    const hostUid = doc.data()["sharingWithUid"] as string | undefined;
+    if (hostUid !== undefined) {
+      guestsByHost.set(hostUid, (guestsByHost.get(hostUid) ?? 0) + 1);
+    }
+  }
+
+  const invitedRecords = invitedSnapshot.docs.map((doc) => {
+    const host = firebaseToLodging(doc.id, stopId, doc.data());
+    return {
+      ...host,
+      freeBedCount: Math.max(
+        0,
+        (host.guestCount ?? 0) - (guestsByHost.get(host.uid) ?? 0),
+      ),
+    };
+  });
 
   return [ownRecord, ...invitedRecords];
 }

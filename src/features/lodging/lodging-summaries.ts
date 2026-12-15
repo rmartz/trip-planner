@@ -38,16 +38,20 @@ export function makeGuestStopSummary(
     offers: records
       .filter((record) => record.uid !== currentUid)
       .filter((record) => record.status === LodgingStatus.SecuredCapacity)
-      .map((host) => ({
-        bedCount: host.guestCount,
-        hostName: namesByUid.get(host.uid) ?? host.uid,
-        offerId: host.uid,
-        offerLabel: stop.name,
-        status:
-          own?.sharingWithUid === host.uid
+      .map((host) => {
+        const accepted = own?.sharingWithUid === host.uid;
+        return {
+          // Pending offers show the beds still free; the server's "offer is
+          // full" check stays the real guard.
+          bedCount: accepted ? undefined : host.freeBedCount,
+          hostName: namesByUid.get(host.uid) ?? host.uid,
+          offerId: host.uid,
+          offerLabel: stop.name,
+          status: accepted
             ? LodgingGuestOfferStatus.Accepted
             : LodgingGuestOfferStatus.Pending,
-      })),
+        };
+      }),
     sortedOwnLodging: own !== undefined && HAS_OWN_PLACE.includes(own.status),
     stop,
   };
