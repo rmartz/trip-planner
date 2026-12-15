@@ -123,7 +123,7 @@ describe("TripOverviewPageView — section navigation", () => {
     expect(link.getAttribute("href")).toBe("/trips/trip-1/destinations");
   });
 
-  it("does not link to the hidden availability sub-route", () => {
+  it("does not link to the removed availability page", () => {
     const { container } = render(
       <TripOverviewPageView
         trip={makeTrip({ tripId: "trip-1" })}

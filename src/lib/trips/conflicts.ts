@@ -79,8 +79,9 @@ export function getConflictSourcesForDate(
  * personal day-off ranges, returns the Set of date keys ("YYYY-MM-DD") that
  * have at least one conflict.
  *
- * Used by the ScreenAvailability grid to overlay conflict markers only for
- * the viewing Planner's personal data.
+ * Overlays conflict markers for only the viewing Planner's personal data. Its
+ * caller, the Availability grid, was removed for the MVP (#752); the date poll
+ * (#626) may reuse it.
  */
 export function getConflictDateKeys(
   windowStart: Date,

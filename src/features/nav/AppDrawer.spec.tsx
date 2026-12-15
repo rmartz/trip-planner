@@ -166,6 +166,21 @@ describe("AppDrawer trip scope renders trip navigation", () => {
     );
     expect(screen.getByText("Japan Trip")).toBeDefined();
   });
+
+  it("does not link to the removed availability page", () => {
+    const { container } = render(
+      <AppDrawerView
+        scope="trip"
+        userEmail="user@example.com"
+        activeTrip={makeTrip({ tripId: "trip-1" })}
+        otherTrips={[]}
+        onSignOut={vi.fn()}
+      />,
+    );
+    expect(
+      container.querySelector('a[href="/trips/trip-1/availability"]'),
+    ).toBeNull();
+  });
 });
 
 describe("AppDrawer trip scope renders the active trip phase pill", () => {

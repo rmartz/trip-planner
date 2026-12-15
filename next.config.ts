@@ -18,9 +18,9 @@ const nextConfig: NextConfig = {
   // test-user menu as dead code.
   env: { DEBUG_USER_MENU: String(isDebugUserMenuInBuild()) },
   reactCompiler: true,
-  // The trip Availability page is hidden for the MVP; member arrival and
-  // departure dates replace it. Its code and data stay for the date poll in
-  // the Group Decisions epic, so this redirect is temporary (not 308).
+  // The trip Availability UI was removed for the MVP; member arrival and
+  // departure dates replace it. A date-poll page (#626) may take the path
+  // later, so this redirect is temporary (not 308).
   // See docs/systems/trip-availability.md.
   redirects: () =>
     Promise.resolve([

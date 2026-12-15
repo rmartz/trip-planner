@@ -18,9 +18,9 @@ timestamp: 2026-06-18
   notifications, free beds, Planner demand and supply, and the lodging gap
   count.
 - **2026-12-14** — Added the
-  [Trip Availability (Hidden for the MVP)](systems/trip-availability.md) System
-  page: the Availability page is hidden and redirected to the trip page, and
-  its code and data are kept for the date poll. (#752)
+  [Trip Availability (Removed for the MVP)](systems/trip-availability.md) System
+  page: the Availability UI is removed and its path redirects to the trip page.
+  The API, service and data are kept for the date poll (#626). (#752)
 - **2026-12-14** — Noted in
   [memberUids Fan-Out Invariant](systems/member-uids-fan-out.md) that polls and
   activities don't carry `memberUids`. [Trip Polls and Activity
