@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
+import { DECLINE_ACCEPTED_OFFER_CONFIRM_COPY } from "./DeclineAcceptedOfferConfirmView.copy";
 import {
   LodgingGuestOfferStatus,
   LodgingGuestOverviewView,
   type LodgingGuestStopSummary,
 } from "./LodgingGuestOverviewView";
+import { LODGING_GUEST_OVERVIEW_COPY } from "./LodgingGuestOverviewView.copy";
 import type { Stop } from "@/lib/types/trip";
 
 function makeStop(overrides: Partial<Stop> = {}): Stop {
@@ -79,6 +81,21 @@ export const GuestSortedOwn: Story = {
 export const NoStops: Story = {
   args: {
     stops: [],
+  },
+};
+
+export const ConfirmingDeclineOfAcceptedOffer: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: LODGING_GUEST_OVERVIEW_COPY.declineOfferAriaLabel("Bob"),
+      }),
+    );
+    await expect(
+      canvas.getByRole("alertdialog", {
+        name: DECLINE_ACCEPTED_OFFER_CONFIRM_COPY.title,
+      }),
+    ).toBeVisible();
   },
 };
 

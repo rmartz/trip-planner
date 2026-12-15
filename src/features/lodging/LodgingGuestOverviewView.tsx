@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Stop } from "@/lib/types/trip";
+import { DeclineAcceptedOfferConfirmView } from "./DeclineAcceptedOfferConfirmView";
 import { LODGING_GUEST_OVERVIEW_COPY } from "./LodgingGuestOverviewView.copy";
 
 const COPY = LODGING_GUEST_OVERVIEW_COPY;
@@ -55,12 +57,22 @@ function offerStatusPill(status: LodgingGuestOfferStatus): {
 }
 
 interface OfferRowProps {
+  confirmingDecline: boolean;
   offer: LodgingGuestOffer;
   onAccept: () => void;
+  onCancelDecline: () => void;
+  onConfirmDecline: () => void;
   onDecline: () => void;
 }
 
-function OfferRow({ offer, onAccept, onDecline }: OfferRowProps) {
+function OfferRow({
+  confirmingDecline,
+  offer,
+  onAccept,
+  onCancelDecline,
+  onConfirmDecline,
+  onDecline,
+}: OfferRowProps) {
   const pill = offerStatusPill(offer.status);
   return (
     <li
@@ -107,19 +119,30 @@ function OfferRow({ offer, onAccept, onDecline }: OfferRowProps) {
           {COPY.declineOfferButton}
         </Button>
       </div>
+      {confirmingDecline && (
+        <DeclineAcceptedOfferConfirmView
+          hostName={offer.hostName}
+          onCancel={onCancelDecline}
+          onConfirm={onConfirmDecline}
+        />
+      )}
     </li>
   );
 }
 
 interface StopSectionProps {
+  confirmingOfferId: string | undefined;
   onAcceptOffer: (stopId: string, offerId: string) => void;
+  onConfirmingOfferChange: (offerId: string | undefined) => void;
   onDeclineOffer: (stopId: string, offerId: string) => void;
   onToggleSortedOwn: (stopId: string, sortedOwn: boolean) => void;
   summary: LodgingGuestStopSummary;
 }
 
 function StopSection({
+  confirmingOfferId,
   onAcceptOffer,
+  onConfirmingOfferChange,
   onDeclineOffer,
   onToggleSortedOwn,
   summary,
@@ -144,11 +167,25 @@ function StopSection({
           {offers.map((offer) => (
             <OfferRow
               key={offer.offerId}
+              confirmingDecline={
+                confirmingOfferId === `${stop.stopId}/${offer.offerId}`
+              }
               offer={offer}
               onAccept={() => {
                 onAcceptOffer(stop.stopId, offer.offerId);
               }}
+              onCancelDecline={() => {
+                onConfirmingOfferChange(undefined);
+              }}
+              onConfirmDecline={() => {
+                onConfirmingOfferChange(undefined);
+                onDeclineOffer(stop.stopId, offer.offerId);
+              }}
               onDecline={() => {
+                if (offer.status === LodgingGuestOfferStatus.Accepted) {
+                  onConfirmingOfferChange(`${stop.stopId}/${offer.offerId}`);
+                  return;
+                }
                 onDeclineOffer(stop.stopId, offer.offerId);
               }}
             />
@@ -176,6 +213,9 @@ export function LodgingGuestOverviewView({
   onToggleSortedOwn,
   stops,
 }: LodgingGuestOverviewViewProps) {
+  const [confirmingOfferId, setConfirmingOfferId] = useState<
+    string | undefined
+  >();
   return (
     <div className="flex flex-col gap-4 p-4">
       <header className="flex flex-col gap-0.5">
@@ -198,7 +238,9 @@ export function LodgingGuestOverviewView({
             <StopSection
               key={summary.stop.stopId}
               summary={summary}
+              confirmingOfferId={confirmingOfferId}
               onAcceptOffer={onAcceptOffer}
+              onConfirmingOfferChange={setConfirmingOfferId}
               onDeclineOffer={onDeclineOffer}
               onToggleSortedOwn={onToggleSortedOwn}
             />
