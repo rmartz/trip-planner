@@ -123,18 +123,17 @@ describe("TripOverviewPageView — section navigation", () => {
     expect(link.getAttribute("href")).toBe("/trips/trip-1/destinations");
   });
 
-  it("renders a link to the availability sub-route", () => {
-    render(
+  it("does not link to the hidden availability sub-route", () => {
+    const { container } = render(
       <TripOverviewPageView
         trip={makeTrip({ tripId: "trip-1" })}
         isLoading={false}
         isError={false}
       />,
     );
-    const link = screen.getByRole("link", {
-      name: TRIP_OVERVIEW_PAGE_COPY.sectionAvailability,
-    });
-    expect(link.getAttribute("href")).toBe("/trips/trip-1/availability");
+    expect(
+      container.querySelector('a[href="/trips/trip-1/availability"]'),
+    ).toBeNull();
   });
 
   it("renders a link to the existing members sub-route", () => {
@@ -183,7 +182,7 @@ describe("TripOverviewPageView — section navigation", () => {
     ).toEqual([]);
   });
 
-  it("renders links for all 10 sub-sections", () => {
+  it("renders links for all 9 sub-sections", () => {
     const { container } = render(
       <TripOverviewPageView
         trip={makeTrip({ tripId: "trip-1" })}
@@ -193,7 +192,7 @@ describe("TripOverviewPageView — section navigation", () => {
     );
     const nav = container.querySelector("[data-testid=trip-overview-sections]");
     const links = within(nav as HTMLElement).getAllByRole("link");
-    expect(links.length).toBe(10);
+    expect(links.length).toBe(9);
   });
 
   it("does not render section navigation when loading", () => {
