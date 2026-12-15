@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 // is Turbopack's middleware external-module loader — which does NOT use Node
 // 24's native require(ESM) support, so the Node-runtime proxy (src/proxy.ts)
 // crashed on every request. We pin jose to the last CJS-capable major (5.x)
-// via pnpm.overrides in package.json.
+// via `overrides` in pnpm-workspace.yaml.
 //
 // This test loads the exact failing module in a child Node process with
 // require(ESM) DISABLED (--no-experimental-require-module), faithfully
