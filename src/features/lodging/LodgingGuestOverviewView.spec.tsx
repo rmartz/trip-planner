@@ -235,6 +235,22 @@ describe("LodgingGuestOverviewView — offers", () => {
     );
   });
 
+  it("offers no Accept button on a full offer", () => {
+    render(
+      <LodgingGuestOverviewView
+        stops={[makeStopSummary({ offers: [makeOffer({ bedCount: 0 })] })]}
+        onAcceptOffer={vi.fn()}
+        onDeclineOffer={vi.fn()}
+        onToggleSortedOwn={vi.fn()}
+      />,
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: LODGING_GUEST_OVERVIEW_COPY.acceptOfferAriaLabel("Alice"),
+      }),
+    ).toBeNull();
+  });
+
   it("offers no Accept button on the offer already accepted", () => {
     render(
       <LodgingGuestOverviewView

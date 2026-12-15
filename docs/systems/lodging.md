@@ -49,14 +49,13 @@ requests (400); other errors surface as 500.
   host, returns them to `NeedLodging`. A guest can always leave the host
   they're staying with, even after the host edited their invitation list.
   The host is notified of an accept, a decline or a guest leaving.
+- `PUT …/members/{memberId}/lodging-status` lets a Planner mark a non-account
+  member as sorted (`SecuredPrivate`) or not (`NeedLodging`).
 
 Answer and stop-hosting notifications reuse the `LodgingOffer` type (so they
 link to the lodging page) with a title naming who acted
 (`src/services/lodging-notifications.ts`). They are sent after the write
 commits; a failed send is logged and never fails the write.
-
-- `PUT …/members/{memberId}/lodging-status` lets a Planner mark a non-account
-  member as sorted (`SecuredPrivate`) or not (`NeedLodging`).
 
 ## Reads
 

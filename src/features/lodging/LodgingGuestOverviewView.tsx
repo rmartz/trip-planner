@@ -13,6 +13,7 @@ export enum LodgingGuestOfferStatus {
 }
 
 export interface LodgingGuestOffer {
+  /** The host's free beds; 0 means the offer is full. */
   bedCount?: number;
   hostName: string;
   offerId: string;
@@ -80,17 +81,18 @@ function OfferRow({ offer, onAccept, onDecline }: OfferRowProps) {
           ` · ${COPY.freeBedsLabel(offer.bedCount)}`}
       </p>
       <div className="flex gap-2">
-        {offer.status !== LodgingGuestOfferStatus.Accepted && (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            aria-label={COPY.acceptOfferAriaLabel(offer.hostName)}
-            onClick={onAccept}
-          >
-            {COPY.acceptOfferButton}
-          </Button>
-        )}
+        {offer.status !== LodgingGuestOfferStatus.Accepted &&
+          offer.bedCount !== 0 && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              aria-label={COPY.acceptOfferAriaLabel(offer.hostName)}
+              onClick={onAccept}
+            >
+              {COPY.acceptOfferButton}
+            </Button>
+          )}
         <Button
           type="button"
           size="sm"

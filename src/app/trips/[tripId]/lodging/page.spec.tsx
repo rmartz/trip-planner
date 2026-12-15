@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LodgingStatus } from "@/lib/types/lodging";
 import { type Stop, TripRole } from "@/lib/types/trip";
@@ -43,6 +43,7 @@ vi.mock("@tanstack/react-query", async () => {
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useStops } from "@/hooks/use-stops";
+import { LODGING_PAGE_COPY } from "./copy";
 import LodgingPage from "./page";
 
 afterEach(() => {
@@ -60,11 +61,14 @@ const STOP: Stop = {
   tripId: "trip-1",
 };
 
-function setup(uid: string, records: unknown[], role = TripRole.Guest) {
+function setup(
+  uid: string,
+  records: unknown[],
+  role = TripRole.Guest,
+  stopsQuery: Record<string, unknown> = { data: { role, stops: [STOP] } },
+) {
   vi.mocked(useAuth).mockReturnValue({ user: { uid } } as never);
-  vi.mocked(useStops).mockReturnValue({
-    data: { role, stops: [STOP] },
-  } as never);
+  vi.mocked(useStops).mockReturnValue(stopsQuery as never);
   vi.mocked(useQuery).mockImplementation(((options: {
     queryKey: readonly unknown[];
   }) => {
@@ -117,5 +121,48 @@ describe("LodgingPage", () => {
   it("gives Guests no planner summary", () => {
     setup("uid-guest", []);
     expect(lastViewProps()["plannerSummary"]).toBeUndefined();
+  });
+
+  it("shows loading while the stop is loading", () => {
+    setup("uid-guest", [], TripRole.Guest, { isPending: true });
+    expect(screen.getByText(LODGING_PAGE_COPY.loading)).toBeDefined();
+  });
+
+  it("shows the load error when the trip has no stop", () => {
+    setup("uid-guest", [], TripRole.Guest, {
+      data: { role: TripRole.Guest, stops: [] },
+    });
+    expect(screen.getByRole("alert").textContent).toBe(
+      LODGING_PAGE_COPY.loadFailed,
+    );
+  });
+
+  it("shows the load error when the stop lookup fails", () => {
+    setup("uid-guest", [], TripRole.Guest, { isError: true });
+    expect(screen.getByRole("alert").textContent).toBe(
+      LODGING_PAGE_COPY.loadFailed,
+    );
+  });
+
+  it("refuses to un-host through the sorted-own toggle", () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    setup("uid-host", [
+      {
+        guestCount: 2,
+        status: LodgingStatus.SecuredCapacity,
+        stopId: "stop-1",
+        uid: "uid-host",
+        updatedAt: new Date(),
+      },
+    ]);
+    act(() => {
+      (lastViewProps()["onToggleSortedOwn"] as (sorted: boolean) => void)(
+        false,
+      );
+    });
+    expect(lastViewProps()["actionError"]).toBe(
+      LODGING_PAGE_COPY.stopHostingViaCard,
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
