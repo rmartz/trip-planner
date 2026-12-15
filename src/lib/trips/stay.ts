@@ -41,14 +41,22 @@ export function resolveStay(
 
 /**
  * Nights the member spends at the destination: the days between arrival and
- * departure. Used for the usage-share lodging split (#682).
+ * departure, clamped to the trip. A same-day visit is 0 nights, so a usage
+ * share split (#682) must handle every member weighing 0.
  */
 export function countStayNights(stay: MemberStay, range: TripDayRange): number {
   const { arrivalDate, departureDate } = resolveStay(stay, range);
-  return Math.max(
-    0,
-    dateKeyToUtcDays(departureDate) - dateKeyToUtcDays(arrivalDate),
+  // Clamp to the trip so dates stored before the trip shrank never count
+  // nights outside it.
+  const start = Math.max(
+    dateKeyToUtcDays(arrivalDate),
+    dateKeyToUtcDays(range.startDate),
   );
+  const end = Math.min(
+    dateKeyToUtcDays(departureDate),
+    dateKeyToUtcDays(range.endDate),
+  );
+  return Math.max(0, end - start);
 }
 
 export type StayValidationError =

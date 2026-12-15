@@ -8,6 +8,7 @@ vi.mock("@/services/expenses", () => ({
 vi.mock("@/services/trips", () => ({
   getTripMemberRole: vi.fn(),
   getTripMemberUids: vi.fn(),
+  getTripParticipantIds: vi.fn(),
 }));
 
 import { getExpensesForTrip } from "@/services/expenses";

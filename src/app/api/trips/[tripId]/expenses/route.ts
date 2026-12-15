@@ -1,6 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { addExpense, getExpensesForTrip } from "@/services/expenses";
-import { getTripMemberRole, getTripMemberUids } from "@/services/trips";
+import {
+  getTripMemberRole,
+  getTripMemberUids,
+  getTripParticipantIds,
+} from "@/services/trips";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 import {
   type ExpenseLinkedEntityType,
@@ -140,7 +144,13 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     );
   }
 
-  const tripMemberUids = new Set(await getTripMemberUids(tripId));
+  const [memberUidList, participantIdList] = await Promise.all([
+    getTripMemberUids(tripId),
+    getTripParticipantIds(tripId),
+  ]);
+  const tripMemberUids = new Set(memberUidList);
+  // Non-account members can share an expense but cannot be the payer.
+  const participantIds = new Set(participantIdList);
   if (!tripMemberUids.has(body.payerUid)) {
     return NextResponse.json(
       { error: "payerUid must be a trip member" },
@@ -150,7 +160,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
   if (
     !body.participantUids.every((participantUid) =>
-      tripMemberUids.has(participantUid),
+      participantIds.has(participantUid),
     )
   ) {
     return NextResponse.json(

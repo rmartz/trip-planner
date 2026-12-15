@@ -59,15 +59,18 @@ export function MemberStayEditor({
     }
   }
 
-  // Dates equal to the trip's boundaries are stored as absent, so a member
-  // who picks the full range is "whole trip" and follows later date changes.
+  // Dates equal to the trip's boundaries (or cleared inputs) are stored as
+  // absent, so a member who picks the full range is "whole trip" and follows
+  // later date changes.
   const draftStay: MemberStay = {
-    ...(draft.arrivalDate !== range.startDate && {
-      arrivalDate: draft.arrivalDate,
-    }),
-    ...(draft.departureDate !== range.endDate && {
-      departureDate: draft.departureDate,
-    }),
+    ...(draft.arrivalDate !== "" &&
+      draft.arrivalDate !== range.startDate && {
+        arrivalDate: draft.arrivalDate,
+      }),
+    ...(draft.departureDate !== "" &&
+      draft.departureDate !== range.endDate && {
+        departureDate: draft.departureDate,
+      }),
   };
 
   return isEditing ? (
