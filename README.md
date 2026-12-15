@@ -25,7 +25,8 @@ A template repository for building Next.js applications with Firebase, deployed 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) v26
-- [pnpm](https://pnpm.io/) v10+
+- [pnpm](https://pnpm.io/) v12+ (pnpm 10 fails here: it can't switch itself to the
+  pinned pnpm 12)
 - Java 21+ for the Firebase emulators (for example `brew install openjdk@21`)
 
 ### Run Locally
