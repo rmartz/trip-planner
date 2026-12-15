@@ -35,8 +35,10 @@ arrival and departure dates on the Members page instead (#695); see
   grid (`TripAvailabilityGridView`, `use-date-range-drag`), the group heatmap
   (`ScreenAvailabilityView`), the list of who hasn't answered
   (`AvailabilityResponsesView`), the hooks and helpers only they used
-  (`use-trip-availability`, `src/features/trips/availability.ts`), and their
-  stories and tests. The overview and app drawer no longer link to the page.
+  (`use-trip-availability`, `src/features/trips/availability.ts`,
+  `src/lib/trips/conflicts.ts`, which marked grid days that clash with a
+  member's other trips and days off), and their stories and tests. The overview
+  and app drawer no longer link to the page.
 - **Redirected:** `next.config.ts` sends `/trips/:tripId/availability` to
   `/trips/:tripId` with a temporary redirect (307), so old links and bookmarks
   land on the trip page. It is not permanent because a date-poll page may take
@@ -46,9 +48,6 @@ arrival and departure dates on the Members page instead (#695); see
   Firestore schema, the stored data, and the seeded availability in the
   emulators. The date poll will likely reuse this data model. The route has no
   client caller until then.
-- **Kept, now unused:** `src/lib/trips/conflicts.ts`, which marked days that
-  clash with a member's other trips and days off. Only its tests call it now;
-  the date poll may reuse it.
 
 ## The date poll will enter dates differently
 
