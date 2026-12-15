@@ -1,6 +1,10 @@
 import type { Trip } from "@/lib/types/trip";
 import type { UnavailableRange } from "@/lib/types/unavailable-range";
 
+// Only tests call this module now: its caller, the trip Availability grid, was
+// removed for the MVP (#752). It is kept for the date poll (#626); see
+// docs/systems/trip-availability.md.
+
 /** Returns a Date stripped to midnight local time for day-boundary comparisons. */
 function toDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -79,9 +83,7 @@ export function getConflictSourcesForDate(
  * personal day-off ranges, returns the Set of date keys ("YYYY-MM-DD") that
  * have at least one conflict.
  *
- * Overlays conflict markers for only the viewing Planner's personal data. Its
- * caller, the Availability grid, was removed for the MVP (#752); the date poll
- * (#626) may reuse it.
+ * Overlays conflict markers for only the viewing Planner's personal data.
  */
 export function getConflictDateKeys(
   windowStart: Date,

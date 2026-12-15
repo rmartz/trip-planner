@@ -41,10 +41,14 @@ arrival and departure dates on the Members page instead (#695); see
   `/trips/:tripId` with a temporary redirect (307), so old links and bookmarks
   land on the trip page. It is not permanent because a date-poll page may take
   the path later.
-- **Kept:** the `PUT /api/trips/{tripId}/availability` route,
+- **Kept:** the `GET`/`PUT /api/trips/{tripId}/availability` route,
   `src/services/trip-availability.ts`, the `TripAvailability` types and
   Firestore schema, the stored data, and the seeded availability in the
-  emulators. The date poll will likely reuse this data model.
+  emulators. The date poll will likely reuse this data model. The route has no
+  client caller until then.
+- **Kept, now unused:** `src/lib/trips/conflicts.ts`, which marked days that
+  clash with a member's other trips and days off. Only its tests call it now;
+  the date poll may reuse it.
 
 ## The date poll will enter dates differently
 
