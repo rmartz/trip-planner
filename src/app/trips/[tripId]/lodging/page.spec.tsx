@@ -49,6 +49,7 @@ import LodgingPage from "./page";
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 
 const STOP: Stop = {
@@ -66,6 +67,7 @@ function setup(
   records: unknown[],
   role = TripRole.Guest,
   stopsQuery: Record<string, unknown> = { data: { role, stops: [STOP] } },
+  queryOverrides: Record<string, Record<string, unknown>> = {},
 ) {
   vi.mocked(useAuth).mockReturnValue({ user: { uid } } as never);
   vi.mocked(useStops).mockReturnValue(stopsQuery as never);
@@ -73,6 +75,9 @@ function setup(
     queryKey: readonly unknown[];
   }) => {
     const key = options.queryKey[0];
+    if (typeof key === "string" && key in queryOverrides) {
+      return queryOverrides[key];
+    }
     if (key === "lodging") return { data: records };
     if (key === "trip-members") {
       return { data: [{ displayName: "Sam", uid: "uid-host" }] };
@@ -138,10 +143,44 @@ describe("LodgingPage", () => {
   });
 
   it("shows the load error when the stop lookup fails", () => {
-    setup("uid-guest", [], TripRole.Guest, { isError: true });
+    // A refetch error keeps the cached stop, so only isError triggers this.
+    setup("uid-guest", [], TripRole.Guest, {
+      data: { role: TripRole.Guest, stops: [STOP] },
+      isError: true,
+    });
     expect(screen.getByRole("alert").textContent).toBe(
       LODGING_PAGE_COPY.loadFailed,
     );
+  });
+
+  it("shows loading while the lodging records load", () => {
+    setup("uid-guest", [], TripRole.Guest, undefined, {
+      lodging: { isPending: true },
+    });
+    expect(screen.getByText(LODGING_PAGE_COPY.loading)).toBeDefined();
+  });
+
+  it("shows the load error when the lodging records fail", () => {
+    setup("uid-guest", [], TripRole.Guest, undefined, {
+      lodging: { isError: true },
+    });
+    expect(screen.getByRole("alert").textContent).toBe(
+      LODGING_PAGE_COPY.loadFailed,
+    );
+  });
+
+  it("shows Planners loading while the overview loads", () => {
+    setup("uid-host", [], TripRole.Planner, undefined, {
+      "lodging-overview": { isPending: true },
+    });
+    expect(screen.getByText(LODGING_PAGE_COPY.loading)).toBeDefined();
+  });
+
+  it("ignores a failed overview for Guests", () => {
+    setup("uid-guest", [], TripRole.Guest, undefined, {
+      "lodging-overview": { isError: true },
+    });
+    expect(viewSpy).toHaveBeenCalled();
   });
 
   it("refuses to un-host through the sorted-own toggle", () => {
