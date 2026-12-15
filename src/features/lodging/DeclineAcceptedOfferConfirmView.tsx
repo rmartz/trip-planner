@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { DECLINE_ACCEPTED_OFFER_CONFIRM_COPY } from "./DeclineAcceptedOfferConfirmView.copy";
 
@@ -16,6 +17,10 @@ export function DeclineAcceptedOfferConfirmView({
   onCancel,
   onConfirm,
 }: DeclineAcceptedOfferConfirmViewProps) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    cancelRef.current?.focus();
+  }, []);
   return (
     <div
       role="alertdialog"
@@ -28,7 +33,13 @@ export function DeclineAcceptedOfferConfirmView({
         <Button type="button" size="sm" onClick={onConfirm}>
           {COPY.confirmButton}
         </Button>
-        <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+        <Button
+          ref={cancelRef}
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={onCancel}
+        >
           {COPY.cancelButton}
         </Button>
       </div>

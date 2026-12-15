@@ -216,6 +216,18 @@ export function LodgingGuestOverviewView({
   const [confirmingOfferId, setConfirmingOfferId] = useState<
     string | undefined
   >();
+  // A confirmation only makes sense while its offer is still accepted; drop
+  // it if a save or refetch changed the offer, so it can't reappear later.
+  const confirmingStillAccepted = stops.some(({ offers, stop }) =>
+    offers.some(
+      (offer) =>
+        `${stop.stopId}/${offer.offerId}` === confirmingOfferId &&
+        offer.status === LodgingGuestOfferStatus.Accepted,
+    ),
+  );
+  if (confirmingOfferId !== undefined && !confirmingStillAccepted) {
+    setConfirmingOfferId(undefined);
+  }
   return (
     <div className="flex flex-col gap-4 p-4">
       <header className="flex flex-col gap-0.5">
@@ -238,7 +250,9 @@ export function LodgingGuestOverviewView({
             <StopSection
               key={summary.stop.stopId}
               summary={summary}
-              confirmingOfferId={confirmingOfferId}
+              confirmingOfferId={
+                confirmingStillAccepted ? confirmingOfferId : undefined
+              }
               onAcceptOffer={onAcceptOffer}
               onConfirmingOfferChange={setConfirmingOfferId}
               onDeclineOffer={onDeclineOffer}

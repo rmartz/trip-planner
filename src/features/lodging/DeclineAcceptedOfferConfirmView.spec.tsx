@@ -19,6 +19,19 @@ describe("DeclineAcceptedOfferConfirmView", () => {
     ).toBeDefined();
   });
 
+  it("moves focus to the cancel button when it opens", () => {
+    render(
+      <DeclineAcceptedOfferConfirmView
+        hostName="Priya"
+        onCancel={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    );
+    expect(document.activeElement?.textContent).toBe(
+      DECLINE_ACCEPTED_OFFER_CONFIRM_COPY.cancelButton,
+    );
+  });
+
   it("calls onConfirm from the confirm button", () => {
     const onConfirm = vi.fn();
     render(

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
@@ -21,29 +22,58 @@ const STOP: Stop = {
   tripId: "trip-1",
 };
 
-function renderOffer(status: LodgingGuestOfferStatus) {
-  const offer: LodgingGuestOffer = {
+function makeOffer(status: LodgingGuestOfferStatus): LodgingGuestOffer {
+  return {
     bedCount: 2,
     hostName: "Priya",
     offerId: "offer-99",
     offerLabel: "Spare room",
     status,
   };
-  const onDeclineOffer = vi.fn();
-  render(
+}
+
+function renderView(status: LodgingGuestOfferStatus, onDeclineOffer = vi.fn()) {
+  return render(
     <LodgingGuestOverviewView
-      stops={[{ offers: [offer], sortedOwnLodging: false, stop: STOP }]}
+      stops={[
+        { offers: [makeOffer(status)], sortedOwnLodging: false, stop: STOP },
+      ]}
       onAcceptOffer={vi.fn()}
       onDeclineOffer={onDeclineOffer}
       onToggleSortedOwn={vi.fn()}
     />,
   );
+}
+
+function clickDecline() {
   fireEvent.click(
     screen.getByRole("button", {
       name: LODGING_GUEST_OVERVIEW_COPY.declineOfferAriaLabel("Priya"),
     }),
   );
+}
+
+function renderOffer(status: LodgingGuestOfferStatus) {
+  const onDeclineOffer = vi.fn();
+  renderView(status, onDeclineOffer);
+  clickDecline();
   return onDeclineOffer;
+}
+
+function rerenderWith(
+  rerender: (ui: ReactNode) => void,
+  status: LodgingGuestOfferStatus,
+) {
+  rerender(
+    <LodgingGuestOverviewView
+      stops={[
+        { offers: [makeOffer(status)], sortedOwnLodging: false, stop: STOP },
+      ]}
+      onAcceptOffer={vi.fn()}
+      onDeclineOffer={vi.fn()}
+      onToggleSortedOwn={vi.fn()}
+    />,
+  );
 }
 
 describe("LodgingGuestOverviewView — declining an accepted offer", () => {
@@ -88,6 +118,23 @@ describe("LodgingGuestOverviewView — declining an accepted offer", () => {
         name: DECLINE_ACCEPTED_OFFER_CONFIRM_COPY.cancelButton,
       }),
     );
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+});
+
+describe("LodgingGuestOverviewView — offer changes while confirming", () => {
+  it("closes the confirmation once the offer is no longer accepted", () => {
+    const { rerender } = renderView(LodgingGuestOfferStatus.Accepted);
+    clickDecline();
+    rerenderWith(rerender, LodgingGuestOfferStatus.Pending);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("does not reopen when the offer is accepted again", () => {
+    const { rerender } = renderView(LodgingGuestOfferStatus.Accepted);
+    clickDecline();
+    rerenderWith(rerender, LodgingGuestOfferStatus.Pending);
+    rerenderWith(rerender, LodgingGuestOfferStatus.Accepted);
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 });
