@@ -81,7 +81,9 @@ describe("MembersPageView — stay dates", () => {
         }),
       ],
     });
-    expect(screen.getByText(/2 nights$/)).toBeDefined();
+    expect(
+      screen.getByText(new RegExp(`${MEMBER_STAY_EDITOR_COPY.nights(2)}$`)),
+    ).toBeDefined();
   });
 
   it("lets a member edit their own dates", () => {

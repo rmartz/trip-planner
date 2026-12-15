@@ -78,7 +78,7 @@ export default function InvitePage({ params }: InvitePageProps) {
       } else if (result.alreadyMember) {
         setIsAlreadyMember(true);
       } else {
-        router.push(`/trips/${result.tripId}/structure`);
+        router.push(`/trips/${result.tripId}`);
       }
     } finally {
       setIsJoining(false);

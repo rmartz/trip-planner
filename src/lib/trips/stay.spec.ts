@@ -81,6 +81,12 @@ describe("validateStay", () => {
     );
   });
 
+  it("rejects a date that is not a real calendar day", () => {
+    expect(validateStay({ departureDate: "2027-06-31" }, RANGE)).toBe(
+      "invalid_date",
+    );
+  });
+
   it("rejects an arrival before the trip starts", () => {
     expect(validateStay({ arrivalDate: "2027-06-09" }, RANGE)).toBe(
       "outside_trip",

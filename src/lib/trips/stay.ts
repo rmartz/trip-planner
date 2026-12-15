@@ -19,8 +19,12 @@ export interface TripDayRange {
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+/** A "YYYY-MM-DD" key for a real calendar day (not, say, Feb 31). */
 export function isDateKey(value: unknown): value is string {
-  return typeof value === "string" && DATE_KEY_PATTERN.test(value);
+  if (typeof value !== "string" || !DATE_KEY_PATTERN.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1));
+  return date.toISOString().slice(0, 10) === value;
 }
 
 function dateKeyToUtcDays(key: string): number {

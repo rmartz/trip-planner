@@ -42,6 +42,11 @@ describe("PUT /api/trips/[tripId]/members/[memberId]/stay", () => {
     expect(response.status).toBe(400);
   });
 
+  it("returns 400 when the body is JSON null", async () => {
+    const response = await put("uid-1", null);
+    expect(response.status).toBe(400);
+  });
+
   it("passes the dates to the service", async () => {
     vi.mocked(setMemberStay).mockResolvedValue(undefined);
     await put("uid-1", {

@@ -85,7 +85,7 @@ describe("notifications page — marks an individual notification read on click"
 });
 
 describe("notifications page — navigates to the linked trip entity on click", () => {
-  it("pushes the trip archive route for a LegRemoved notification", async () => {
+  it("pushes the trip overview route for a LegRemoved notification", async () => {
     mockNotifications = [
       makeNotification({
         notificationId: "n-leg",
@@ -96,7 +96,7 @@ describe("notifications page — navigates to the linked trip entity on click", 
     ];
     await renderPage();
     fireEvent.click(screen.getByText("Leg removed"));
-    expect(mockPush).toHaveBeenCalledWith("/trips/trip-9/archive");
+    expect(mockPush).toHaveBeenCalledWith("/trips/trip-9");
   });
 
   it("pushes the trip overview route for a TripInvite notification", async () => {

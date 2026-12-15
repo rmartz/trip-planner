@@ -25,14 +25,20 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: { arrivalDate?: unknown; departureDate?: unknown };
+  let body: unknown;
   try {
-    body = (await request.json()) as typeof body;
+    body = await request.json();
   } catch {
     return NextResponse.json({ error: "Bad Request" }, { status: 400 });
   }
+  if (typeof body !== "object" || body === null) {
+    return NextResponse.json({ error: "Bad Request" }, { status: 400 });
+  }
 
-  const { arrivalDate, departureDate } = body;
+  const { arrivalDate, departureDate } = body as {
+    arrivalDate?: unknown;
+    departureDate?: unknown;
+  };
   if (!optionalString(arrivalDate) || !optionalString(departureDate)) {
     return NextResponse.json(
       { error: "arrivalDate and departureDate must be strings when set" },

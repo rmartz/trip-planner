@@ -36,14 +36,16 @@ function openEditor() {
 describe("MemberStayEditor", () => {
   it("summarizes a member with no dates as the whole trip", () => {
     renderEditor();
-    expect(screen.getByText(`${COPY.wholeTrip} · 5 nights`)).toBeDefined();
+    expect(
+      screen.getByText(`${COPY.wholeTrip} · ${COPY.nights(5)}`),
+    ).toBeDefined();
   });
 
   it("shows the night count for a partial stay", () => {
     renderEditor({
       stay: { arrivalDate: "2027-06-11", departureDate: "2027-06-13" },
     });
-    expect(screen.getByText(/2 nights$/)).toBeDefined();
+    expect(screen.getByText(new RegExp(`${COPY.nights(2)}$`))).toBeDefined();
   });
 
   it("hides the edit button when the viewer cannot edit", () => {

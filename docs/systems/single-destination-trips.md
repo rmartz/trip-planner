@@ -4,7 +4,7 @@ title: Single-Destination Trips and Member Stays
 description: How MVP trips keep the stop/leg data model while the UI treats each trip as one stop, and how optional per-member arrival and departure dates feed person-nights.
 resource: src/lib/trips/stay.ts
 tags: [trips, stops, members, lodging, expenses]
-timestamp: 2026-12-08
+timestamp: 2026-12-14
 ---
 
 # Single-Destination Trips and Member Stays
@@ -20,13 +20,16 @@ without a migration, but the UI treats a trip as having exactly one stop.
   name and dates and starts with the same `memberUids`, so the
   [memberUids fan-out invariant](member-uids-fan-out.md) holds from the first
   write.
-- Pages that hang data off a stop (lodging, schedules, expense pre-fill) call
-  `useTripStop(tripId)` from `@/features/trips` instead of showing a stop
-  picker. It returns the first stop by `order`, so older trips with several
-  stops still load and their data is not deleted.
+- `useTripStop(tripId)` from `@/features/trips` resolves the stop instead of
+  showing a stop picker. The expense pre-fill uses it today. The schedule
+  builder (`schedule/[stopId]/build`) is not linked yet and moves to it with
+  #681. Lodging lists every stop's section, which is one section for a
+  single-stop trip. It returns the first stop by `order`, so older trips with
+  several stops still load and their data is not deleted.
 - The structure page (`/trips/[tripId]/structure`) and leg archive
-  (`/trips/[tripId]/archive`) still exist but are not linked from the trip
-  overview or the drawer.
+  (`/trips/[tripId]/archive`) still exist but nothing links to them: not the
+  trip overview, the drawer, the invite join redirect (it opens the trip
+  overview) or the leg-removed notification (it also opens the overview).
 - The trip has no date-edit path today. If one is added, it must also update
   the stop's dates.
 
