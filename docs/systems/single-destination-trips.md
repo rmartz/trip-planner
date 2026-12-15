@@ -21,11 +21,16 @@ without a migration, but the UI treats a trip as having exactly one stop.
   [memberUids fan-out invariant](member-uids-fan-out.md) holds from the first
   write.
 - `useTripStop(tripId)` from `@/features/trips` resolves the stop instead of
-  showing a stop picker. The expense pre-fill uses it today. The schedule
-  builder (`schedule/[stopId]/build`) is not linked yet and moves to it with
-  #681. Lodging lists every stop's section, which is one section for a
-  single-stop trip. It returns the first stop by `order`, so older trips with
-  several stops still load and their data is not deleted.
+  showing a stop picker. The expense pre-fill uses it, and so does the
+  schedule builder at `/trips/[tripId]/schedule/build` (the older
+  `schedule/[stopId]/build` route still works). Nothing links to the builder
+  yet; #681 wires up the schedule page. Lodging lists every stop's section,
+  which is one section for a single-stop trip. `useTripStop` returns the first
+  stop by `order`, so older trips with several stops still load and their data is not
+  deleted.
+- Trips created before the single stop was added and never given one on the
+  structure page have no stop, so these pages show no stop-based content for
+  them. #698 gives them their stop.
 - The structure page (`/trips/[tripId]/structure`) and leg archive
   (`/trips/[tripId]/archive`) still exist but nothing links to them: not the
   trip overview, the drawer, the invite join redirect (it opens the trip
