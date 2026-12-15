@@ -5,7 +5,8 @@ Guidelines for contributing to projects built from this template.
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) v26
-- [pnpm](https://pnpm.io/) v10+
+- [pnpm](https://pnpm.io/) v12+ (pnpm 10 fails here: it can't switch itself to the
+  pinned pnpm 12)
 - Java 21+ (for the Firestore and Realtime Database emulators), for example
   `brew install openjdk@21`
 
@@ -22,7 +23,8 @@ pnpm emulators:seed         # terminal 2: load the sample trip
 pnpm dev
 ```
 
-Sign in at <http://localhost:3000/sign-in> as `alex@trip-planner.test` (a
+Open <http://localhost:3000> and pick a user from the **Viewing as…** menu, or sign
+in at <http://localhost:3000/sign-in> as `alex@trip-planner.test` (a
 planner) or `jordan@trip-planner.test` (a guest), password `password`. See
 [Local Firebase Emulators](docs/systems/local-emulators.md) for every seeded
 account and what the sample trip contains.

@@ -7,11 +7,21 @@ timestamp: 2026-06-18
 
 # Change Log
 
-- **2026-12-14** — Added how to switch between seeded users to
-  [Local Firebase Emulators](systems/local-emulators.md), and noted in
+- **2026-12-14** — Noted in
   [memberUids Fan-Out Invariant](systems/member-uids-fan-out.md) that polls and
   activities don't carry `memberUids`. [Trip Polls and Activity
   Votes](systems/trip-polls.md) now says how quick vote changes are ordered.
+- **2026-12-13** — Reworked [Debug Auth](systems/debug-auth.md) around the
+  "Viewing as…" menu, now on every page, on previews and against the emulators,
+  with side-by-side use and the fail-closed gates. Replaced the
+  `seed-test-profiles` Script page with [seed-staging](scripts/seed-staging.md),
+  which writes the emulators' cast and sample trip to staging. (#708)
+- **2026-12-13** — Added how to test alongside another worktree, switch users and
+  check trip dates across timezones to
+  [Local Firebase Emulators](systems/local-emulators.md). (#683)
+- **2026-12-13** — Added notes to
+  [Local Firebase Emulators](systems/local-emulators.md) on finding Java,
+  signing out before a reseed, and running a second set of emulators.
 - **2026-12-08** — Added the [Trip Polls and Activity Votes](systems/trip-polls.md)
   System page (#680) and noted the seeded activity poll and ballots in
   [Local Firebase Emulators](systems/local-emulators.md).

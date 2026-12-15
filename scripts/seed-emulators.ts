@@ -22,11 +22,10 @@ import {
   SEED_STOP_ID,
   SEED_TRIP_ID,
 } from "@/server/dev-seed";
+import { writeSeedDocs } from "./lib/write-seed-docs";
 
 // Explicit assignment (not ??=) so a stray real host in the shell can't redirect the seed.
 Object.assign(process.env, ADMIN_EMULATOR_ENV);
-
-const MAX_BATCH_WRITES = 499;
 
 async function resetEmulators(): Promise<void> {
   const firestore = `http://${ADMIN_EMULATOR_ENV.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${EMULATOR_PROJECT_ID}/databases/(default)/documents`;
@@ -80,13 +79,7 @@ async function main(): Promise<void> {
     ),
   );
 
-  for (let i = 0; i < seed.docs.length; i += MAX_BATCH_WRITES) {
-    const batch = db.batch();
-    for (const { path, data } of seed.docs.slice(i, i + MAX_BATCH_WRITES)) {
-      batch.set(db.doc(path), data);
-    }
-    await batch.commit();
-  }
+  await writeSeedDocs(db, seed.docs);
 
   await Promise.all(
     Object.entries(seed.unreadCounts).map(([uid, count]) =>
@@ -105,6 +98,7 @@ async function main(): Promise<void> {
       `  ${user.email.padEnd(28)} ${user.displayName} (${user.role})`,
     );
   }
+  console.log("Or pick a user from the “Viewing as…” menu on any page.");
   console.log(
     `Trip: http://localhost:3000/trips/${SEED_TRIP_ID} (stop ${SEED_STOP_ID})`,
   );

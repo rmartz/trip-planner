@@ -100,7 +100,7 @@ describe("AppHeader — notification bell navigation", () => {
         drawerProps={{
           scope: "user",
           userEmail: "user@example.com",
-          recentTrips: [],
+          upcomingTrips: [],
           onSignOut: vi.fn(),
         }}
       />,

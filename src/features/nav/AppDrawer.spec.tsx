@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AppDrawerView } from "./AppDrawerView";
 import { APP_DRAWER_COPY } from "./AppDrawer.copy";
 import { PHASE_PILL_COPY } from "@/features/trips/PhasePill.copy";
@@ -31,7 +31,7 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
@@ -43,7 +43,7 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
@@ -55,7 +55,7 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="traveler@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
@@ -67,24 +67,24 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
     expect(screen.getByText(APP_DRAWER_COPY.navTrips)).toBeDefined();
   });
 
-  it("renders recent trips section heading when trips exist", () => {
+  it("renders the upcoming trips section heading when trips exist", () => {
     render(
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[makeTrip()]}
+        upcomingTrips={[makeTrip()]}
         onSignOut={vi.fn()}
       />,
     );
     expect(
-      screen.getByText(APP_DRAWER_COPY.recentTripsSectionHeading),
+      screen.getByText(APP_DRAWER_COPY.upcomingTripsSectionHeading),
     ).toBeDefined();
   });
 
@@ -93,7 +93,7 @@ describe("AppDrawer user scope renders navigation sections", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[makeTrip({ name: "Tokyo Adventure" })]}
+        upcomingTrips={[makeTrip({ name: "Tokyo Adventure" })]}
         onSignOut={vi.fn()}
       />,
     );
@@ -208,10 +208,91 @@ describe("AppDrawer trip scope renders the active trip phase pill", () => {
       <AppDrawerView
         scope="user"
         userEmail="user@example.com"
-        recentTrips={[]}
+        upcomingTrips={[]}
         onSignOut={vi.fn()}
       />,
     );
     expect(screen.queryByText(PHASE_PILL_COPY[TripPhase.Planning])).toBeNull();
+  });
+});
+
+describe("AppDrawer user scope links home", () => {
+  it("renders a Home nav item pointing at /", () => {
+    render(
+      <AppDrawerView
+        scope="user"
+        userEmail="user@example.com"
+        upcomingTrips={[]}
+        onSignOut={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: new RegExp(APP_DRAWER_COPY.navHome) }),
+    ).toHaveProperty("pathname", "/");
+  });
+});
+
+describe("AppDrawer sign-out states", () => {
+  it("calls onSignOut when sign out is clicked", () => {
+    const onSignOut = vi.fn();
+    render(
+      <AppDrawerView
+        scope="user"
+        userEmail="user@example.com"
+        upcomingTrips={[]}
+        onSignOut={onSignOut}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: APP_DRAWER_COPY.signOut }),
+    );
+    expect(onSignOut).toHaveBeenCalledOnce();
+  });
+
+  it("disables the button and shows progress while signing out", () => {
+    render(
+      <AppDrawerView
+        scope="user"
+        userEmail="user@example.com"
+        upcomingTrips={[]}
+        isSigningOut
+        onSignOut={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: APP_DRAWER_COPY.signingOut }),
+    ).toHaveProperty("disabled", true);
+  });
+
+  it("shows an error message when sign-out failed", () => {
+    render(
+      <AppDrawerView
+        scope="user"
+        userEmail="user@example.com"
+        upcomingTrips={[]}
+        signOutFailed
+        onSignOut={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toBe(
+      APP_DRAWER_COPY.signOutError,
+    );
+  });
+});
+
+describe("AppDrawer reports navigation", () => {
+  it("calls onNavigate when a nav link is clicked", () => {
+    const onNavigate = vi.fn();
+    render(
+      <AppDrawerView
+        scope="user"
+        userEmail="user@example.com"
+        upcomingTrips={[]}
+        onNavigate={onNavigate}
+        onSignOut={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByText(APP_DRAWER_COPY.navHome));
+    expect(onNavigate).toHaveBeenCalledOnce();
   });
 });

@@ -1,93 +1,95 @@
 "use client";
 
-import { useRef } from "react";
+import { CheckIcon } from "lucide-react";
+import type { PointerEvent } from "react";
 import { toDateKey } from "@/lib/dates";
 import { TRIP_AVAILABILITY_GRID_COPY } from "./TripAvailabilityGridView.copy";
+import { useDateRangeDrag } from "./use-date-range-drag";
 
 /** Short day label: "Jun 10". */
 function toShortLabel(date: Date): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-/** Heat level label for data attribute and styling. */
-function heatLabel(count: number, total: number): "all" | "some" | "none" {
-  if (total === 0 || count === 0) return "none";
-  if (count >= total) return "all";
-  return "some";
-}
+// Marked dates also get a check mark and unmarked ones an outline, so the two
+// states do not rely on color.
+const MARKED_CLASSES = "bg-blue-500 text-white";
+const UNMARKED_CLASSES = "border border-zinc-500 dark:border-zinc-400";
 
-const HEAT_CLASSES: Record<"all" | "some" | "none", string> = {
-  all: "bg-emerald-500 dark:bg-emerald-400",
-  some: "bg-emerald-200 dark:bg-emerald-700",
-  none: "bg-zinc-100 dark:bg-zinc-800",
-};
-
-const MINE_RING = "ring-2 ring-blue-500 ring-inset";
+const LEGEND_ITEMS = [
+  { isMarked: true, label: TRIP_AVAILABILITY_GRID_COPY.legendMarked },
+  { isMarked: false, label: TRIP_AVAILABILITY_GRID_COPY.legendUnmarked },
+] as const;
 
 interface DateCellProps {
   date: Date;
   isMine: boolean;
-  heat: "all" | "some" | "none";
-  onDragStart: (key: string) => void;
-  onDragEnter: (key: string) => void;
-  onDragEnd: () => void;
-  onDragCancel: () => void;
+  onDragStart: (key: string, event: PointerEvent) => void;
+  onDragEnter: (key: string, event: PointerEvent) => void;
+  onToggle: (key: string) => void;
 }
 
 function DateCell({
   date,
   isMine,
-  heat,
   onDragStart,
   onDragEnter,
-  onDragEnd,
-  onDragCancel,
+  onToggle,
 }: DateCellProps) {
   const key = toDateKey(date);
   const label = toShortLabel(date);
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label={`Toggle availability for ${label}`}
+    <button
+      type="button"
+      aria-label={TRIP_AVAILABILITY_GRID_COPY.toggleCellLabel(label)}
       aria-pressed={isMine}
       data-testid={`avail-input-cell-${key}`}
       data-mine={isMine ? "true" : "false"}
-      data-heat={heat}
-      className="flex select-none flex-col items-center gap-0.5"
+      className="flex touch-none select-none flex-col items-center gap-0.5"
       onPointerDown={(e) => {
-        e.preventDefault();
-        onDragStart(key);
-      }}
-      onPointerEnter={() => {
-        onDragEnter(key);
-      }}
-      onPointerUp={() => {
-        onDragEnd();
-      }}
-      onPointerCancel={() => {
-        onDragCancel();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === " " || e.key === "Enter") {
-          e.preventDefault();
-          onDragStart(key);
-          onDragEnd();
+        // Touch pointers are implicitly captured by the pressed element, which
+        // can be inside the button; release it so dragging a finger across
+        // other cells fires pointerenter.
+        const pressed = e.target;
+        if (
+          pressed instanceof Element &&
+          pressed.hasPointerCapture(e.pointerId)
+        ) {
+          pressed.releasePointerCapture(e.pointerId);
         }
+        onDragStart(key, e);
+      }}
+      onPointerEnter={(e) => {
+        onDragEnter(key, e);
+      }}
+      onClick={(e) => {
+        // Mouse, touch and pen clicks were already handled as a tap or drag.
+        // The keyboard sends detail 0, and a screen reader in Firefox sends
+        // detail 1 with no pointer type.
+        const isVirtual =
+          e.detail === 0 ||
+          (e.nativeEvent instanceof PointerEvent &&
+            e.nativeEvent.pointerType === "");
+        if (isVirtual) onToggle(key);
       }}
     >
       <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
         {label}
       </span>
-      <div
+      <span
         className={[
-          "h-10 w-10 cursor-pointer rounded-sm",
-          HEAT_CLASSES[heat],
-          isMine ? MINE_RING : "",
+          "flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm",
+          isMine ? MARKED_CLASSES : UNMARKED_CLASSES,
         ].join(" ")}
-      />
-    </div>
+      >
+        {/* Pressing a marked date removes the icon mid-press, so it must not be
+            the press target. */}
+        {isMine && (
+          <CheckIcon aria-hidden className="pointer-events-none size-5" />
+        )}
+      </span>
+    </button>
   );
 }
 
@@ -96,62 +98,31 @@ export interface TripAvailabilityGridViewProps {
   dates: Date[];
   /** The current user's selected available dates (YYYY-MM-DD keys). */
   myAvailableDates: ReadonlySet<string>;
-  /** Map of YYYY-MM-DD → number of planners available on that date. */
-  memberCountByDate: Record<string, number>;
-  /** Total number of planners on the trip. */
-  plannerCount: number;
   isLoading: boolean;
-  /** Called with the array of date keys that were toggled. */
+  /**
+   * Called with every date key from the start to the end of a tap or drag. The
+   * date it started on comes first.
+   */
   onToggleDates: (dateKeys: string[]) => void;
 }
 
 export function TripAvailabilityGridView({
   dates,
   myAvailableDates,
-  memberCountByDate,
-  plannerCount,
   isLoading,
   onToggleDates,
 }: TripAvailabilityGridViewProps) {
-  const isDragging = useRef(false);
-  const draggedKeys = useRef<string[]>([]);
-
-  function handleDragStart(key: string) {
-    isDragging.current = true;
-    draggedKeys.current = [key];
-  }
-
-  function handleDragEnter(key: string) {
-    if (!isDragging.current) return;
-    if (!draggedKeys.current.includes(key)) {
-      draggedKeys.current = [...draggedKeys.current, key];
-    }
-  }
-
-  function handleDragEnd() {
-    if (!isDragging.current) return;
-    const keys = draggedKeys.current;
-    isDragging.current = false;
-    draggedKeys.current = [];
-    if (keys.length > 0) {
-      onToggleDates(keys);
-    }
-  }
-
-  function handleDragCancel() {
-    isDragging.current = false;
-    draggedKeys.current = [];
-  }
+  const { containerProps, handleDragEnter, handleDragStart, shownDates } =
+    useDateRangeDrag({
+      dateKeys: dates.map(toDateKey),
+      savedDates: myAvailableDates,
+      onDragEnd: onToggleDates,
+    });
 
   return (
-    <div
-      className="flex flex-col gap-4"
-      onPointerUp={handleDragEnd}
-      onPointerLeave={handleDragEnd}
-      onPointerCancel={handleDragCancel}
-    >
+    <div className="flex flex-col gap-4" {...containerProps}>
       {isLoading && (
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {TRIP_AVAILABILITY_GRID_COPY.loadingText}
         </p>
       )}
@@ -164,20 +135,36 @@ export function TripAvailabilityGridView({
           <div className="flex flex-wrap gap-2">
             {dates.map((date) => {
               const key = toDateKey(date);
-              const count = memberCountByDate[key] ?? 0;
               return (
                 <DateCell
                   key={key}
                   date={date}
-                  isMine={myAvailableDates.has(key)}
-                  heat={heatLabel(count, plannerCount)}
+                  isMine={shownDates.has(key)}
                   onDragStart={handleDragStart}
                   onDragEnter={handleDragEnter}
-                  onDragEnd={handleDragEnd}
-                  onDragCancel={handleDragCancel}
+                  onToggle={(toggledKey) => {
+                    onToggleDates([toggledKey]);
+                  }}
                 />
               );
             })}
+          </div>
+          <div className="flex flex-wrap gap-4">
+            {LEGEND_ITEMS.map(({ isMarked, label }) => (
+              <div key={label} className="flex items-center gap-1.5">
+                <div
+                  className={[
+                    "flex h-3 w-3 items-center justify-center rounded-sm",
+                    isMarked ? MARKED_CLASSES : UNMARKED_CLASSES,
+                  ].join(" ")}
+                >
+                  {isMarked && <CheckIcon aria-hidden className="size-2.5" />}
+                </div>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {label}
+                </span>
+              </div>
+            ))}
           </div>
         </>
       )}

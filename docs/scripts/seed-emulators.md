@@ -4,7 +4,7 @@ title: seed-emulators
 description: Wipes the local Firebase emulators and reseeds them with a sample group trip and sign-in accounts. Emulator-only by construction.
 resource: scripts/seed-emulators.ts
 tags: [firebase, emulators, seed, local-development]
-timestamp: 2026-12-07
+timestamp: 2026-12-13
 ---
 
 # seed-emulators.ts
@@ -19,7 +19,8 @@ Each run:
 1. Clears every Firestore document, every Auth account and the Realtime
    Database root through the emulators' REST endpoints, and fails with a hint
    if any emulator isn't running.
-2. Creates the seeded accounts in the Auth emulator with the password
+2. Creates the seeded accounts, the shared
+   [test users](../systems/debug-auth.md), in the Auth emulator with the password
    `password`.
 3. Writes the documents built by `buildSeed()` in `src/server/dev-seed/`.
 4. Writes the seeded unread counts to Realtime Database.

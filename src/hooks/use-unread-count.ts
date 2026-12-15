@@ -16,7 +16,11 @@ export function useUnreadCount(uid: string | undefined): number {
   useEffect(() => {
     if (uid === undefined) return;
 
-    const countRef = ref(getClientDatabase(), getUnreadCountPath(uid));
+    const database = getClientDatabase();
+    // Without a Realtime Database there is no live count, so show no badge.
+    if (database === undefined) return;
+
+    const countRef = ref(database, getUnreadCountPath(uid));
     return onValue(countRef, (snapshot) => {
       setLatest({ uid, count: parseUnreadCount(snapshot.val()) });
     });

@@ -27,7 +27,8 @@ pnpm emulators:seed   # terminal 2: wipe and reseed the emulators
 pnpm dev              # terminal 2: the app on :3000
 ```
 
-Sign in at `/sign-in` with any seeded email and the password `password`:
+Pick a user from the **Viewing as…** menu in the bottom-right corner of any page,
+or sign in at `/sign-in` with a seeded email and the password `password`:
 
 | Email                      | Name          | Role    |
 | -------------------------- | ------------- | ------- |
@@ -41,17 +42,17 @@ The trip is at `/trips/seed-seattle-trip`; its one stop is `seed-stop-seattle`. 
 Emulator UI at <http://127.0.0.1:4000>. Emulator data is in memory, so restarting
 `pnpm emulators` clears it; rerun `pnpm emulators:seed` afterwards.
 
-### Switching users
-
-To switch users from any page, end the session in the browser console, then open
-`/sign-in`:
-
-```js
-await fetch("/api/auth/session", { method: "DELETE" });
-```
-
-To act as two people at once, use two browsers or a private window: tabs in one
-browser share a session.
+- **Java installed but not found.** Homebrew's `openjdk@21` isn't on the `PATH`
+  by default. Prefix the command:
+  `PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH" pnpm emulators`.
+- **Sign out before reseeding.** The seed recreates the accounts, so an open
+  session stops working. Sign in again afterwards.
+- **Running a second set of emulators** (two worktrees at once). Copy
+  `firebase.json` to an untracked file with free ports (give `hub`, `logging`
+  and Firestore's `websocketPort` their own ports too), change `EMULATOR_PORTS`
+  to match, and pass the file with `--config`. Don't commit either change.
+  Browse each app on its own `<name>.localhost` host, because cookies are shared
+  between ports of the same host.
 
 ## Configuration
 
@@ -128,8 +129,31 @@ that lands.
 specs assert this, along with the single stop and the absence of legs and
 transport entries.
 
-## Relation to debug auth
+## Testing alongside another worktree
 
-[Debug auth](debug-auth.md) signs in synthetic profiles on hosted
-staging/preview through custom tokens. Locally it isn't needed: seeded accounts
-sign in through the normal email/password form against the Auth emulator.
+Each running copy needs its own emulators, port and host:
+
+- **Emulators:** the ports are hard-coded. Copy `firebase.json` and the three
+  rules and index files it names to a scratch directory, change every port there
+  (and add `hub`, `logging` and Firestore `websocketPort`, which otherwise use
+  shared defaults), then make the matching edit to `EMULATOR_PORTS` in
+  `src/lib/firebase/emulator.ts`. Start them with
+  `pnpm exec firebase emulators:start --project demo-trip-planner --config <scratch>/firebase.json`.
+  Never commit the edit.
+- **Host:** cookies are shared across `localhost` ports, so signing in to one
+  copy signs you out of another. Browse at `http://<name>.localhost:<port>`;
+  Next.js allows any `*.localhost` host in development without configuration.
+- **Switching users:** use the **Viewing as…** menu; see
+  [Switching users](#switching-users).
+- **Trip dates:** hosted servers run in UTC. To check dates as a browser west of
+  UTC sees them, run both the seed and the server in UTC (`TZ=UTC pnpm emulators:seed`,
+  `TZ=UTC pnpm dev`) and use a browser in a US timezone. With both on the same
+  local timezone, an off-by-one-day bug stays hidden.
+
+## Switching users
+
+The **Viewing as…** menu on every page signs in as any seeded account in one
+click, with the same endpoint and cast as PR previews. [Debug auth](debug-auth.md)
+covers how it works and how to keep
+[two users signed in side by side](debug-auth.md#two-users-side-by-side). The
+email/password form keeps working for testing sign-in itself.

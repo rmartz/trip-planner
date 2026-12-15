@@ -14,16 +14,6 @@ const meta: Meta<typeof TripAvailabilityGridView> = {
   args: {
     dates: DATES,
     myAvailableDates: new Set(["2025-06-10", "2025-06-11", "2025-06-13"]),
-    memberCountByDate: {
-      "2025-06-10": 3,
-      "2025-06-11": 3,
-      "2025-06-12": 2,
-      "2025-06-13": 3,
-      "2025-06-14": 1,
-      "2025-06-15": 0,
-      "2025-06-16": 3,
-    },
-    plannerCount: 3,
     isLoading: false,
     onToggleDates: fn(),
   },
@@ -38,14 +28,12 @@ export const Default: Story = {};
 export const NoSelections: Story = {
   args: {
     myAvailableDates: new Set(),
-    memberCountByDate: {},
   },
 };
 
 export const AllAvailable: Story = {
   args: {
     myAvailableDates: new Set(DATES.map(toDateKey)),
-    memberCountByDate: Object.fromEntries(DATES.map((d) => [toDateKey(d), 3])),
   },
 };
 

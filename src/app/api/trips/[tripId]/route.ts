@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getTripById, getTripMemberRole } from "@/services/trips";
 import { X_USER_ID_HEADER } from "@/lib/constants";
+import { toDateKey } from "@/lib/dates";
 
 interface RouteContext {
   params: Promise<{ tripId: string }>;
@@ -23,10 +24,12 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  // Trip dates are calendar days: send them as YYYY-MM-DD (as GET /api/trips
+  // does) so the client parses them as local dates, not UTC instants (#506).
   return NextResponse.json({
     ...trip,
-    startDate: trip.startDate.toISOString(),
-    endDate: trip.endDate.toISOString(),
+    startDate: toDateKey(trip.startDate),
+    endDate: toDateKey(trip.endDate),
     createdAt: trip.createdAt.toISOString(),
   });
 }
