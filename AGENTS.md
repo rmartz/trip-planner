@@ -18,6 +18,7 @@
 pnpm dev              # Start dev server
 pnpm emulators        # Start Firebase emulators (needs Java 21+); see docs/systems/local-emulators.md
 pnpm emulators:seed   # Wipe and reseed the emulators with the sample trip
+pnpm staging:seed     # Reset the sample trip and test users on staging; see docs/scripts/seed-staging.md
 pnpm build            # Production build
 pnpm lint             # Lint
 pnpm format           # Format

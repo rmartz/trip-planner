@@ -53,7 +53,7 @@ function seedStays(tripStart: Date): Record<string, MemberStay> {
   };
 }
 
-/** Sorted account-member uids, identical on every trip-scoped doc (member-uids-fan-out). */
+/** Sorted account-member uids, identical on every client-readable trip doc (member-uids-fan-out). */
 export const SEED_MEMBER_UIDS: string[] = SEED_USER_LIST.map(
   (user) => user.uid,
 ).sort();

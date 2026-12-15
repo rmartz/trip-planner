@@ -164,7 +164,7 @@ function notificationDocs(now: Date): SeedDoc[] {
 export function buildPlanDocs(now: Date, tripStart: Date): SeedDoc[] {
   return [
     ...lodgingDocs(now),
-    ...activityDocs(),
+    ...activityDocs(now),
     ...expenseDocs(now),
     ...availabilityDocs(tripStart),
     ...notificationDocs(now),

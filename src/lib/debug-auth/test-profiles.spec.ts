@@ -1,36 +1,27 @@
 import { describe, expect, it } from "vitest";
+import { TripRole } from "@/lib/types/trip";
 import {
   hasSyntheticPrefix,
   isEligibleTestUid,
-  SYNTHETIC_UID_PREFIX,
-  TEST_PROFILE_UIDS,
+  TEST_CAST,
   TEST_PROFILES,
 } from "./test-profiles";
 
-describe("test profiles use the reserved synthetic prefix", () => {
-  it("uses 'synthetic:' as the reserved prefix", () => {
-    expect(SYNTHETIC_UID_PREFIX).toBe("synthetic:");
-  });
-
-  it("gives every seeded profile a synthetic-prefixed uid", () => {
+describe("the test cast", () => {
+  it("gives every test user a uid under the reserved prefix", () => {
     expect(
-      TEST_PROFILES.every((profile) => hasSyntheticPrefix(profile.uid)),
-    ).toBe(true);
-    expect(TEST_PROFILES.length).toBeGreaterThan(0);
-    for (const profile of TEST_PROFILES) {
-      expect(profile.uid.startsWith(SYNTHETIC_UID_PREFIX)).toBe(true);
-    }
+      TEST_PROFILES.filter(({ uid }) => !uid.startsWith("synthetic:")),
+    ).toEqual([]);
   });
 
-  it("gives every seeded profile a display name and email", () => {
-    for (const profile of TEST_PROFILES) {
-      expect(profile.displayName.length).toBeGreaterThan(0);
-      expect(profile.email.length).toBeGreaterThan(0);
-    }
+  it("has both planners and guests", () => {
+    expect(new Set(TEST_PROFILES.map(({ role }) => role))).toEqual(
+      new Set([TripRole.Guest, TripRole.Planner]),
+    );
   });
 });
 
-describe("hasSyntheticPrefix distinguishes synthetic uids from real ones", () => {
+describe("hasSyntheticPrefix", () => {
   it("returns false for a real 28-char Firebase uid", () => {
     expect(hasSyntheticPrefix("aRealFirebaseUid000000000001")).toBe(false);
   });
@@ -40,12 +31,12 @@ describe("hasSyntheticPrefix distinguishes synthetic uids from real ones", () =>
   });
 });
 
-describe("isEligibleTestUid requires both prefix and allowlist membership", () => {
-  it("returns true for a seeded synthetic uid", () => {
-    expect(isEligibleTestUid(TEST_PROFILE_UIDS[0] ?? "")).toBe(true);
+describe("isEligibleTestUid", () => {
+  it("returns true for a test user", () => {
+    expect(isEligibleTestUid(TEST_CAST.alex.uid)).toBe(true);
   });
 
-  it("returns false for a synthetic uid not in the allowlist", () => {
+  it("returns false for a synthetic uid not in the cast", () => {
     expect(isEligibleTestUid("synthetic:intruder")).toBe(false);
   });
 

@@ -4,7 +4,7 @@ title: Local Firebase Emulators
 description: How the app runs fully locally against the Firebase Emulator Suite (Auth, Firestore, Realtime Database), how emulator mode is gated out of production, and the seeded sample trip.
 resource: src/lib/firebase/emulator.ts
 tags: [firebase, emulators, local-development, seed, auth]
-timestamp: 2026-12-13
+timestamp: 2026-12-14
 ---
 
 # Local Firebase Emulators
@@ -27,7 +27,8 @@ pnpm emulators:seed   # terminal 2: wipe and reseed the emulators
 pnpm dev              # terminal 2: the app on :3000
 ```
 
-Sign in at `/sign-in` with any seeded email and the password `password`:
+Pick a user from the **Viewing as…** menu in the bottom-right corner of any page,
+or sign in at `/sign-in` with a seeded email and the password `password`:
 
 | Email                      | Name          | Role    |
 | -------------------------- | ------------- | ------- |
@@ -112,7 +113,9 @@ the seed runs, so it is always upcoming, and lasts five nights. It has:
   leave early (see [member stays](single-destination-trips.md#member-stays));
 - one stop, Seattle, with its lodging records, including a host with spare
   capacity who invited two guests and a guest who still needs a place;
-- five proposed activities, one of them pinned;
+- five proposed activities, one of them pinned, each with a proposer, and
+  their [activity poll](trip-polls.md) with votes from four members (Sam has
+  not voted);
 - four expenses using even and custom splits, one linked to the stop;
 - availability for three members, a catalog destination attached to the stop,
   two unread notifications for Jordan (with the matching unread count in
@@ -141,15 +144,17 @@ Each running copy needs its own emulators, port and host:
 - **Host:** cookies are shared across `localhost` ports, so signing in to one
   copy signs you out of another. Browse at `http://<name>.localhost:<port>`;
   Next.js allows any `*.localhost` host in development without configuration.
-- **Switching users:** run `await fetch("/api/auth/session", { method: "DELETE" })`
-  in the browser console, then sign in again.
+- **Switching users:** use the **Viewing as…** menu; see
+  [Switching users](#switching-users).
 - **Trip dates:** hosted servers run in UTC. To check dates as a browser west of
   UTC sees them, run both the seed and the server in UTC (`TZ=UTC pnpm emulators:seed`,
   `TZ=UTC pnpm dev`) and use a browser in a US timezone. With both on the same
   local timezone, an off-by-one-day bug stays hidden.
 
-## Relation to debug auth
+## Switching users
 
-[Debug auth](debug-auth.md) signs in synthetic profiles on hosted
-staging/preview through custom tokens. Locally it isn't needed: seeded accounts
-sign in through the normal email/password form against the Auth emulator.
+The **Viewing as…** menu on every page signs in as any seeded account in one
+click, with the same endpoint and cast as PR previews. [Debug auth](debug-auth.md)
+covers how it works and how to keep
+[two users signed in side by side](debug-auth.md#two-users-side-by-side). The
+email/password form keeps working for testing sign-in itself.

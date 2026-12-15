@@ -5,9 +5,9 @@ Cross-cutting subsystems that span several files. Return here from the
 
 - [Deployment Config Pipeline](deployment-config.md) — how public config in
   `deployment/{env}.yml` is structured and validated against the schema.
-- [Debug Auth (Staging/Preview Impersonation)](debug-auth.md) — the staging-only
-  custom-token sign-in mode for synthetic profiles, and its defense-in-depth
-  safety layers.
+- [Debug Auth (Test Users)](debug-auth.md) — the "Viewing as…" menu that signs in
+  as any test user on previews and locally, side-by-side use, and its
+  defense-in-depth safety layers.
 - [Storybook CI](storybook-ci.md) — how the gating Storybook test/build checks
   and the advisory per-PR screenshot gallery are delegated to the shared
   `rmartz/storybook-ci` reusable workflows, and the PAT the gallery needs.
@@ -18,8 +18,11 @@ Cross-cutting subsystems that span several files. Return here from the
   locally against the Auth, Firestore and Realtime Database emulators, the
   production gate on emulator mode, and the seeded sample trip.
 - [memberUids Fan-Out Invariant](member-uids-fan-out.md) — how the denormalized
-  `memberUids` array is kept in sync across every trip-scoped document on
-  membership changes, and why it is a security requirement.
+  `memberUids` array is kept in sync across every client-readable trip
+  document on membership changes, and why it is a security requirement.
 - [Single-Destination Trips and Member Stays](single-destination-trips.md) —
   how each trip gets one stop that the UI resolves automatically, and the
   optional per-member arrival/departure dates behind person-nights.
+- [Trip Polls and Activity Votes](trip-polls.md) — the trip-scoped
+  Yes/Maybe/No poll, one poll per stop backing activity proposals, and how
+  votes are cast, tallied and read.

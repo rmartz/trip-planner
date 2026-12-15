@@ -1,7 +1,7 @@
 ---
 type: System
 title: memberUids Fan-Out Invariant
-description: How the denormalized memberUids array is kept in sync across every trip-scoped document whenever membership changes.
+description: How the denormalized memberUids array is kept in sync across every client-readable trip document whenever membership changes.
 resource: src/services/member-uids.ts
 tags: [firestore, security, membership]
 timestamp: 2026-12-14
@@ -9,12 +9,14 @@ timestamp: 2026-12-14
 
 # memberUids Fan-Out Invariant
 
-Every trip-scoped document — the `trips/{tripId}` document itself and each of its
-`members/{uid}`, `stops/{stopId}`, and `legs/{legId}` subcollection documents —
-carries a denormalized `memberUids: string[]` field. Firestore security rules
+Every client-readable trip document — the `trips/{tripId}` document itself and
+each of its `members/{uid}`, `stops/{stopId}`, and `legs/{legId}` subcollection
+documents — carries a denormalized `memberUids: string[]` field. Firestore security rules
 authorize reads against this field (`request.auth.uid in resource.data.memberUids`
 via `isTripMemberFromResource()` in `firestore.rules`), because a rule cannot
-perform a subcollection lookup to check membership on every read.
+perform a subcollection lookup to check membership on every read. Documents with
+no client read rule, such as [polls and activities](trip-polls.md), don't carry
+the field.
 
 ## The invariant
 
@@ -49,7 +51,7 @@ maintain the invariant:
 
 Firestore caps a `WriteBatch` at 500 operations. Both seams chunk their writes
 into batches of at most 499, committing a batch per chunk, so a trip with 500+
-trip-scoped documents never throws on commit.
+client-readable trip documents never throws on commit.
 
 Chunks commit atomically **within** a chunk but not **across** chunks. For the
 add/refresh path a partial fan-out is only an availability nuisance (corrected by
