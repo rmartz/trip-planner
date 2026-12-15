@@ -14,7 +14,7 @@ the repo's conventions. Return here from the
   array on trip documents.
 - [backfill-transport-gap-count](backfill-transport-gap-count.md) — backfill the
   computed `transportGapCount` field on trip documents.
-- [seed-test-profiles](seed-test-profiles.md) — idempotent seeder for the
-  synthetic debug-auth profiles in the staging Firebase project.
+- [seed-staging](seed-staging.md) — reset the sample trip and the test users in
+  the staging Firebase project.
 - [seed-emulators](seed-emulators.md) — wipe the local Firebase emulators and
   reseed them with a sample group trip and sign-in accounts.

@@ -58,5 +58,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next|favicon.ico|api/auth/session|api/mcp).*)"],
+  matcher: [
+    "/((?!_next|favicon.ico|api/auth/session|api/debug/impersonate$|api/mcp).*)",
+  ],
 };

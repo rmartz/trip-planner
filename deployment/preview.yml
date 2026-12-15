@@ -22,8 +22,8 @@ variables:
   NEXT_PUBLIC_FIREBASE_DATABASE_URL: ""
 
   # Debug auth switcher — preview/staging ONLY. Never set in production.yml.
-  # Surfaces the synthetic-profile sign-in UI; the impersonation endpoint is
-  # independently gated to 404 in production by VERCEL_ENV.
+  # Includes the "Viewing as…" test-user menu in the build; the impersonation
+  # endpoint has its own gate (docs/systems/debug-auth.md).
   NEXT_PUBLIC_ENABLE_DEBUG_AUTH: "true"
 
   # Firebase Admin SDK — project identifier and SA email for sync-env; private key is a Vercel secret

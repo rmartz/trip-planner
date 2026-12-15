@@ -10,7 +10,7 @@ import {
   signInWithApple,
   signInWithGoogle,
 } from "@/services/auth";
-import { DebugUserSwitcher } from "@/components/debug/DebugUserSwitcher";
+import { getNextPath } from "@/lib/next-path";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,11 +23,6 @@ export default function SignInForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
-
-  function getRedirectPath() {
-    const next = searchParams.get("next");
-    return next?.startsWith("/") && !next.startsWith("//") ? next : "/";
-  }
 
   function handleSignInError(err: unknown) {
     const code = (err as FirebaseError).code;
@@ -42,7 +37,7 @@ export default function SignInForm() {
     try {
       const credential = await signIn(email, password);
       await createSession(await credential.user.getIdToken());
-      router.push(getRedirectPath());
+      router.push(getNextPath(searchParams));
     } catch (err) {
       handleSignInError(err);
     } finally {
@@ -55,7 +50,7 @@ export default function SignInForm() {
     setLoading(true);
     try {
       await signInWithGoogle();
-      router.push(getRedirectPath());
+      router.push(getNextPath(searchParams));
     } catch (err) {
       handleSignInError(err);
     } finally {
@@ -68,7 +63,7 @@ export default function SignInForm() {
     setLoading(true);
     try {
       await signInWithApple();
-      router.push(getRedirectPath());
+      router.push(getNextPath(searchParams));
     } catch (err) {
       handleSignInError(err);
     } finally {
@@ -153,7 +148,6 @@ export default function SignInForm() {
           </Link>
         </span>
       </div>
-      <DebugUserSwitcher />
     </div>
   );
 }

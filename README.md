@@ -43,8 +43,9 @@ pnpm emulators:seed         # terminal 2: wipe and reseed the sample trip
 pnpm dev                    # the app on :3000
 ```
 
-Sign in as `alex@trip-planner.test` (planner) or `jordan@trip-planner.test`
-(guest) with the password `password`. The flag is ignored by production builds.
+Pick a user from the **Viewing as…** menu on any page, or sign in as
+`alex@trip-planner.test` (planner) or `jordan@trip-planner.test` (guest) with the
+password `password`. The flag is ignored by production builds.
 See [Local Firebase Emulators](docs/systems/local-emulators.md) for every seeded
 account and the trip's contents.
 
@@ -62,6 +63,7 @@ See [`.env.example`](.env.example) for the full list of required and optional en
 pnpm dev              # Start dev server
 pnpm emulators        # Start the Firebase emulators (Auth, Firestore, RTDB)
 pnpm emulators:seed   # Wipe and reseed the emulators with the sample trip
+pnpm staging:seed     # Reset the sample trip and test users on staging
 pnpm build            # Production build
 pnpm lint             # Lint with ESLint
 pnpm format           # Format with Prettier

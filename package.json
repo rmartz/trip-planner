@@ -12,6 +12,7 @@
     "dev": "next dev",
     "emulators": "firebase emulators:start --project demo-trip-planner",
     "emulators:seed": "tsx scripts/seed-emulators.ts",
+    "staging:seed": "tsx scripts/seed-staging.ts",
     "build": "next build",
     "start": "next start",
     "test": "vitest",

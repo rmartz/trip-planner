@@ -27,7 +27,8 @@ pnpm emulators:seed   # terminal 2: wipe and reseed the emulators
 pnpm dev              # terminal 2: the app on :3000
 ```
 
-Sign in at `/sign-in` with any seeded email and the password `password`:
+Pick a user from the **Viewing as…** menu in the bottom-right corner of any page,
+or sign in at `/sign-in` with a seeded email and the password `password`:
 
 | Email                      | Name          | Role    |
 | -------------------------- | ------------- | ------- |
@@ -140,15 +141,17 @@ Each running copy needs its own emulators, port and host:
 - **Host:** cookies are shared across `localhost` ports, so signing in to one
   copy signs you out of another. Browse at `http://<name>.localhost:<port>`;
   Next.js allows any `*.localhost` host in development without configuration.
-- **Switching users:** run `await fetch("/api/auth/session", { method: "DELETE" })`
-  in the browser console, then sign in again.
+- **Switching users:** use the **Viewing as…** menu; see
+  [Switching users](#switching-users).
 - **Trip dates:** hosted servers run in UTC. To check dates as a browser west of
   UTC sees them, run both the seed and the server in UTC (`TZ=UTC pnpm emulators:seed`,
   `TZ=UTC pnpm dev`) and use a browser in a US timezone. With both on the same
   local timezone, an off-by-one-day bug stays hidden.
 
-## Relation to debug auth
+## Switching users
 
-[Debug auth](debug-auth.md) signs in synthetic profiles on hosted
-staging/preview through custom tokens. Locally it isn't needed: seeded accounts
-sign in through the normal email/password form against the Auth emulator.
+The **Viewing as…** menu on every page signs in as any seeded account in one
+click, with the same endpoint and cast as PR previews. [Debug auth](debug-auth.md)
+covers how it works and how to keep
+[two users signed in side by side](debug-auth.md#two-users-side-by-side). The
+email/password form keeps working for testing sign-in itself.

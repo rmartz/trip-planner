@@ -7,6 +7,11 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-13** — Reworked [Debug Auth](systems/debug-auth.md) around the
+  "Viewing as…" menu, now on every page, on previews and against the emulators,
+  with side-by-side use and the fail-closed gates. Replaced the
+  `seed-test-profiles` Script page with [seed-staging](scripts/seed-staging.md),
+  which writes the emulators' cast and sample trip to staging. (#708)
 - **2026-12-13** — Added how to test alongside another worktree, switch users and
   check trip dates across timezones to
   [Local Firebase Emulators](systems/local-emulators.md). (#683)
