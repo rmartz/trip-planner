@@ -12,6 +12,12 @@ timestamp: 2026-06-18
   with side-by-side use and the fail-closed gates. Replaced the
   `seed-test-profiles` Script page with [seed-staging](scripts/seed-staging.md),
   which writes the emulators' cast and sample trip to staging. (#708)
+- **2026-12-13** — Added how to test alongside another worktree, switch users and
+  check trip dates across timezones to
+  [Local Firebase Emulators](systems/local-emulators.md). (#683)
+- **2026-12-13** — Added notes to
+  [Local Firebase Emulators](systems/local-emulators.md) on finding Java,
+  signing out before a reseed, and running a second set of emulators.
 - **2026-12-07** — Added local Firebase emulator development (#677): the
   [Local Firebase Emulators](systems/local-emulators.md) System page and the
   [seed-emulators](scripts/seed-emulators.md) Script page, which cover

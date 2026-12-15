@@ -42,6 +42,18 @@ The trip is at `/trips/seed-seattle-trip`; its one stop is `seed-stop-seattle`. 
 Emulator UI at <http://127.0.0.1:4000>. Emulator data is in memory, so restarting
 `pnpm emulators` clears it; rerun `pnpm emulators:seed` afterwards.
 
+- **Java installed but not found.** Homebrew's `openjdk@21` isn't on the `PATH`
+  by default. Prefix the command:
+  `PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH" pnpm emulators`.
+- **Sign out before reseeding.** The seed recreates the accounts, so an open
+  session stops working. Sign in again afterwards.
+- **Running a second set of emulators** (two worktrees at once). Copy
+  `firebase.json` to an untracked file with free ports (give `hub`, `logging`
+  and Firestore's `websocketPort` their own ports too), change `EMULATOR_PORTS`
+  to match, and pass the file with `--config`. Don't commit either change.
+  Browse each app on its own `<name>.localhost` host, because cookies are shared
+  between ports of the same host.
+
 ## Configuration
 
 - [`firebase.json`](../../firebase.json) configures the Auth (9099), Firestore
@@ -114,6 +126,27 @@ that lands.
 [memberUids fan-out invariant](member-uids-fan-out.md). `src/server/dev-seed`
 specs assert this, along with the single stop and the absence of legs and
 transport entries.
+
+## Testing alongside another worktree
+
+Each running copy needs its own emulators, port and host:
+
+- **Emulators:** the ports are hard-coded. Copy `firebase.json` and the three
+  rules and index files it names to a scratch directory, change every port there
+  (and add `hub`, `logging` and Firestore `websocketPort`, which otherwise use
+  shared defaults), then make the matching edit to `EMULATOR_PORTS` in
+  `src/lib/firebase/emulator.ts`. Start them with
+  `pnpm exec firebase emulators:start --project demo-trip-planner --config <scratch>/firebase.json`.
+  Never commit the edit.
+- **Host:** cookies are shared across `localhost` ports, so signing in to one
+  copy signs you out of another. Browse at `http://<name>.localhost:<port>`;
+  Next.js allows any `*.localhost` host in development without configuration.
+- **Switching users:** use the **Viewing as…** menu; see
+  [Switching users](#switching-users).
+- **Trip dates:** hosted servers run in UTC. To check dates as a browser west of
+  UTC sees them, run both the seed and the server in UTC (`TZ=UTC pnpm emulators:seed`,
+  `TZ=UTC pnpm dev`) and use a browser in a US timezone. With both on the same
+  local timezone, an off-by-one-day bug stays hidden.
 
 ## Switching users
 

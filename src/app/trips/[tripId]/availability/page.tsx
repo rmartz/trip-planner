@@ -2,56 +2,79 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { AppShell } from "@/features/nav";
-import { useTrip, useTrips } from "@/features/trips";
+import {
+  useSetMyTripAvailability,
+  useTrip,
+  useTripAvailability,
+  useTripMembers,
+  useTrips,
+} from "@/features/trips";
+import { useAuth } from "@/hooks/use-auth";
 import { useUnavailableRanges } from "@/hooks/use-unavailable-ranges";
-import { AvailabilityPageView } from "./AvailabilityPageView";
+import {
+  AvailabilityPageView,
+  type AvailabilitySaveStatus,
+} from "./AvailabilityPageView";
 import { AVAILABILITY_PAGE_COPY } from "./AvailabilityPageView.copy";
 
 export default function AvailabilityPage() {
   const params = useParams<{ tripId: string }>();
   const router = useRouter();
   const tripId = params.tripId;
+  const { user, loading: isAuthLoading } = useAuth();
+  const uid = user?.uid ?? "";
 
-  const {
-    data: trip,
-    isLoading: isTripLoading,
-    isError: isTripError,
-  } = useTrip(tripId);
-  const {
-    data: trips,
-    isLoading: isTripsLoading,
-    isError: isTripsError,
-  } = useTrips();
-  const {
-    data: ranges,
-    isLoading: isRangesLoading,
-    isError: isRangesError,
-  } = useUnavailableRanges();
+  const trip = useTrip(tripId);
+  const trips = useTrips();
+  const ranges = useUnavailableRanges();
+  const availability = useTripAvailability(tripId);
+  const members = useTripMembers(tripId);
+  const saveMyDates = useSetMyTripAvailability(tripId, uid);
 
-  const isLoading = isTripLoading || isTripsLoading || isRangesLoading;
-  const isError = isTripError || isTripsError || isRangesError;
+  // Member names only label who hasn't responded, so a failed members fetch
+  // must not block the grid; the responses view falls back to a placeholder.
+  const requiredQueries = [trip, trips, ranges, availability];
+  const isLoading =
+    isAuthLoading ||
+    members.isLoading ||
+    requiredQueries.some((q) => q.isLoading);
+  const isError = requiredQueries.some((q) => q.isError);
 
   // Exclude the current trip from "currentUserTrips" so a personal block
   // overlapping this trip's window is not flagged as overlapping itself.
-  const currentUserTrips = trips?.filter((t) => t.tripId !== tripId) ?? [];
-  const currentUserRanges = ranges ?? [];
+  const currentUserTrips = trips.data?.filter((t) => t.tripId !== tripId) ?? [];
+
+  const saveStatus: AvailabilitySaveStatus = saveMyDates.isPending
+    ? "saving"
+    : saveMyDates.isError
+      ? "error"
+      : saveMyDates.isSuccess
+        ? "saved"
+        : "idle";
 
   return (
     <AppShell
       header={{
         variant: "drilled",
-        title: trip?.name ?? AVAILABILITY_PAGE_COPY.pageTitle,
+        title: trip.data?.name ?? AVAILABILITY_PAGE_COPY.pageTitle,
         onBack: () => {
           router.push(`/trips/${tripId}`);
         },
       }}
     >
       <AvailabilityPageView
-        trip={trip}
+        trip={trip.data}
+        currentUid={user?.uid}
+        availability={availability.data ?? []}
+        members={members.data ?? []}
         currentUserTrips={currentUserTrips}
-        currentUserRanges={currentUserRanges}
+        currentUserRanges={ranges.data ?? []}
         isLoading={isLoading}
         isError={isError}
+        saveStatus={saveStatus}
+        onSaveMyDates={(availableDates) => {
+          saveMyDates.mutate(availableDates);
+        }}
       />
     </AppShell>
   );

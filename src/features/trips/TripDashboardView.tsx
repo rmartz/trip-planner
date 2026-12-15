@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { BellIcon, MenuIcon } from "lucide-react";
 import type { Trip } from "@/lib/types/trip";
 import { getTripPhase } from "@/lib/trips/phase";
 import { formatDateRange } from "@/lib/trips/format";
@@ -73,102 +72,73 @@ const QUICK_ACCESS_ITEMS = [
 export interface TripDashboardViewProps {
   activeTrips: Trip[];
   pastTrips: Trip[];
-  onOpenMenu?: () => void;
-  onOpenNotifications?: () => void;
 }
 
 export function TripDashboardView({
   activeTrips,
   pastTrips,
-  onOpenMenu,
-  onOpenNotifications,
 }: TripDashboardViewProps) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex h-14 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-800">
-        <button
-          type="button"
-          aria-label={TRIP_DASHBOARD_COPY.openMenuAriaLabel}
-          onClick={onOpenMenu}
-          className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
+    <main className="mx-auto w-full max-w-2xl px-4 py-6">
+      <section aria-labelledby="quick-access-heading" className="mb-6">
+        <h2
+          id="quick-access-heading"
+          className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500"
         >
-          <MenuIcon className="h-5 w-5" />
-        </button>
-        <span className="text-sm font-semibold">
-          {TRIP_DASHBOARD_COPY.appTitle}
-        </span>
-        <button
-          type="button"
-          aria-label={TRIP_DASHBOARD_COPY.notificationsAriaLabel}
-          onClick={onOpenNotifications}
-          className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
-        >
-          <BellIcon className="h-5 w-5" />
-        </button>
-      </header>
+          {TRIP_DASHBOARD_COPY.quickAccessHeading}
+        </h2>
+        <div className="grid grid-cols-2 gap-3">
+          {QUICK_ACCESS_ITEMS.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className="flex items-center justify-center rounded-lg border border-zinc-200 px-4 py-4 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
-        <section aria-labelledby="quick-access-heading" className="mb-6">
+      <section aria-labelledby="active-trips-heading" className="mb-6">
+        <h2
+          id="active-trips-heading"
+          className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+        >
+          {TRIP_DASHBOARD_COPY.activeTripsHeading}
+          {activeTrips.length > 0 && (
+            <span className="ml-1 text-zinc-400"> · {activeTrips.length}</span>
+          )}
+        </h2>
+        {activeTrips.length === 0 ? (
+          <p className="text-sm text-zinc-400">
+            {TRIP_DASHBOARD_COPY.emptyActiveTrips}
+          </p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {activeTrips.map((trip) => (
+              <TripCard key={trip.tripId} trip={trip} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {pastTrips.length > 0 && (
+        <section aria-labelledby="past-trips-heading">
           <h2
-            id="quick-access-heading"
-            className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500"
+            id="past-trips-heading"
+            className="mb-3 text-sm font-semibold text-zinc-500"
           >
-            {TRIP_DASHBOARD_COPY.quickAccessHeading}
+            {TRIP_DASHBOARD_COPY.pastTripsHeading}
+            <span className="ml-1 text-zinc-400"> · {pastTrips.length}</span>
           </h2>
-          <div className="grid grid-cols-2 gap-3">
-            {QUICK_ACCESS_ITEMS.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="flex items-center justify-center rounded-lg border border-zinc-200 px-4 py-4 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
-              >
-                {item.label}
-              </Link>
+          <div className="flex flex-col gap-2">
+            {pastTrips.map((trip) => (
+              <TripCard key={trip.tripId} trip={trip} faded />
             ))}
           </div>
         </section>
-
-        <section aria-labelledby="active-trips-heading" className="mb-6">
-          <h2
-            id="active-trips-heading"
-            className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300"
-          >
-            {TRIP_DASHBOARD_COPY.activeTripsHeading}
-            {activeTrips.length > 0 && (
-              <span className="ml-1 text-zinc-400">
-                {" "}
-                · {activeTrips.length}
-              </span>
-            )}
-          </h2>
-          {activeTrips.length === 0 ? (
-            <p className="text-sm text-zinc-400">No active trips.</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {activeTrips.map((trip) => (
-                <TripCard key={trip.tripId} trip={trip} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {pastTrips.length > 0 && (
-          <section aria-labelledby="past-trips-heading">
-            <h2
-              id="past-trips-heading"
-              className="mb-3 text-sm font-semibold text-zinc-500"
-            >
-              {TRIP_DASHBOARD_COPY.pastTripsHeading}
-              <span className="ml-1 text-zinc-400"> · {pastTrips.length}</span>
-            </h2>
-            <div className="flex flex-col gap-2">
-              {pastTrips.map((trip) => (
-                <TripCard key={trip.tripId} trip={trip} faded />
-              ))}
-            </div>
-          </section>
-        )}
-      </main>
-    </div>
+      )}
+    </main>
   );
 }

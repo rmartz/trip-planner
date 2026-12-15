@@ -268,6 +268,42 @@ describe("ScreenAvailabilityView — date grid renders", () => {
     expect(screen.getByTestId("avail-cell-2025-06-20")).toBeDefined();
   });
 
+  it("keeps the all-free colour off dates where one member is busy", () => {
+    render(
+      <ScreenAvailabilityView
+        dates={JUN_10_TO_20}
+        memberCount={5}
+        freeCountByDate={{ "2025-06-10": 4 }}
+        currentUserTrips={[]}
+        currentUserRanges={[]}
+        isLoading={false}
+        isError={false}
+      />,
+    );
+
+    expect(screen.getByTestId("avail-cell-2025-06-10").dataset["heat"]).toBe(
+      "3",
+    );
+  });
+
+  it("uses the all-free colour when every member is free", () => {
+    render(
+      <ScreenAvailabilityView
+        dates={JUN_10_TO_20}
+        memberCount={5}
+        freeCountByDate={{ "2025-06-10": 5 }}
+        currentUserTrips={[]}
+        currentUserRanges={[]}
+        isLoading={false}
+        isError={false}
+      />,
+    );
+
+    expect(screen.getByTestId("avail-cell-2025-06-10").dataset["heat"]).toBe(
+      "4",
+    );
+  });
+
   it("renders the legend items", () => {
     render(
       <ScreenAvailabilityView
@@ -286,6 +322,12 @@ describe("ScreenAvailabilityView — date grid renders", () => {
     ).toBeDefined();
     expect(
       screen.getByText(SCREEN_AVAILABILITY_COPY.legendAllFree),
+    ).toBeDefined();
+    expect(
+      screen.getByText(SCREEN_AVAILABILITY_COPY.legendNoneFree),
+    ).toBeDefined();
+    expect(
+      screen.getByText(SCREEN_AVAILABILITY_COPY.legendSomeFree),
     ).toBeDefined();
   });
 

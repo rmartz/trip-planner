@@ -1,13 +1,16 @@
 export const SCREEN_AVAILABILITY_COPY = {
-  loadingText: "Loading availability…",
-  errorText: "Failed to load availability.",
-  emptyDatesText: "No dates to display.",
-  legendFew: "few free",
-  legendAllFree: "all free",
-  legendConflictsYou: "conflicts you",
   bestWindowsSectionTitle: "Best windows",
-  noBestWindowsText: "No windows with full availability yet.",
   conflictWarningPrefix: "⚠ overlaps ",
+  emptyDatesText: "No dates to display.",
+  errorText: "Failed to load availability.",
   freeCountLabel: (free: number, total: number) =>
     `${String(free)}/${String(total)}`,
+  legendAllFree: "all free",
+  legendConflictsYou: "conflicts you",
+  legendNoneFree: "none free",
+  legendSomeFree: "some free",
+  loadingText: "Loading availability…",
+  noBestWindowsText: "No windows with full availability yet.",
+  windowFreeLabel: (free: number, total: number) =>
+    `${String(free)}/${String(total)} free`,
 } as const;
