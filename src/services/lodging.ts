@@ -4,6 +4,7 @@ import { firebaseToLodging } from "@/lib/firebase/schema/lodging";
 import { LodgingStatus } from "@/lib/types/lodging";
 import type { LodgingRecord } from "@/lib/types/lodging";
 import { TripRole } from "@/lib/types/trip";
+import { countAcceptedGuests } from "@/lib/trips/lodging";
 import { NotFoundError, PlannerOnlyError } from "./errors";
 import { getLegMemberRole } from "./legs";
 import {
@@ -113,13 +114,9 @@ export async function getLodgingForStop(
   const guestsSnapshot = await lodgingRef
     .where("status", "==", LodgingStatus.SharingWith)
     .get();
-  const guestsByHost = new Map<string, number>();
-  for (const doc of guestsSnapshot.docs) {
-    const hostUid = doc.data()["sharingWithUid"] as string | undefined;
-    if (hostUid !== undefined) {
-      guestsByHost.set(hostUid, (guestsByHost.get(hostUid) ?? 0) + 1);
-    }
-  }
+  const guests = guestsSnapshot.docs.map((doc) =>
+    firebaseToLodging(doc.id, stopId, doc.data()),
+  );
 
   const invitedRecords = invitedSnapshot.docs.map((doc) => {
     const host = firebaseToLodging(doc.id, stopId, doc.data());
@@ -127,7 +124,7 @@ export async function getLodgingForStop(
       ...host,
       freeBedCount: Math.max(
         0,
-        (host.guestCount ?? 0) - (guestsByHost.get(host.uid) ?? 0),
+        (host.guestCount ?? 0) - countAcceptedGuests(host.uid, guests),
       ),
     };
   });

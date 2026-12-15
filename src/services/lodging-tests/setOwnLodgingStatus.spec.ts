@@ -181,6 +181,34 @@ describe("setOwnLodgingStatus", () => {
     });
   });
 
+  it("tells the host when a staying guest changes their own status", async () => {
+    vi.mocked(notifyLodgingChange).mockClear();
+    useFakeDb({
+      lodging: {
+        "uid-guest": {
+          sharingWithUid: "uid-host",
+          status: LodgingStatus.SharingWith,
+          updatedAt: STAMP,
+        },
+        "uid-host": {
+          guestCount: 2,
+          status: LodgingStatus.SecuredCapacity,
+          updatedAt: STAMP,
+        },
+      },
+    });
+    await setOwnLodgingStatus("uid-guest", "trip-1", "stop-1", {
+      status: LodgingStatus.SecuredPrivate,
+    });
+    expect(vi.mocked(notifyLodgingChange)).toHaveBeenCalledWith(
+      "trip-1",
+      expect.anything(),
+      "uid-guest",
+      ["uid-host"],
+      LODGING_NOTIFICATION_TITLES.left,
+    );
+  });
+
   it("recomputes the trip's lodging gap", async () => {
     const { tripUpdates } = useFakeDb();
     await setOwnLodgingStatus("uid-guest", "trip-1", "stop-1", {

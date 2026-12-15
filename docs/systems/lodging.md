@@ -4,7 +4,7 @@ title: Lodging Status, Offers and Gap Count
 description: How members set their own lodging status, how hosts offer spare beds and guests accept or decline, and how demand, supply and the trip's lodging gap count are computed.
 resource: src/services/lodging-status.ts
 tags: [lodging, trips, members, notifications]
-timestamp: 2026-12-08
+timestamp: 2026-12-14
 ---
 
 # Lodging Status, Offers and Gap Count
@@ -39,6 +39,7 @@ requests (400); other errors surface as 500.
   status (`setOwnLodgingStatus`). Hosting needs a whole-number `guestCount`
   from 1 to 20, and can't be less than the guests already staying. A host who
   stops hosting sends their guests back to `NeedLodging` and notifies them.
+  A guest who changes their own status has left their host, who is notified.
 - `PUT …/lodging/invitees` lets a host invite account members who need
   lodging, Planners included (the host picker). Newly invited members get a
   `LodgingOffer` notification. A member who declined can be invited again.

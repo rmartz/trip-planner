@@ -81,3 +81,23 @@ export const NoStops: Story = {
     stops: [],
   },
 };
+
+export const FullOffer: Story = {
+  args: {
+    stops: [
+      {
+        offers: [
+          {
+            bedCount: 0,
+            hostName: "Alice",
+            offerId: "o-1",
+            offerLabel: "Apartment near the Seine",
+            status: LodgingGuestOfferStatus.Pending,
+          },
+        ],
+        sortedOwnLodging: false,
+        stop: makeStop({ name: "Paris" }),
+      },
+    ],
+  },
+};

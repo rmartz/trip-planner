@@ -164,6 +164,21 @@ describe("getLodgingForStop", () => {
       .mockReturnValueOnce(
         makeRecord({ uid: "uid-viewer", status: LodgingStatus.NeedLodging }),
       )
+      // The guests sharing at the stop are converted before the hosts.
+      .mockReturnValueOnce(
+        makeRecord({
+          sharingWithUid: "uid-host",
+          status: LodgingStatus.SharingWith,
+          uid: "uid-a",
+        }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({
+          sharingWithUid: "uid-other",
+          status: LodgingStatus.SharingWith,
+          uid: "uid-b",
+        }),
+      )
       .mockReturnValueOnce(
         makeRecord({
           guestCount: 3,

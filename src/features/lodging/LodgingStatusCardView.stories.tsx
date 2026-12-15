@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 import { LodgingStatusCardView } from "./LodgingStatusCardView";
+import { LODGING_STATUS_CARD_COPY } from "./LodgingStatusCardView.copy";
 import { LodgingStatus } from "@/lib/types/lodging";
 import type { Stop } from "@/lib/types/trip";
 
@@ -43,4 +44,24 @@ export const Hosting: Story = {
 
 export const StayingWithHost: Story = {
   args: { currentStatus: LodgingStatus.SharingWith, sharingWithName: "Sam" },
+};
+
+export const ChoosingToHost: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByLabelText(LODGING_STATUS_CARD_COPY.securedCapacityLabel),
+    );
+  },
+};
+
+export const SaveFailed: Story = {
+  args: { onSave: fn(() => Promise.reject(new Error("Network error"))) },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByLabelText(LODGING_STATUS_CARD_COPY.needLodgingLabel),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: LODGING_STATUS_CARD_COPY.save }),
+    );
+  },
 };

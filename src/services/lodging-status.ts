@@ -66,8 +66,8 @@ export async function setOwnLodgingStatus(
   const isHosting = input.status === LodgingStatus.SecuredCapacity;
   const guestCount = isHosting ? validateGuestCount(input.guestCount) : 0;
 
-  const releasedGuestUids = await getAdminFirestore().runTransaction(
-    async (tx) => {
+  const { formerHostUid, releasedGuestUids } =
+    await getAdminFirestore().runTransaction(async (tx) => {
       const [ownDoc, guests] = await Promise.all([
         tx.get(lodgingRef.doc(uid)),
         tx.get(lodgingRef.where("sharingWithUid", "==", uid)),
@@ -78,26 +78,35 @@ export async function setOwnLodgingStatus(
         );
       }
 
-      const wasHosting =
-        ownDoc.data()?.["status"] === LodgingStatus.SecuredCapacity;
+      const own = ownDoc.data();
+      const wasHosting = own?.["status"] === LodgingStatus.SecuredCapacity;
+      // A guest who changes their own status has left the host they stayed
+      // with (the route never sets SharingWith), so that host is told.
+      const previousHostUid =
+        own?.["status"] === LodgingStatus.SharingWith
+          ? (own["sharingWithUid"] as string | undefined)
+          : undefined;
       tx.set(lodgingRef.doc(uid), {
         status: input.status,
         updatedAt: FieldValue.serverTimestamp(),
         ...(isHosting && {
           guestCount,
-          invitedUids: wasHosting ? readInvitedUids(ownDoc.data()) : [],
+          invitedUids: wasHosting ? readInvitedUids(own) : [],
         }),
       });
-      if (isHosting) return [];
-      for (const guest of guests.docs) {
-        tx.set(guest.ref, {
-          status: LodgingStatus.NeedLodging,
-          updatedAt: FieldValue.serverTimestamp(),
-        });
+      if (!isHosting) {
+        for (const guest of guests.docs) {
+          tx.set(guest.ref, {
+            status: LodgingStatus.NeedLodging,
+            updatedAt: FieldValue.serverTimestamp(),
+          });
+        }
       }
-      return guests.docs.map((guest) => guest.id);
-    },
-  );
+      return {
+        formerHostUid: previousHostUid,
+        releasedGuestUids: isHosting ? [] : guests.docs.map((g) => g.id),
+      };
+    });
   await recomputeLodgingGapCount(tripRef, stopRef);
   await notifyLodgingChange(
     tripId,
@@ -105,6 +114,13 @@ export async function setOwnLodgingStatus(
     uid,
     releasedGuestUids,
     LODGING_NOTIFICATION_TITLES.hostStopped,
+  );
+  await notifyLodgingChange(
+    tripId,
+    stopRef,
+    uid,
+    formerHostUid !== undefined ? [formerHostUid] : [],
+    LODGING_NOTIFICATION_TITLES.left,
   );
 }
 

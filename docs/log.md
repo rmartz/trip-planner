@@ -7,6 +7,11 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-14** — Added the
+  [Lodging Status, Offers and Gap Count](systems/lodging.md) System page
+  (#679): guest self-entry, host offers, accept/decline and their
+  notifications, free beds, Planner demand and supply, and the lodging gap
+  count.
 - **2026-12-14** — Noted in
   [memberUids Fan-Out Invariant](systems/member-uids-fan-out.md) that polls and
   activities don't carry `memberUids`. [Trip Polls and Activity
@@ -22,10 +27,6 @@ timestamp: 2026-06-18
 - **2026-12-13** — Added notes to
   [Local Firebase Emulators](systems/local-emulators.md) on finding Java,
   signing out before a reseed, and running a second set of emulators.
-- **2026-12-08** — Added the
-  [Lodging Status, Offers and Gap Count](systems/lodging.md) System page
-  (#679): guest self-entry, host offers, accept/decline, Planner demand and
-  supply, and the lodging gap count.
 - **2026-12-08** — Added the
   [Single-Destination Trips and Member Stays](systems/single-destination-trips.md)
   System page (#678): the auto-created single stop, `useTripStop`, member

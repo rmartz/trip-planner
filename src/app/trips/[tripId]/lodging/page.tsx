@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import {
@@ -39,6 +39,9 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   const membersQuery = useQuery(tripMembersQueryOptions(tripId));
   const actions = useLodgingActions(tripId);
   const [actionError, setActionError] = useState<string>();
+  // Ignores a second click while a write is in flight, so a double-tap on
+  // Accept can't send a duplicate that fails after the first succeeded.
+  const actionPending = useRef(false);
 
   // The lodging queries wait for the stop, so they only count once it exists;
   // a failed or empty stop lookup shows the load error, not endless loading.
@@ -63,12 +66,15 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   );
 
   async function run(action: (stopId: string) => Promise<void>) {
-    if (stopId === undefined) return;
+    if (stopId === undefined || actionPending.current) return;
+    actionPending.current = true;
     setActionError(undefined);
     try {
       await action(stopId);
     } catch (error) {
       setActionError(error instanceof Error ? error.message : String(error));
+    } finally {
+      actionPending.current = false;
     }
   }
 
