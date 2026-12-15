@@ -44,6 +44,9 @@ export function firebaseToActivity(
       : {}),
     ...(data["pinned"] === true ? { pinned: true as const } : {}),
     ...(pinnedSlot !== undefined ? { pinnedSlot } : {}),
+    ...(typeof data["proposedBy"] === "string"
+      ? { proposedBy: data["proposedBy"] }
+      : {}),
   };
 }
 
@@ -61,6 +64,7 @@ export function activityToFirebase(
   transportationRequired?: TransportationMode;
   pinned?: true;
   pinnedSlot?: TimeOfDaySlot;
+  proposedBy?: string;
 } {
   return {
     tripId,
@@ -84,6 +88,9 @@ export function activityToFirebase(
     ...(activity.pinned === true ? { pinned: true as const } : {}),
     ...(activity.pinned === true && activity.pinnedSlot !== undefined
       ? { pinnedSlot: activity.pinnedSlot }
+      : {}),
+    ...(activity.proposedBy !== undefined
+      ? { proposedBy: activity.proposedBy }
       : {}),
   };
 }

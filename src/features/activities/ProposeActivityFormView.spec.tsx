@@ -58,6 +58,23 @@ describe("ProposeActivityFormView — renders form fields", () => {
   });
 });
 
+describe("ProposeActivityFormView — submitting", () => {
+  it("disables cancel while the save is pending", () => {
+    render(
+      <ProposeActivityFormView
+        isSubmitting={true}
+        onSubmit={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(
+      screen
+        .getByRole("button", { name: SCREEN_ACTIVITIES_COPY.cancelButton })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+});
+
 describe("ProposeActivityFormView — validation: name required", () => {
   it("shows the name required error when submitted without a name", () => {
     render(<ProposeActivityFormView onSubmit={vi.fn()} onCancel={vi.fn()} />);

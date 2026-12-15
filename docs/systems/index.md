@@ -18,5 +18,8 @@ Cross-cutting subsystems that span several files. Return here from the
   locally against the Auth, Firestore and Realtime Database emulators, the
   production gate on emulator mode, and the seeded sample trip.
 - [memberUids Fan-Out Invariant](member-uids-fan-out.md) — how the denormalized
-  `memberUids` array is kept in sync across every trip-scoped document on
-  membership changes, and why it is a security requirement.
+  `memberUids` array is kept in sync across every client-readable trip
+  document on membership changes, and why it is a security requirement.
+- [Trip Polls and Activity Votes](trip-polls.md) — the trip-scoped
+  Yes/Maybe/No poll, one poll per stop backing activity proposals, and how
+  votes are cast, tallied and read.

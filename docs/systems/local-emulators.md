@@ -4,7 +4,7 @@ title: Local Firebase Emulators
 description: How the app runs fully locally against the Firebase Emulator Suite (Auth, Firestore, Realtime Database), how emulator mode is gated out of production, and the seeded sample trip.
 resource: src/lib/firebase/emulator.ts
 tags: [firebase, emulators, local-development, seed, auth]
-timestamp: 2026-12-13
+timestamp: 2026-12-14
 ---
 
 # Local Firebase Emulators
@@ -112,7 +112,9 @@ the seed runs, so it is always upcoming, and lasts five nights. It has:
   Riley, proxied by Jordan;
 - one stop, Seattle, with its lodging records, including a host with spare
   capacity who invited two guests and a guest who still needs a place;
-- five proposed activities, one of them pinned;
+- five proposed activities, one of them pinned, each with a proposer, and
+  their [activity poll](trip-polls.md) with votes from four members (Sam has
+  not voted);
 - four expenses using even and custom splits, one linked to the stop;
 - availability for three members, a catalog destination attached to the stop,
   two unread notifications for Jordan (with the matching unread count in
