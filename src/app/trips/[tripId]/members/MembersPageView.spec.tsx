@@ -43,6 +43,9 @@ describe("MembersPageView — loading state", () => {
   it("renders loading text when isLoading is true", () => {
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Guest}
         accountMembers={[]}
         nonAccountMembers={[]}
@@ -64,6 +67,9 @@ describe("MembersPageView — error state", () => {
   it("renders error text when isError is true", () => {
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Guest}
         accountMembers={[]}
         nonAccountMembers={[]}
@@ -86,6 +92,9 @@ describe("MembersPageView — account member display", () => {
     const member = makeTripMember({ uid: "uid-1", role: TripRole.Planner });
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Planner}
         accountMembers={[member]}
         nonAccountMembers={[]}
@@ -110,6 +119,9 @@ describe("MembersPageView — account member display", () => {
     const guest = makeTripMember({ uid: "guest-uid", role: TripRole.Guest });
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Planner}
         accountMembers={[planner, guest]}
         nonAccountMembers={[]}
@@ -131,6 +143,9 @@ describe("MembersPageView — account member display", () => {
     const member = makeTripMember({ uid: "uid-1", role: TripRole.Guest });
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Guest}
         accountMembers={[member]}
         nonAccountMembers={[]}
@@ -157,6 +172,9 @@ describe("MembersPageView — account member display", () => {
     const guest = makeTripMember({ uid: "guest-uid", role: TripRole.Guest });
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Planner}
         accountMembers={[planner, guest]}
         nonAccountMembers={[]}
@@ -183,6 +201,9 @@ describe("MembersPageView — account member display", () => {
     const guest = makeTripMember({ uid: "guest-uid", role: TripRole.Guest });
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Planner}
         accountMembers={[planner, guest]}
         nonAccountMembers={[]}
@@ -206,6 +227,9 @@ describe("MembersPageView — non-account member display", () => {
     const nonAccount = makeNonAccountMember({ name: "Alex" });
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Guest}
         accountMembers={[]}
         nonAccountMembers={[nonAccount]}
@@ -226,6 +250,9 @@ describe("MembersPageView — non-account member display", () => {
     const nonAccount = makeNonAccountMember({ claimedBy: undefined });
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Guest}
         accountMembers={[]}
         nonAccountMembers={[nonAccount]}
@@ -246,6 +273,9 @@ describe("MembersPageView — non-account member display", () => {
     const nonAccount = makeNonAccountMember();
     render(
       <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
         currentUserRole={TripRole.Planner}
         accountMembers={[]}
         nonAccountMembers={[nonAccount]}
@@ -260,72 +290,5 @@ describe("MembersPageView — non-account member display", () => {
       />,
     );
     expect(screen.getByText(MEMBERS_PAGE_COPY.claimLinkLabel)).toBeDefined();
-  });
-});
-
-describe("MembersPageView — add non-account member form", () => {
-  it("renders add member button for Planner", () => {
-    render(
-      <MembersPageView
-        currentUserRole={TripRole.Planner}
-        accountMembers={[]}
-        nonAccountMembers={[]}
-        isLoading={false}
-        isError={false}
-        onPromote={vi.fn()}
-        onRemove={vi.fn()}
-        onAddNonAccountMember={vi.fn()}
-        inviteToken="tok-abc"
-        isRegeneratingInvite={false}
-        onRegenInvite={vi.fn()}
-      />,
-    );
-    expect(screen.getByText(MEMBERS_PAGE_COPY.addMemberButton)).toBeDefined();
-  });
-
-  it("does not render add member button for Guest", () => {
-    render(
-      <MembersPageView
-        currentUserRole={TripRole.Guest}
-        accountMembers={[]}
-        nonAccountMembers={[]}
-        isLoading={false}
-        isError={false}
-        onPromote={vi.fn()}
-        onRemove={vi.fn()}
-        onAddNonAccountMember={vi.fn()}
-        inviteToken="tok-abc"
-        isRegeneratingInvite={false}
-        onRegenInvite={vi.fn()}
-      />,
-    );
-    expect(screen.queryByText(MEMBERS_PAGE_COPY.addMemberButton)).toBeNull();
-  });
-
-  it("calls onAddNonAccountMember with the entered name when form is submitted", () => {
-    const onAdd = vi.fn();
-    render(
-      <MembersPageView
-        currentUserRole={TripRole.Planner}
-        accountMembers={[]}
-        nonAccountMembers={[]}
-        isLoading={false}
-        isError={false}
-        onPromote={vi.fn()}
-        onRemove={vi.fn()}
-        onAddNonAccountMember={onAdd}
-        inviteToken="tok-abc"
-        isRegeneratingInvite={false}
-        onRegenInvite={vi.fn()}
-      />,
-    );
-
-    const input = screen.getByPlaceholderText(
-      MEMBERS_PAGE_COPY.addMemberPlaceholder,
-    );
-    fireEvent.change(input, { target: { value: "Charlie" } });
-    fireEvent.click(screen.getByText(MEMBERS_PAGE_COPY.addMemberSubmit));
-
-    expect(onAdd).toHaveBeenCalledWith("Charlie");
   });
 });

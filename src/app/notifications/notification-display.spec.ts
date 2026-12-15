@@ -72,11 +72,11 @@ describe("notificationToListItem — maps domain type to a view display category
 });
 
 describe("notificationLinkPath — resolves the linked in-app route", () => {
-  it("links a LegRemoved notification to the trip archive view", () => {
+  it("links a LegRemoved notification to the trip overview, not the unlinked archive", () => {
     const path = notificationLinkPath(
       makeNotification({ type: NotificationType.LegRemoved, tripId: "trip-9" }),
     );
-    expect(path).toBe("/trips/trip-9/archive");
+    expect(path).toBe("/trips/trip-9");
   });
 
   it("links a TripInvite notification to the trip overview", () => {

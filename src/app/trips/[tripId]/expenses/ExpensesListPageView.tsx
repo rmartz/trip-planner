@@ -10,9 +10,8 @@ const COPY = EXPENSES_LIST_PAGE_COPY;
 
 export enum ExpensePreFillType {
   ActivityRsvp = "activity_rsvp",
+  AllMembers = "all_members",
   LodgingUnit = "lodging_unit",
-  StopAttendance = "stop_attendance",
-  TransportLeg = "transport_leg",
 }
 
 export interface ExpenseListItem {

@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 
 export interface TripMemberOption {
   displayName: string | undefined;
+  /** Set only for non-account members: their name without the "*" marker. */
+  nonAccountName?: string;
   uid: string;
 }
 
@@ -32,6 +34,7 @@ function parseAccountMember(json: AccountMemberJson): TripMemberOption {
 function parseNonAccountMember(json: NonAccountMemberJson): TripMemberOption {
   return {
     displayName: `${json.name}*`,
+    nonAccountName: json.name,
     uid: json.nonAccountMemberId,
   };
 }

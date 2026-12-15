@@ -63,11 +63,12 @@ the first chunk but some subcollection documents may transiently retain the
 ex-member's UID until the next sync.
 
 Every membership mutation calls one of the seams (or seeds `memberUids` directly
-for a brand-new trip that has no subcollections yet):
+for a brand-new trip, whose only subcollection documents are written in the
+same batch):
 
 | Mutation                                        | How the invariant is maintained                                                                                                                                                         |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createTripForUser` (`src/services/trips.ts`)   | Seeds `memberUids: [creatorUid]` on the trip and member documents in the creation batch (no subcollections exist).                                                                      |
+| `createTripForUser` (`src/services/trips.ts`)   | Seeds `memberUids: [creatorUid]` on the trip, member and single stop documents in the creation batch.                                                                                   |
 | `acceptInvite` (`src/services/invite.ts`)       | Writes the `members/{uid}` document, then calls `syncTripMemberUids`.                                                                                                                   |
 | `acceptInviteByLink` (`src/services/invite.ts`) | Adds the member in a transaction (with `arrayUnion` on the trip doc), then calls `syncTripMemberUids` post-commit to fan out to the stops/legs documents the transaction did not touch. |
 | `removeGuest` (`src/services/members.ts`)       | Calls `removeMemberAndSyncUids`, which deletes the `members/{uid}` document and fans out the set **excluding** the removed UID in a single atomic batch.                                |

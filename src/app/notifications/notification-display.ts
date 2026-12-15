@@ -47,14 +47,14 @@ export function notificationLinkPath(
 ): string | undefined {
   if (!notification.tripId) return undefined;
   switch (notification.type) {
-    case DomainNotificationType.LegRemoved:
-      return `/trips/${notification.tripId}/archive`;
     case DomainNotificationType.LodgingOffer:
       return `/trips/${notification.tripId}/lodging`;
     case DomainNotificationType.SchedulePublished:
       return `/trips/${notification.tripId}/schedule`;
     case DomainNotificationType.TransportOffer:
       return `/trips/${notification.tripId}/transport`;
+    // The leg archive is unlinked while trips are single-destination (#678).
+    case DomainNotificationType.LegRemoved:
     case DomainNotificationType.TripInvite:
     case DomainNotificationType.VoteReceived:
       return `/trips/${notification.tripId}`;

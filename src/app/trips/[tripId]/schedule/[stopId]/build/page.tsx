@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { AppShell } from "@/features/nav";
 import { useStops } from "@/hooks/use-stops";
 import { ScheduleBuilder } from "../../ScheduleBuilder";
-import { SCHEDULE_BUILDER_PAGE_COPY } from "./ScheduleBuilderPage.copy";
+import { SCHEDULE_BUILDER_PAGE_COPY } from "../../ScheduleBuilderPage.copy";
 
 export default function ScheduleBuilderPage() {
   const params = useParams<{ tripId: string; stopId: string }>();

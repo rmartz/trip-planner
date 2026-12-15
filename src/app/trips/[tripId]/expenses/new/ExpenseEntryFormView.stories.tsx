@@ -66,6 +66,17 @@ export const WithPreFill: Story = {
   },
 };
 
+/** A non-account member can share the expense but is not offered as payer. */
+export const WithNonAccountMember: Story = {
+  args: {
+    memberOptions: [
+      ...MEMBERS,
+      { memberId: "nam-riley", name: "Riley", nonAccount: true },
+    ],
+    initialParticipantIds: ["member-alice", "member-bob", "nam-riley"],
+  },
+};
+
 export const Submitting: Story = {
   args: {
     isSubmitting: true,

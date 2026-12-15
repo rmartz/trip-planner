@@ -5,7 +5,6 @@ export const TRIP_OVERVIEW_PAGE_COPY = {
     `${String(count)} ${count === 1 ? "gap" : "gaps"}`,
   notFoundText: "Trip not found.",
   sectionActivities: "Activities",
-  sectionArchive: "Archive",
   sectionAvailability: "Availability",
   sectionBalances: "Balances",
   sectionDestinations: "Destinations",
@@ -14,7 +13,6 @@ export const TRIP_OVERVIEW_PAGE_COPY = {
   sectionMembers: "Members",
   sectionRsvp: "RSVP",
   sectionSchedule: "Schedule",
-  sectionStructure: "Structure",
   sectionTransport: "Transportation",
   sectionsHeading: "Plan & coordinate",
   transportGapSubline: (count: number) =>

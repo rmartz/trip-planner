@@ -5,7 +5,6 @@ import { AppShell } from "@/features/nav";
 import { Button } from "@/components/ui/button";
 import { useActivities } from "@/features/activities";
 import { useCreateExpense } from "@/hooks/use-create-expense";
-import { useLegs } from "@/hooks/use-legs";
 import { useStops } from "@/hooks/use-stops";
 import { useTrip, useTripMembers } from "@/features/trips";
 import {
@@ -78,15 +77,13 @@ export default function NewExpensePage() {
     refetch: refetchMembers,
   } = useTripMembers(tripId);
   const { data: stopsData } = useStops(tripId);
-  const { data: legsData } = useLegs(tripId);
   const { data: activitiesData } = useActivities(tripId);
   const createExpense = useCreateExpense(tripId);
 
-  const memberOptions: ExpenseEntryMemberOption[] = (members ?? []).map(
-    (m) => ({
-      memberId: m.uid,
-      name: m.displayName ?? m.uid,
-    }),
+  const memberOptions: ExpenseEntryMemberOption[] = (members ?? []).map((m) =>
+    m.nonAccountName !== undefined
+      ? { memberId: m.uid, name: m.nonAccountName, nonAccount: true }
+      : { memberId: m.uid, name: m.displayName ?? m.uid },
   );
 
   const stopById = new Map((stopsData?.stops ?? []).map((s) => [s.stopId, s]));
@@ -96,11 +93,6 @@ export default function NewExpensePage() {
       entityId: s.stopId,
       label: s.name,
       type: ExpenseLinkedEntityType.Stop,
-    })),
-    ...(legsData?.legs ?? []).map((l) => ({
-      entityId: l.legId,
-      label: l.name,
-      type: ExpenseLinkedEntityType.Leg,
     })),
     ...(activitiesData ?? []).map((a) => {
       const stop = stopById.get(a.stopId);
