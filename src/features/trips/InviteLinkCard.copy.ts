@@ -1,6 +1,6 @@
 export const INVITE_LINK_CARD_COPY = {
-  label: "Invite link",
   copyButton: "Copy",
-  shareButton: "Share",
+  label: "Invite link",
   regenButton: "Regen",
+  shareButton: "Share",
 } as const;

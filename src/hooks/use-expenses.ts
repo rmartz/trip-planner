@@ -57,8 +57,8 @@ async function fetchExpenses(tripId: string): Promise<Expense[]> {
 
 export function expensesQueryOptions(tripId: string) {
   return {
-    queryKey: ["expenses", tripId],
     queryFn: () => fetchExpenses(tripId),
+    queryKey: ["expenses", tripId],
   } as const;
 }
 
