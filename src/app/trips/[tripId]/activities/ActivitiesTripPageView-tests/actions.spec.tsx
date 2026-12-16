@@ -22,6 +22,7 @@ function makeProposal(
     proposerName: "Morgan",
     counts: { yes: 3, maybe: 1, no: 2 },
     userVote: undefined,
+    pin: { pinned: false },
     ...overrides,
   };
 }

@@ -4,16 +4,29 @@ import {
   activityToFirebase,
   firebaseToActivity,
 } from "@/lib/firebase/schema/activity";
-import type { Activity, ActivityProposalInput } from "@/lib/types/activity";
+import { activityPollId } from "@/lib/polls/activity-poll";
+import type {
+  Activity,
+  ActivityPin,
+  ActivityProposalInput,
+} from "@/lib/types/activity";
+import { InterestVote } from "@/lib/types/interest-vote";
 import type { PollOption } from "@/lib/types/poll";
 import { TripRole } from "@/lib/types/trip";
 import { MalformedActivityError, NotFoundError } from "./errors";
-import { prepareActivityPollOptionUpsert } from "./polls";
+import { mergeBallotVotes, prepareActivityPollOptionUpsert } from "./polls";
 
 export class ActivityEditForbiddenError extends Error {
   constructor() {
     super("Only the proposer or a Planner can edit this activity");
     this.name = "ActivityEditForbiddenError";
+  }
+}
+
+export class ActivityPinForbiddenError extends Error {
+  constructor() {
+    super("Only a Planner can pin an activity");
+    this.name = "ActivityPinForbiddenError";
   }
 }
 
@@ -81,8 +94,9 @@ function activityPollOption(activityId: string, label: string): PollOption {
 }
 
 /**
- * Creates an activity proposal on a stop and adds it as an option to the
- * stop's activity poll in one transaction, so every proposal can be voted on.
+ * Creates an activity proposal on a stop, adds it as an option to the stop's
+ * activity poll and records the proposer's Yes vote, all in one transaction, so
+ * every proposal can be voted on and starts with its proposer's support.
  * Returns the new activity id.
  */
 export async function createActivityProposal(
@@ -108,6 +122,12 @@ export async function createActivityProposal(
       createdAt: FieldValue.serverTimestamp(),
     });
     upsertOption(activityPollOption(activityRef.id, input.name));
+    mergeBallotVotes(db, transaction, {
+      tripId,
+      pollId: activityPollId(stopId),
+      uid,
+      votes: { [activityRef.id]: InterestVote.Yes },
+    });
   });
 
   return activityRef.id;
@@ -156,5 +176,35 @@ export async function updateActivityProposal(
       ...activityToFirebase(input, tripId),
     });
     upsertOption(activityPollOption(activityId, input.name));
+  });
+}
+
+/**
+ * Pins, re-slots or unpins an activity. Only a Planner may. A pin without a
+ * slot clears any earlier slot; unpinning clears both fields.
+ */
+export async function setActivityPin(
+  role: TripRole,
+  tripId: string,
+  stopId: string,
+  activityId: string,
+  pin: ActivityPin,
+): Promise<void> {
+  if (role !== TripRole.Planner) throw new ActivityPinForbiddenError();
+  const db = getAdminFirestore();
+  const activityRef = stopRef(tripId, stopId)
+    .collection("activities")
+    .doc(activityId);
+
+  await db.runTransaction(async (transaction) => {
+    const activitySnap = await transaction.get(activityRef);
+    if (!activitySnap.exists) {
+      throw new NotFoundError(`Activity ${activityId} not found`);
+    }
+    transaction.update(activityRef, {
+      pinned: pin.pinned ? true : FieldValue.delete(),
+      pinnedSlot:
+        pin.pinned && pin.slot !== undefined ? pin.slot : FieldValue.delete(),
+    });
   });
 }

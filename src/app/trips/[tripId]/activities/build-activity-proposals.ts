@@ -1,5 +1,5 @@
 import { slotLabel } from "@/lib/activity-labels";
-import type { Activity } from "@/lib/types/activity";
+import type { Activity, ActivityPin } from "@/lib/types/activity";
 import { findActivityPollOption } from "@/lib/polls/activity-poll";
 import type { PollWithTally, YesMaybeNoVoters } from "@/lib/types/poll";
 import { TripRole } from "@/lib/types/trip";
@@ -18,6 +18,13 @@ interface BuildActivityProposalsArgs {
   members: TripMemberOption[];
   viewerUid: string | undefined;
   role: TripRole | undefined;
+}
+
+function activityPin(activity: Activity): ActivityPin {
+  if (activity.pinned !== true) return { pinned: false };
+  return activity.pinnedSlot !== undefined
+    ? { pinned: true, slot: activity.pinnedSlot }
+    : { pinned: true };
 }
 
 /** Joins activities, their poll tallies and member names into view rows. */
@@ -61,6 +68,7 @@ export function buildActivityProposals({
         ? { timeHint: slots.map(slotLabel).join(", ") }
         : {}),
       userVote: pollOption?.viewerVote,
+      pin: activityPin(activity),
       ...(voterNames !== undefined ? { voterNames } : {}),
       canEdit:
         isPlanner ||

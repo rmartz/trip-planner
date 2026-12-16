@@ -10,7 +10,11 @@ import {
   within,
 } from "@testing-library/react";
 import { VOTE_ROW_COPY } from "@/components/ui/VoteRow.copy";
-import { SCREEN_ACTIVITIES_COPY } from "@/features/activities";
+import {
+  ACTIVITY_PIN_MENU_COPY,
+  SCREEN_ACTIVITIES_COPY,
+} from "@/features/activities";
+import { TimeOfDaySlot } from "@/lib/types/activity";
 import { ACTIVITIES_TRIP_PAGE_COPY } from "./ActivitiesTripPageView.copy";
 
 vi.mock("next/navigation", () => ({
@@ -31,9 +35,11 @@ vi.mock("@/features/trips", () => ({
   useTripMembers: () => ({ data: [], isLoading: false, isError: false }),
 }));
 
+const viewer = vi.hoisted(() => ({ role: "guest" }));
+
 vi.mock("@/hooks/use-stops", () => ({
   useStops: () => ({
-    data: { role: "guest", stops: [{ stopId: "stop-1" }] },
+    data: { role: viewer.role, stops: [{ stopId: "stop-1" }] },
     isLoading: false,
     isError: false,
   }),
@@ -143,6 +149,7 @@ async function voteYesOn(name: string) {
 }
 
 beforeEach(() => {
+  viewer.role = "guest";
   ballotStatuses.length = 0;
   pollsStatuses.length = 0;
   saveStatuses.length = 0;
@@ -270,5 +277,46 @@ describe("ActivitiesTripPage — proposing", () => {
     expect(
       await screen.findByText(COPY.proposedConfirmation("Cooking class")),
     ).toBeDefined();
+  });
+});
+
+describe("ActivitiesTripPage — pins", () => {
+  async function pinKayakingToEvening() {
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: ACTIVITY_PIN_MENU_COPY.menuLabel("Kayaking"),
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemradio", {
+        name: ACTIVITY_PIN_MENU_COPY.slotOption(TimeOfDaySlot.Evening),
+      }),
+    );
+  }
+
+  it("saves a Planner's pin to the activity's own stop", async () => {
+    viewer.role = "planner";
+    renderPage();
+    await pinKayakingToEvening();
+    await waitFor(() => {
+      expect(
+        sentRequests("PUT").map(([url, init]) => [url, init?.body]),
+      ).toEqual([
+        [
+          "/api/trips/trip-1/stops/stop-2/activities/act-2/pin",
+          JSON.stringify({ pinned: true, slot: "evening" }),
+        ],
+      ]);
+    });
+  });
+
+  it("shows the pin error on the card when the pin fails", async () => {
+    viewer.role = "planner";
+    saveStatuses.push(500);
+    renderPage();
+    await pinKayakingToEvening();
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      COPY.pinErrorText,
+    );
   });
 });

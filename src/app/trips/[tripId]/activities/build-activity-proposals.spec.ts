@@ -144,4 +144,25 @@ describe("buildActivityProposals", () => {
       "Early Morning, Evening",
     );
   });
+
+  it("marks an unpinned activity unpinned", () => {
+    expect(build()[0]?.pin).toEqual({ pinned: false });
+  });
+
+  it("carries a pin without a slot", () => {
+    expect(
+      build({ activities: [makeActivity({ pinned: true })] })[0]?.pin,
+    ).toEqual({ pinned: true });
+  });
+
+  it("carries a pin's slot", () => {
+    const activity = makeActivity({
+      pinned: true,
+      pinnedSlot: TimeOfDaySlot.Afternoon,
+    });
+    expect(build({ activities: [activity] })[0]?.pin).toEqual({
+      pinned: true,
+      slot: TimeOfDaySlot.Afternoon,
+    });
+  });
 });

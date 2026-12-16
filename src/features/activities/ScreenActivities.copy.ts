@@ -1,9 +1,7 @@
 import { slotLabel } from "@/lib/activity-labels";
 
 export const SCREEN_ACTIVITIES_COPY = {
-  activityMenuLabel: (name: string) => `Activity options for ${name}`,
   cancelButton: "Cancel",
-  changeSlotOption: "Change time slot…",
   costInvalid: "Cost must be a number of at least 0",
   costLabel: "Cost per person ($)",
   descriptionLabel: "Description",
@@ -11,20 +9,14 @@ export const SCREEN_ACTIVITIES_COPY = {
   durationLabel: "Estimated duration (minutes)",
   durationRequired: "Duration must be a whole number of minutes, at least 1",
   editFormTitle: "Edit Activity",
-  emptyStateText: "No activities proposed yet.",
   groupSizeInvalid:
     "Group sizes must be whole numbers of at least 1, with min no more than max",
   groupSizeMaxLabel: "Max group size",
   groupSizeMinLabel: "Min group size",
-  heading: "Activities",
   nameLabel: "Name",
   namePlaceholder: "Activity name",
   nameRequired: "Name is required",
-  pinnedPrefix: "📌",
-  pinOption: "Pin (required)",
-  pinToSlotOption: "Pin to time slot…",
   proposalFormTitle: "Propose an Activity",
-  proposeButton: "+ Propose",
   saveButton: "Save changes",
   saveError: "Couldn't save this activity. Please try again.",
   slotLabel,
@@ -38,7 +30,4 @@ export const SCREEN_ACTIVITIES_COPY = {
   transportPrivate: "Private",
   transportPublicTransit: "Public transit",
   transportWalking: "Walking",
-  unpinOption: "Unpin",
-  votesFormat: (y: number, m: number, n: number) =>
-    `Y ${String(y)} · M ${String(m)} · N ${String(n)}`,
 } as const;

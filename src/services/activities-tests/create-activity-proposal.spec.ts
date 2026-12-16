@@ -6,6 +6,7 @@ import {
   TimeOfDaySlotType,
   TransportationMode,
 } from "@/lib/types/activity";
+import { InterestVote } from "@/lib/types/interest-vote";
 import { PollBallotType, PollStatus } from "@/lib/types/poll";
 
 vi.mock("@/lib/firebase/admin", () => ({ getAdminFirestore: vi.fn() }));
@@ -19,6 +20,7 @@ const STOP_PATH = "trips/trip-1/stops/stop-1";
 const NEW_ID = "act-auto-9";
 const ACTIVITY_PATH = `${STOP_PATH}/activities/${NEW_ID}`;
 const POLL_PATH = "trips/trip-1/polls/activities-stop-1";
+const BALLOT_PATH = `${POLL_PATH}/ballots/uid-proposer`;
 
 function makeProposalInput(
   overrides: Partial<ActivityProposalInput> = {},
@@ -131,6 +133,38 @@ describe("createActivityProposal", () => {
         },
       ],
     });
+  });
+
+  it("records the proposer's Yes vote on the new activity", async () => {
+    const fake = stubStore({ [STOP_PATH]: { name: "Seattle" } });
+
+    await createActivityProposal(
+      "uid-proposer",
+      "trip-1",
+      "stop-1",
+      makeProposalInput(),
+    );
+
+    expect(writeTo(fake.transaction.set, BALLOT_PATH)).toStrictEqual({
+      votes: { [NEW_ID]: InterestVote.Yes },
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  });
+
+  it("merges the vote so the proposer's other votes are kept", async () => {
+    const fake = stubStore({ [STOP_PATH]: { name: "Seattle" } });
+
+    await createActivityProposal(
+      "uid-proposer",
+      "trip-1",
+      "stop-1",
+      makeProposalInput(),
+    );
+
+    const ballotWrite = fake.transaction.set.mock.calls.find(
+      ([ref]) => ref.path === BALLOT_PATH,
+    );
+    expect(ballotWrite?.[2]).toEqual({ merge: true });
   });
 
   it("finishes every read before its first write", async () => {

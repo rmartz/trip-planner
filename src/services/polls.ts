@@ -143,13 +143,34 @@ export async function castVotes(
     const optionIds = new Set(poll.options.map((option) => option.optionId));
     const unknown = Object.keys(votes).find((id) => !optionIds.has(id));
     if (unknown !== undefined) throw new UnknownPollOptionError(unknown);
-    transaction.set(
-      pollRef.collection("ballots").doc(uid),
-      {
-        ...yesMaybeNoBallotToFirebase({ uid, votes }),
-        updatedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
+    mergeBallotVotes(db, transaction, { tripId, pollId, uid, votes });
   });
+}
+
+/**
+ * Merges `votes` into `uid`'s ballot on a poll within `transaction`, leaving
+ * their other votes as they were. Checks nothing: callers validate the poll and
+ * its options first.
+ */
+export function mergeBallotVotes(
+  db: Firestore,
+  transaction: Transaction,
+  args: {
+    tripId: string;
+    pollId: string;
+    uid: string;
+    votes: Record<string, InterestVote>;
+  },
+): void {
+  transaction.set(
+    pollsCollection(db, args.tripId)
+      .doc(args.pollId)
+      .collection("ballots")
+      .doc(args.uid),
+    {
+      ...yesMaybeNoBallotToFirebase({ uid: args.uid, votes: args.votes }),
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
 }

@@ -4,7 +4,7 @@ title: Trip Polls and Activity Votes
 description: The trip-scoped poll primitive (Yes/Maybe/No today), how activity proposals are backed by one poll per stop, and how votes are cast, tallied and read.
 resource: src/services/polls.ts
 tags: [firestore, polls, activities, voting]
-timestamp: 2026-12-14
+timestamp: 2026-12-15
 ---
 
 # Trip Polls and Activity Votes
@@ -32,8 +32,9 @@ without relying on id conventions. Converters live in
 
 Each stop's activities share one poll with the deterministic id
 `activities-{stopId}` (`activityPollId` in `src/lib/polls/activity-poll.ts`).
-`createActivityProposal` creates the activity and adds its option in one
-transaction, creating the poll on the first proposal. The option id is the
+`createActivityProposal` creates the activity, adds its option and merges the
+proposer's Yes vote into their ballot in one transaction, creating the poll on
+the first proposal. Edits never touch ballots. The option id is the
 activity id. `updateActivityProposal` upserts the option in the same
 transaction as the edit: it relabels the option, or adds it (creating the poll
 if needed) for an activity that predates its poll. Only the proposer or a
@@ -63,6 +64,11 @@ edit replaces the proposal: optional fields it leaves out are removed.
 - Ballots from anyone no longer in the trip's `members` are left out of the
   tally, so a removed member's votes stop counting without deleting their
   ballot.
+
+## Pins
+
+Pins live on the activity, not the poll; see
+[Activity Pins and Schedule](activity-schedule.md).
 
 ## Access
 

@@ -4,7 +4,7 @@ title: Local Firebase Emulators
 description: How the app runs fully locally against the Firebase Emulator Suite (Auth, Firestore, Realtime Database), how emulator mode is gated out of production, and the seeded sample trip.
 resource: src/lib/firebase/emulator.ts
 tags: [firebase, emulators, local-development, seed, auth]
-timestamp: 2026-12-14
+timestamp: 2026-12-15
 ---
 
 # Local Firebase Emulators
@@ -159,3 +159,8 @@ click, with the same endpoint and cast as PR previews. [Debug auth](debug-auth.m
 covers how it works and how to keep
 [two users signed in side by side](debug-auth.md#two-users-side-by-side). The
 email/password form keeps working for testing sign-in itself.
+
+Browser automation tips: pick a "Viewing as…" item by clicking its position on
+a fresh screenshot, because clicking it by an accessibility ref closes the menu
+without switching. In the in-app browser the Next.js dev badge can cover a
+sheet's bottom-left button; press Enter in a form field to submit instead.

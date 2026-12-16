@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
+import { TimeOfDaySlot } from "@/lib/types/activity";
 import { InterestVote } from "@/lib/types/interest-vote";
 import { TripRole } from "@/lib/types/trip";
 import {
@@ -19,6 +20,7 @@ function makeProposal(
     timeHint: "Saturday morning",
     userVote: undefined,
     voterNames: { yes: [], maybe: [], no: [] },
+    pin: { pinned: false },
     ...overrides,
   };
 }
@@ -208,5 +210,38 @@ export const EmptyWithPropose: Story = {
   args: {
     proposals: [],
     onPropose: fn(),
+  },
+};
+
+/** Planner with the pin menu; one activity pinned, one pinned to a slot. */
+export const PlannerPins: Story = {
+  args: {
+    role: TripRole.Planner,
+    onPinChange: fn(),
+    proposals: [
+      makeProposal({ proposalId: "p-1", pin: { pinned: true } }),
+      makeProposal({
+        proposalId: "p-2",
+        name: "Space Needle at sunset",
+        pin: { pinned: true, slot: TimeOfDaySlot.Evening },
+      }),
+      makeProposal({ proposalId: "p-3", name: "Cooking class" }),
+    ],
+  },
+};
+
+/** Guests see pin tags but no pin menu. */
+export const GuestSeesPins: Story = {
+  args: {
+    ...PlannerPins.args,
+    role: TripRole.Guest,
+  },
+};
+
+export const PinSavingAndFailed: Story = {
+  args: {
+    ...PlannerPins.args,
+    pendingPinIds: ["p-1"],
+    failedPinIds: ["p-3"],
   },
 };

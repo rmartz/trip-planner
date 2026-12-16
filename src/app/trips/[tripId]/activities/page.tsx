@@ -8,6 +8,7 @@ import {
   SCREEN_ACTIVITIES_COPY,
   useActivities,
   useProposeActivity,
+  useSetActivityPin,
   useUpdateActivity,
 } from "@/features/activities";
 import { AppShell } from "@/features/nav";
@@ -16,7 +17,11 @@ import { useTrip, useTripMembers } from "@/features/trips";
 import { useAuth } from "@/hooks/use-auth";
 import { useStops } from "@/hooks/use-stops";
 import { findActivityPollOption } from "@/lib/polls/activity-poll";
-import type { Activity, ActivityProposalInput } from "@/lib/types/activity";
+import type {
+  Activity,
+  ActivityPin,
+  ActivityProposalInput,
+} from "@/lib/types/activity";
 import type { InterestVote } from "@/lib/types/interest-vote";
 import { ActivitiesTripPageView } from "./ActivitiesTripPageView";
 import { ACTIVITIES_TRIP_PAGE_COPY } from "./ActivitiesTripPageView.copy";
@@ -39,6 +44,8 @@ export default function ActivitiesTripPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [proposedName, setProposedName] = useState<string>();
   const [failedVoteIds, setFailedVoteIds] = useState<string[]>([]);
+  const [pendingPinIds, setPendingPinIds] = useState<string[]>([]);
+  const [failedPinIds, setFailedPinIds] = useState<string[]>([]);
 
   const trip = useTrip(tripId);
   const stops = useStops(tripId);
@@ -48,6 +55,7 @@ export default function ActivitiesTripPage() {
   const proposeActivity = useProposeActivity(tripId);
   const updateActivity = useUpdateActivity(tripId);
   const castVote = useCastVote(tripId);
+  const setActivityPin = useSetActivityPin(tripId);
 
   const role = stops.data?.role ?? undefined;
   // MVP trips have a single destination: proposals go on the first stop.
@@ -107,6 +115,28 @@ export default function ActivitiesTripPage() {
     }
   };
 
+  const handlePinChange = async (activityId: string, pin: ActivityPin) => {
+    const activity = activityList.find(
+      (candidate) => candidate.activityId === activityId,
+    );
+    if (activity === undefined) return;
+    const withoutThis = (ids: string[]) =>
+      ids.filter((id) => id !== activityId);
+    setFailedPinIds(withoutThis);
+    setPendingPinIds((ids) => [...withoutThis(ids), activityId]);
+    try {
+      await setActivityPin.mutateAsync({
+        activityId,
+        pin,
+        stopId: activity.stopId,
+      });
+    } catch {
+      setFailedPinIds((ids) => [...withoutThis(ids), activityId]);
+    } finally {
+      setPendingPinIds(withoutThis);
+    }
+  };
+
   return (
     <AppShell
       header={{
@@ -137,6 +167,11 @@ export default function ActivitiesTripPage() {
           void handleVote(proposalId, vote);
         }}
         failedVoteIds={failedVoteIds}
+        onPinChange={(activityId, pin) => {
+          void handlePinChange(activityId, pin);
+        }}
+        pendingPinIds={pendingPinIds}
+        failedPinIds={failedPinIds}
         {...(proposedName !== undefined ? { proposedName } : {})}
         {...(firstStopId !== undefined
           ? {
