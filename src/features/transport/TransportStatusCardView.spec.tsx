@@ -35,7 +35,9 @@ function seatInput() {
 }
 
 function saveButton() {
-  return screen.getByRole<HTMLButtonElement>("button", { name: COPY.save });
+  return screen.getByRole<HTMLButtonElement>("button", {
+    name: COPY.updateTransport,
+  });
 }
 
 describe("TransportStatusCardView form", () => {

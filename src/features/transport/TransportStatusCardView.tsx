@@ -186,7 +186,7 @@ export function TransportStatusCardView({
           )}
           <div className="flex gap-2">
             <Button type="submit" size="sm" disabled={!canSave}>
-              {isSaving ? COPY.saving : COPY.save}
+              {isSaving ? COPY.saving : COPY.updateTransport}
             </Button>
             {currentStatus !== undefined && (
               <Button

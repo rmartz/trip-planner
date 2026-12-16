@@ -18,9 +18,9 @@ export const TRANSPORT_STATUS_CARD_COPY = {
   ridingWithLabel: (driverName: string) => `Riding with ${driverName}`,
   routeLabel: "Route (optional)",
   routePlaceholder: "e.g. I-90 from Spokane",
-  save: "Save",
   saveFailed: "Couldn't save your transport. Try again.",
   saving: "Saving…",
   seatCountLabel: "Seats for other members",
   statusPrefix: "Status:",
+  updateTransport: "Update transport",
 } as const;
