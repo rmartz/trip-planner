@@ -76,7 +76,8 @@ transaction: it deletes their entries, sends anyone riding with them back to
 then recomputes `transportGapCount`. This runs before the member is removed,
 so a failure leaves the member in place and the removal can simply be retried.
 With no entries left, the member no longer affects the gap. It runs once more
-after the removal to clear anything the member wrote in between.
+after the removal to clear what the member wrote in between. A write already in
+flight can still land after that; closing that race is tracked in #800.
 
 ## Reads
 
