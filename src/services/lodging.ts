@@ -18,6 +18,10 @@ export interface LodgingInviteeCandidates {
   invitedUids: string[];
 }
 
+/**
+ * Lets a Planner mark a non-account member as having sorted their own lodging
+ * for the stop; un-marking deletes the entry, returning them to "no reply".
+ */
 export async function setMemberSortedOwnLodging(
   plannerUid: string,
   tripId: string,
@@ -48,23 +52,18 @@ export async function setMemberSortedOwnLodging(
   }
   const lodgingRef = stopRef.collection("lodging").doc(memberId);
 
-  if (sortedOwn) {
-    await lodgingRef.set(
-      {
-        status: LodgingStatus.SecuredPrivate,
-        updatedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-  } else {
-    await lodgingRef.set(
-      {
-        status: LodgingStatus.NeedLodging,
-        updatedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-  }
+  // Un-marking returns the member to "no reply" rather than "need a place":
+  // hosts can only invite account members, so a need nobody can fill would
+  // leave a gap that never closes. Transport does the same.
+  await (sortedOwn
+    ? lodgingRef.set(
+        {
+          status: LodgingStatus.SecuredPrivate,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      )
+    : lodgingRef.delete());
   await recomputeLodgingGapCount(tripRef, stopRef);
 }
 

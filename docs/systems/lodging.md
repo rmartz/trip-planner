@@ -52,7 +52,10 @@ requests (400); other errors surface as 500.
   they're staying with, even after the host edited their invitation list.
   The host is notified of an accept, a decline or a guest leaving.
 - `PUT …/members/{memberId}/lodging-status` lets a Planner mark a non-account
-  member as sorted (`SecuredPrivate`) or not (`NeedLodging`).
+  member as sorted (`SecuredPrivate`). Un-marking deletes the record, so the
+  member is back to "no reply" rather than `NeedLodging`: hosts can only invite
+  account members, so a need nobody can fill would leave a gap that never
+  closes. Transport does the same (`setMemberSortedOwnTransport`).
 
 Answer and stop-hosting notifications reuse the `LodgingOffer` type (so they
 link to the lodging page) with a title naming who acted
