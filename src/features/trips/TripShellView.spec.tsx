@@ -34,6 +34,8 @@ function renderShell(overrides: Partial<TripShellViewProps> = {}) {
       trip={TRIP}
       tripId="trip-1"
       pageTitle="Lodging"
+      section="/lodging"
+      trips={[TRIP]}
       unreadCount={0}
       onOpenNotifications={vi.fn()}
       {...overrides}

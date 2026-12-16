@@ -24,6 +24,8 @@ const meta: Meta<typeof TripShellView> = {
   args: {
     trip: makeTrip(),
     tripId: "trip-1",
+    section: "",
+    trips: [makeTrip(), makeTrip({ tripId: "trip-2", name: "Lisbon weekend" })],
     unreadCount: 0,
     onOpenNotifications: fn(),
     children: <p className="p-4 text-sm">Page content</p>,

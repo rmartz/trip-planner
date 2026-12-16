@@ -11,7 +11,7 @@ interface AppShellHomeProps {
 
 interface AppShellDrilledProps {
   variant: "drilled";
-  title: string;
+  title: React.ReactNode;
   subtitle?: string;
   backHref: string;
   backLabel: string;

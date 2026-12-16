@@ -21,7 +21,7 @@ interface AppHeaderHomeProps {
 
 interface AppHeaderDrilledProps {
   variant: "drilled";
-  title: string;
+  title: React.ReactNode;
   subtitle?: string;
   /** The parent route the back arrow links to, one level up in the app. */
   backHref: string;

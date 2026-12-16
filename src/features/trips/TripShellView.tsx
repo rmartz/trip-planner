@@ -4,6 +4,7 @@ import { AppShell, NotificationBell } from "@/features/nav";
 import { formatDateRange } from "@/lib/trips/format";
 import type { Trip } from "@/lib/types/trip";
 import { TRIP_SHELL_COPY } from "./TripShellView.copy";
+import { TripSwitcherView } from "./TripSwitcherView";
 
 /** Where a trip page's back arrow goes: the page one level up in the app. */
 export interface TripShellParent {
@@ -18,14 +19,18 @@ export interface TripShellViewProps {
   pageTitle?: string;
   /** Defaults to the trip's main page. */
   parent?: TripShellParent;
+  /** The page's path below the trip, e.g. "/expenses"; see TripSwitcherView. */
+  section: string;
   trip: Trip | undefined;
   tripId: string;
+  /** The user's trips, listed in the trip switcher. */
+  trips: Trip[];
   unreadCount: number;
 }
 
 /**
  * The one header every trip page shares: a back arrow up one level, the trip's
- * name, a subtitle with the page's name and the trip's dates, and the
+ * name (a menu to switch trips), a subtitle with the page's name and the trip's dates, and the
  * notification bell.
  */
 export function TripShellView({
@@ -33,8 +38,10 @@ export function TripShellView({
   onOpenNotifications,
   pageTitle,
   parent,
+  section,
   trip,
   tripId,
+  trips,
   unreadCount,
 }: TripShellViewProps) {
   const dates =
@@ -54,7 +61,17 @@ export function TripShellView({
     <AppShell
       header={{
         variant: "drilled",
-        title: trip?.name ?? "",
+        title:
+          trip !== undefined ? (
+            <TripSwitcherView
+              currentTripId={trip.tripId}
+              currentTripName={trip.name}
+              section={section}
+              trips={trips}
+            />
+          ) : (
+            ""
+          ),
         subtitle,
         backHref: back.href,
         backLabel: back.label,
