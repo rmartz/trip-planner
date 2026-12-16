@@ -46,9 +46,7 @@ function DaySection({ day }: DaySectionProps) {
               data-testid="time-locked-section"
               className="flex flex-col gap-2"
             >
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {COPY.timeLockedHeading}
-              </h3>
+              <h3 className="type-section-heading">{COPY.timeLockedHeading}</h3>
               <ol className="flex flex-col gap-2">
                 {lockedActivities.map((activity) => (
                   <li

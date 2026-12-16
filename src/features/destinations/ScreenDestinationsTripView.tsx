@@ -18,7 +18,9 @@ function DestinationCandidateCard({
       </div>
       <div className="flex flex-1 flex-col gap-0.5">
         <p className="font-semibold">{tripDestination.name}</p>
-        <p className="type-meta">{`attached → ${tripDestination.stopName}`}</p>
+        <p className="type-meta">
+          {SCREEN_DESTINATIONS_TRIP_COPY.attachedTo(tripDestination.stopName)}
+        </p>
       </div>
     </div>
   );

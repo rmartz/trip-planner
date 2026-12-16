@@ -43,19 +43,20 @@ every colour token and text on each surface.
 ## Type scale
 
 All UI text uses one sans font, Geist (`--font-sans`, loaded in
-`src/app/layout.tsx`). Don't set UI text in `font-mono`; Geist Mono stays
-loaded only for raw IDs. The repeated roles are `@utility` classes in
+`src/app/layout.tsx`). UI text never uses `font-mono` (a `no-restricted-syntax`
+entry in `eslint.config.js` enforces it); Geist Mono stays loaded only for raw
+IDs and `<code>`. The repeated roles are `@utility` classes in
 `globals.css`, so pages don't restate the class lists (#788):
 
-| Utility                | Role                                                     |
-| ---------------------- | -------------------------------------------------------- |
-| `type-page-title`      | 15px, 600: page and header titles                        |
-| `type-card-title`      | 13px, 600: trip or destination names                     |
-| `type-body`            | 13px, 400, line-height 1.35                              |
-| `type-meta`            | 11px, muted: meta lines such as `Austin TX · May 22–24`  |
-| `type-section-heading` | 11px, uppercase, 0.06em tracking, muted                  |
-| `type-field-label`     | 11px, uppercase, 0.05em tracking, muted; used by `Label` |
-| `type-pill`            | 11px, 500: pills, badges and counts                      |
+| Utility                | Role                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `type-page-title`      | 15px, 600: page and header titles                                             |
+| `type-card-title`      | 13px, 600: trip or destination names                                          |
+| `type-body`            | 13px, 400, line-height 1.35                                                   |
+| `type-meta`            | 11px, muted: meta lines such as `Austin TX · May 22–24`, and header subtitles |
+| `type-section-heading` | 11px, 500, uppercase, 0.06em tracking, muted                                  |
+| `type-field-label`     | 11px, 500, uppercase, 0.05em tracking, muted; used by `Label`                 |
+| `type-pill`            | 11px, 500: pills, badges and counts                                           |
 
 Separate metadata items with a middle dot (`·`). The Storybook story
 **Theme / Retro Map → Type** shows each role.

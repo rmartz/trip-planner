@@ -190,7 +190,7 @@ export function ScheduleBuilderView({
           <>
             {pinnedActivities.length > 0 && (
               <section className="flex flex-col gap-3">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h2 className="type-section-heading">
                   {COPY.pinnedSectionHeading}
                 </h2>
                 <ol className="flex flex-col gap-2">
@@ -206,7 +206,7 @@ export function ScheduleBuilderView({
 
             {unpinnedActivities.length > 0 && (
               <section className="flex flex-col gap-3">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h2 className="type-section-heading">
                   {COPY.proposedSectionHeading}
                 </h2>
                 <ol className="flex flex-col gap-2">
