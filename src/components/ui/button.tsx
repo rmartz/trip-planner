@@ -35,7 +35,8 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      // The icon button is 28px square whatever size it is given (#789).
+      // At the default size the icon button is 28px square (#789), the same as
+      // with size="icon-sm".
       {
         class: "size-7 rounded-md px-0",
         size: "default",
