@@ -1,0 +1,99 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { isAuthPage } from "@/lib/auth/auth-pages";
+import { isEligibleTestUid } from "@/lib/debug-auth/test-profiles";
+import { getClientAuth } from "@/lib/firebase/client";
+import { getSessionUid, waitForPendingSession } from "@/services/auth";
+import { signOutCompletely } from "./switch-user";
+
+export const SESSION_SYNC_RELOAD_KEY = "session-sync-reloaded";
+
+/**
+ * Keeps this tab's Firebase sign-in on the same user as the server session.
+ * The session cookie is shared by every tab and browser context on a host,
+ * while the sign-in the menu shows is per context, so another context's switch
+ * can leave this tab showing one user while the API answers as another.
+ *
+ * Checks once auth has resolved, on every route change, and whenever the
+ * window regains focus or the tab is shown. On a mismatch the tab follows the
+ * session: the last user picked anywhere on the host wins, as it already does
+ * between tabs of one browser. With no session, it signs the tab's own user in
+ * again. A uid that isn't a test user can't be followed, so then it signs out.
+ * It switches at most once in a row, so a session that never settles can't
+ * loop.
+ */
+export function useSessionSync(
+  authResolved: boolean,
+  switchTo: (uid: string) => Promise<void>,
+) {
+  const pathname = usePathname();
+  const switchedForSyncRef = useRef(false);
+  const inFlightRef = useRef<Promise<void>>(undefined);
+
+  // Only ever set the flag here: Strict Mode runs this twice in development,
+  // and the second run finds the key already removed.
+  useEffect(() => {
+    if (sessionStorage.getItem(SESSION_SYNC_RELOAD_KEY) === null) return;
+    switchedForSyncRef.current = true;
+    sessionStorage.removeItem(SESSION_SYNC_RELOAD_KEY);
+  }, []);
+
+  useEffect(() => {
+    // Sign-in flows create the session themselves; a check would race them.
+    if (!authResolved || isAuthPage(pathname)) return;
+
+    const runSync = async () => {
+      const afterSwitch = switchedForSyncRef.current;
+      switchedForSyncRef.current = false;
+      try {
+        await waitForPendingSession();
+        const sessionUid = await getSessionUid();
+        const clientUid = getClientAuth().currentUser?.uid;
+        if (sessionUid === clientUid) return;
+        if (afterSwitch) {
+          console.error("The session still didn't match after a switch.");
+          return;
+        }
+        sessionStorage.setItem(SESSION_SYNC_RELOAD_KEY, "1");
+        const target = sessionUid ?? clientUid;
+        if (target !== undefined && isEligibleTestUid(target)) {
+          await switchTo(target);
+        } else {
+          await signOutCompletely();
+          window.location.reload();
+        }
+      } catch (error) {
+        console.error("Failed to sync the session:", error);
+      }
+    };
+    // Focus and visibility often fire together; the second joins the first.
+    const sync = async () => {
+      if (inFlightRef.current !== undefined) {
+        await inFlightRef.current;
+        return;
+      }
+      inFlightRef.current = runSync();
+      try {
+        await inFlightRef.current;
+      } finally {
+        inFlightRef.current = undefined;
+      }
+    };
+    const handleFocus = () => {
+      void sync();
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void sync();
+    };
+
+    void sync();
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [authResolved, pathname, switchTo]);
+}

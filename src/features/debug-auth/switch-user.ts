@@ -26,12 +26,14 @@ export async function signInAsTestUser(uid: string): Promise<void> {
   try {
     await createSession(await user.getIdToken());
   } catch (err) {
-    await Promise.allSettled([
-      deleteSession(),
-      firebaseSignOut(getClientAuth()),
-    ]);
+    await signOutCompletely();
     throw err;
   }
+}
+
+/** Ends both the session cookie and the client's Firebase sign-in. */
+export async function signOutCompletely(): Promise<void> {
+  await Promise.allSettled([deleteSession(), firebaseSignOut(getClientAuth())]);
 }
 
 /**

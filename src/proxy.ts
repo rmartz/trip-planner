@@ -1,12 +1,12 @@
 // Next.js proxy always runs on Node.js — this allows firebase-admin usage (unsupported on Edge runtime).
 import { type NextRequest, NextResponse } from "next/server";
+import { isAuthPage } from "@/lib/auth/auth-pages";
 import {
   SESSION_COOKIE_NAME,
   verifySessionUid,
 } from "@/lib/auth/session-cookie";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 
-const AUTH_PAGES = ["/sign-in", "/sign-up", "/forgot-password"];
 // Paths an anonymous visitor may view (exact match). The root path is the public
 // landing page; page.tsx renders it when no verified user header is present.
 const PUBLIC_PAGES = ["/"];
@@ -23,14 +23,13 @@ function forwardWithUser(request: NextRequest, uid: string | undefined) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isAuthPage = AUTH_PAGES.some((p) => pathname.startsWith(p));
   const isPublicPage = PUBLIC_PAGES.includes(pathname);
 
   const uid = await verifySessionUid(
     request.cookies.get(SESSION_COOKIE_NAME)?.value,
   );
 
-  if (isAuthPage) {
+  if (isAuthPage(pathname)) {
     if (uid) return NextResponse.redirect(new URL("/", request.url));
     return NextResponse.next();
   }

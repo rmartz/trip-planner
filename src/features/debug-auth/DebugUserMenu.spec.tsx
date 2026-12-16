@@ -14,10 +14,12 @@ vi.mock("@/components/auth/AuthProvider", () => ({
   useAuthContext: () => ({ user: alex, loading: false }),
 }));
 vi.mock("./switch-user");
+vi.mock("./use-session-sync", () => ({ useSessionSync: vi.fn() }));
 
 import { DebugUserMenu } from "./DebugUserMenu";
 import { DEBUG_USER_MENU_COPY } from "./DebugUserMenuView.copy";
 import { reloadAsNewUser, signInAsTestUser } from "./switch-user";
+import { useSessionSync } from "./use-session-sync";
 
 const channel: {
   close: () => void;
@@ -103,5 +105,22 @@ describe("DebugUserMenu drops the previous user's pages", () => {
     window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted }));
     expect(reload).toHaveBeenCalledTimes(times);
     reload.mockRestore();
+  });
+});
+
+describe("DebugUserMenu keeps the tab on the session's user", () => {
+  it("starts the session check once auth has resolved", () => {
+    render(<DebugUserMenu />);
+    expect(vi.mocked(useSessionSync)).toHaveBeenLastCalledWith(
+      true,
+      expect.any(Function),
+    );
+  });
+
+  it("follows the session with the same switch the menu makes", async () => {
+    render(<DebugUserMenu />);
+    const switchTo = vi.mocked(useSessionSync).mock.lastCall?.[1];
+    await switchTo?.(jordan.uid);
+    expect(signInAsTestUser).toHaveBeenCalledWith(jordan.uid);
   });
 });

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthContext } from "@/components/auth/AuthProvider";
 import { TEST_PROFILES } from "@/lib/debug-auth/test-profiles";
 import { DebugUserMenuView } from "./DebugUserMenuView";
 import { reloadAsNewUser, signInAsTestUser } from "./switch-user";
+import { useSessionSync } from "./use-session-sync";
 
 const SWITCH_CHANNEL = "debug-user-switch";
 
@@ -32,14 +33,21 @@ export function DebugUserMenu() {
     };
   }, []);
 
+  const switchTo = useCallback(async (uid: string) => {
+    await signInAsTestUser(uid);
+    // Posting from the listening channel skips this tab, which reloads itself.
+    channelRef.current?.postMessage(uid);
+    reloadAsNewUser();
+  }, []);
+
+  // Another browser context on this host can switch the shared session.
+  useSessionSync(!loading, switchTo);
+
   async function handleSelect(uid: string) {
     setError(undefined);
     setPendingUid(uid);
     try {
-      await signInAsTestUser(uid);
-      // Posting from the listening channel skips this tab, which reloads itself.
-      channelRef.current?.postMessage(uid);
-      reloadAsNewUser();
+      await switchTo(uid);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setPendingUid(undefined);

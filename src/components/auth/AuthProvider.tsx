@@ -8,7 +8,6 @@ import * as Sentry from "@sentry/nextjs";
 import { getClientAuth } from "@/lib/firebase/client";
 import { getOrCreateUserProfile } from "@/services/user-profile";
 import type { UserProfile } from "@/lib/types/user-profile";
-import { useSessionSync } from "./use-session-sync";
 
 interface AuthContextValue {
   user: User | null;
@@ -35,8 +34,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | undefined>(undefined);
   const [loading, setLoading] = useState(true);
-  const [authResolved, setAuthResolved] = useState(false);
-  useSessionSync(authResolved);
 
   useEffect(() => {
     let callId = 0;
@@ -53,7 +50,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         queryClient.clear();
       }
       lastUid = uid;
-      setAuthResolved(true);
       setUser(firebaseUser);
       Sentry.setUser(firebaseUser !== null ? { id: firebaseUser.uid } : null);
       if (firebaseUser !== null) {
