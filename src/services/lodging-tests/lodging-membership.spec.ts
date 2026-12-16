@@ -55,7 +55,7 @@ describe("removeMemberLodging — a member who needed a place leaves", () => {
     expect(lodging.has("uid-gone")).toBe(false);
   });
 
-  it("stops counting them in the gap", async () => {
+  it("recomputes the gap", async () => {
     const { tripRef, tripUpdates } = useFakeDb({
       "uid-gone": { status: LodgingStatus.NeedLodging },
       "uid-other": {
@@ -115,7 +115,9 @@ describe("removeMemberLodging — a guest who was invited leaves", () => {
     expect(lodging.get("uid-host")?.["invitedUids"]).toEqual(["uid-other"]);
   });
 
-  it("frees their bed when they were staying with the host", async () => {
+  // The host's offer counts every record staying with them, members or not,
+  // so the stay record itself has to go for the bed to come free.
+  it("deletes their stay with the host, freeing the bed", async () => {
     const { lodging, tripRef } = useFakeDb({
       "uid-gone": {
         sharingWithUid: "uid-host",
@@ -124,7 +126,22 @@ describe("removeMemberLodging — a guest who was invited leaves", () => {
       "uid-host": HOST,
     });
     await removeMemberLodging(tripRef, "uid-gone");
-    expect(lodging.has("uid-gone")).toBe(false);
+    expect(
+      [...lodging.values()].some(
+        (data) => data["sharingWithUid"] === "uid-host",
+      ),
+    ).toBe(false);
+  });
+
+  it("leaves a member who isn't staying with them alone", async () => {
+    const own = {
+      guestCount: 1,
+      sharingWithUid: "uid-gone",
+      status: LodgingStatus.SecuredCapacity,
+    };
+    const { lodging, tripRef } = useFakeDb({ "uid-host": own });
+    await removeMemberLodging(tripRef, "uid-gone");
+    expect(lodging.get("uid-host")).toEqual(own);
   });
 
   it("leaves hosts who didn't invite them untouched", async () => {

@@ -24,7 +24,10 @@ export async function removeMemberLodging(
       const invitedUids = data["invitedUids"] as unknown;
       if (doc.id === memberId) {
         tx.delete(doc.ref);
-      } else if (data["sharingWithUid"] === memberId) {
+      } else if (
+        data["status"] === LodgingStatus.SharingWith &&
+        data["sharingWithUid"] === memberId
+      ) {
         tx.set(doc.ref, {
           status: LodgingStatus.NeedLodging,
           updatedAt: FieldValue.serverTimestamp(),
@@ -38,6 +41,8 @@ export async function removeMemberLodging(
     }
     return stops.docs.map((stop) => stop.ref);
   });
+  // Each recompute writes the trip's one gapCount from its stop, which holds
+  // while MVP trips have a single stop (#678); revisit with multi-stop trips.
   for (const stopRef of stopRefs) {
     await recomputeLodgingGapCount(tripRef, stopRef);
   }

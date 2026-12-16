@@ -4,7 +4,7 @@ title: memberUids Fan-Out Invariant
 description: How the denormalized memberUids array is kept in sync across every client-readable trip document whenever membership changes.
 resource: src/services/member-uids.ts
 tags: [firestore, security, membership]
-timestamp: 2026-12-14
+timestamp: 2026-12-16
 ---
 
 # memberUids Fan-Out Invariant
@@ -66,12 +66,12 @@ Every membership mutation calls one of the seams (or seeds `memberUids` directly
 for a brand-new trip, whose only subcollection documents are written in the
 same batch):
 
-| Mutation                                        | How the invariant is maintained                                                                                                                                                         |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createTripForUser` (`src/services/trips.ts`)   | Seeds `memberUids: [creatorUid]` on the trip, member and single stop documents in the creation batch.                                                                                   |
-| `acceptInvite` (`src/services/invite.ts`)       | Writes the `members/{uid}` document, then calls `syncTripMemberUids`.                                                                                                                   |
-| `acceptInviteByLink` (`src/services/invite.ts`) | Adds the member in a transaction (with `arrayUnion` on the trip doc), then calls `syncTripMemberUids` post-commit to fan out to the stops/legs documents the transaction did not touch. |
-| `removeGuest` (`src/services/members.ts`)       | Calls `removeMemberAndSyncUids`, which deletes the `members/{uid}` document and fans out the set **excluding** the removed UID in a single atomic batch.                                |
+| Mutation                                        | How the invariant is maintained                                                                                                                                                                                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createTripForUser` (`src/services/trips.ts`)   | Seeds `memberUids: [creatorUid]` on the trip, member and single stop documents in the creation batch.                                                                                                                                                                                 |
+| `acceptInvite` (`src/services/invite.ts`)       | Writes the `members/{uid}` document, then calls `syncTripMemberUids`.                                                                                                                                                                                                                 |
+| `acceptInviteByLink` (`src/services/invite.ts`) | Adds the member in a transaction (with `arrayUnion` on the trip doc), then calls `syncTripMemberUids` post-commit to fan out to the stops/legs documents the transaction did not touch.                                                                                               |
+| `removeGuest` (`src/services/members.ts`)       | Calls `removeMemberAndSyncUids`, which deletes the `members/{uid}` document and fans out the set **excluding** the removed UID in a single atomic batch. Before and after that, it clears the member out of transport and lodging ([transport](transport.md), [lodging](lodging.md)). |
 
 New stops and legs (`addStop` / `addLeg`) copy the trip document's current
 `memberUids` at creation time, so they inherit the correct set as long as the trip
