@@ -124,6 +124,21 @@ describe("LodgingHostGuestPickerView — save button", () => {
     expect(onSave).toHaveBeenCalledOnce();
   });
 
+  it("shows an alert when the save failed", () => {
+    render(
+      <LodgingHostGuestPickerView
+        guests={[makeGuest()]}
+        selectedUids={new Set()}
+        onToggleGuest={vi.fn()}
+        onSave={vi.fn()}
+        isSubmitting={false}
+        saveFailed
+      />,
+    );
+
+    expect(screen.getByRole("alert").textContent).toBe(COPY.saveFailed);
+  });
+
   it("disables save button while submitting", () => {
     render(
       <LodgingHostGuestPickerView

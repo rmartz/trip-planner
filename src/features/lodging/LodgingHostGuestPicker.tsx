@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { tripMembersQueryOptions } from "@/features/trips";
 import { LodgingHostGuestPickerView } from "./LodgingHostGuestPickerView";
+import { lodgingOverviewQueryKey } from "./use-lodging-overview";
 
 interface LodgingInviteesResponse {
   candidateUids: string[];
@@ -81,6 +82,9 @@ export function LodgingHostGuestPicker({
         queryClient.invalidateQueries({
           queryKey: ["lodging", tripId, stopId],
         }),
+        queryClient.invalidateQueries({
+          queryKey: lodgingOverviewQueryKey(tripId, stopId),
+        }),
       ]);
       setEditedUids(undefined);
     },
@@ -115,11 +119,7 @@ export function LodgingHostGuestPicker({
       guests={guests}
       isSubmitting={saveMutation.isPending}
       onSave={() => {
-        saveMutation.mutate(Array.from(selectedUids), {
-          onError: (error) => {
-            console.error("Failed to save lodging invitees:", error);
-          },
-        });
+        saveMutation.mutate(Array.from(selectedUids));
       }}
       onToggleGuest={(uid) => {
         setEditedUids((currentEditedUids) => {
@@ -134,6 +134,7 @@ export function LodgingHostGuestPicker({
           return nextSelectedUids;
         });
       }}
+      saveFailed={saveMutation.isError}
       selectedUids={selectedUids}
     />
   );

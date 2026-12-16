@@ -34,3 +34,11 @@ export class NotTripMemberError extends Error {
     this.name = "NotTripMemberError";
   }
 }
+
+/** A request the service refuses as invalid; routes map it to 400. */
+export class ValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}

@@ -258,7 +258,7 @@ describe("LodgingPlannerOverviewView — supply card", () => {
     );
 
     expect(screen.getByText("Tara's couch")).toBeDefined();
-    expect(screen.getByText(COPY.bedsLabel(2))).toBeDefined();
+    expect(screen.getByText(COPY.spareBedsLabel(2))).toBeDefined();
     expect(screen.getByText(COPY.publicVisibility)).toBeDefined();
   });
 
@@ -310,7 +310,7 @@ describe("LodgingPlannerOverviewView — supply card", () => {
       />,
     );
 
-    expect(screen.getByText(COPY.bedsLabel(6))).toBeDefined();
+    expect(screen.getByText(COPY.spareBedsLabel(6))).toBeDefined();
     expect(screen.getByText(COPY.hostsLabel(2))).toBeDefined();
   });
 });

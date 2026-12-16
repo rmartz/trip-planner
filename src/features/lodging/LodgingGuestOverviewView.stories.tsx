@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
+import { CANCEL_STAY_CONFIRM_COPY } from "./CancelStayConfirmView.copy";
 import {
   LodgingGuestOfferStatus,
   LodgingGuestOverviewView,
   type LodgingGuestStopSummary,
 } from "./LodgingGuestOverviewView";
+import { LODGING_GUEST_OVERVIEW_COPY } from "./LodgingGuestOverviewView.copy";
 import type { Stop } from "@/lib/types/trip";
 
 function makeStop(overrides: Partial<Stop> = {}): Stop {
@@ -79,5 +81,40 @@ export const GuestSortedOwn: Story = {
 export const NoStops: Story = {
   args: {
     stops: [],
+  },
+};
+
+export const ConfirmingCancelStay: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: LODGING_GUEST_OVERVIEW_COPY.cancelStayAriaLabel("Bob"),
+      }),
+    );
+    await expect(
+      canvas.getByRole("alertdialog", {
+        name: CANCEL_STAY_CONFIRM_COPY.title("Bob"),
+      }),
+    ).toBeVisible();
+  },
+};
+
+export const FullOffer: Story = {
+  args: {
+    stops: [
+      {
+        offers: [
+          {
+            bedCount: 0,
+            hostName: "Alice",
+            offerId: "o-1",
+            offerLabel: "Apartment near the Seine",
+            status: LodgingGuestOfferStatus.Pending,
+          },
+        ],
+        sortedOwnLodging: false,
+        stop: makeStop({ name: "Paris" }),
+      },
+    ],
   },
 };

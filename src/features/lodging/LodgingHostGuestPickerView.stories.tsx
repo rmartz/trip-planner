@@ -44,6 +44,12 @@ export const NoGuests: Story = {
   },
 };
 
+export const SaveFailed: Story = {
+  args: {
+    saveFailed: true,
+  },
+};
+
 export const Submitting: Story = {
   args: {
     isSubmitting: true,
