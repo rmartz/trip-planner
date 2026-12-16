@@ -19,6 +19,8 @@ function makeTrip(overrides: Partial<Trip> = {}): Trip {
 
 const meta: Meta<typeof TripShellView> = {
   component: TripShellView,
+  // The drilled header reads the App Router (AppHeader calls useRouter).
+  parameters: { nextjs: { appDirectory: true } },
   args: {
     trip: makeTrip(),
     tripId: "trip-1",
