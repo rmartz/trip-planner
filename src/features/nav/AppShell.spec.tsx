@@ -74,6 +74,15 @@ describe("AppShell drilled variant", () => {
     ).toBe("/trips");
   });
 
+  it("names the back link's destination on hover", () => {
+    renderShell(DRILLED_HEADER);
+    expect(
+      screen
+        .getByRole("link", { name: APP_HEADER_COPY.ariaLabelBackTo("Trips") })
+        .getAttribute("title"),
+    ).toBe(APP_HEADER_COPY.ariaLabelBackTo("Trips"));
+  });
+
   it("does not fetch trips for the drawer", () => {
     renderShell(DRILLED_HEADER);
     expect(useTrips).not.toHaveBeenCalled();

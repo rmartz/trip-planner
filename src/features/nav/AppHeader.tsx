@@ -45,6 +45,7 @@ export function AppHeader(props: AppHeaderProps) {
           href={props.backHref}
           className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
           aria-label={APP_HEADER_COPY.ariaLabelBackTo(props.backLabel)}
+          title={APP_HEADER_COPY.ariaLabelBackTo(props.backLabel)}
         >
           <ArrowLeftIcon />
         </Link>
