@@ -3,7 +3,8 @@
 import { cn } from "@/lib/utils";
 
 export interface AppHeaderViewProps {
-  title: string;
+  /** A string, or a control such as the trip switcher. */
+  title: React.ReactNode;
   subtitle?: string;
   leftSlot: React.ReactNode;
   rightSlot: React.ReactNode;

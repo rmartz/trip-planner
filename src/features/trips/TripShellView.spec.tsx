@@ -6,6 +6,7 @@ import { APP_HEADER_COPY } from "@/features/nav/AppHeader.copy";
 import { NOTIFICATION_BELL_COPY } from "@/features/nav/NotificationBell.copy";
 import { TripShellView, type TripShellViewProps } from "./TripShellView";
 import { TRIP_SHELL_COPY } from "./TripShellView.copy";
+import { TRIP_SWITCHER_COPY } from "./TripSwitcherView.copy";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -34,6 +35,8 @@ function renderShell(overrides: Partial<TripShellViewProps> = {}) {
       trip={TRIP}
       tripId="trip-1"
       pageTitle="Lodging"
+      section="/lodging"
+      trips={[TRIP]}
       unreadCount={0}
       onOpenNotifications={vi.fn()}
       {...overrides}
@@ -55,6 +58,15 @@ describe("TripShellView — title", () => {
     expect(screen.getByTestId("app-header").textContent).toContain(
       "Iceland Ring Road",
     );
+  });
+
+  it("makes the trip's name the trip switcher", () => {
+    renderShell();
+    expect(
+      screen.getByRole("button", {
+        name: TRIP_SWITCHER_COPY.triggerLabel("Iceland Ring Road"),
+      }),
+    ).toBeDefined();
   });
 
   it("shows the page title and the trip's dates on a subpage", () => {

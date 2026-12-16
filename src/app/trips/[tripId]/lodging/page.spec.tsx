@@ -13,6 +13,10 @@ vi.mock("react", async () => {
 vi.mock("@/hooks/use-auth", () => ({ useAuth: vi.fn() }));
 vi.mock("@/hooks/use-stops", () => ({ useStops: vi.fn() }));
 
+vi.mock("@/features/trips/TripShell", () => ({
+  TripShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+
 vi.mock("@/features/nav/AppShell", () => ({
   AppShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));

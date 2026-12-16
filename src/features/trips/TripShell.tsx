@@ -1,9 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuthContext } from "@/components/auth/AuthProvider";
 import { useUnreadCount } from "@/hooks/use-unread-count";
+import { tripSection } from "@/lib/trips/section";
 import { useTrip } from "./use-trip";
+import { useTrips } from "./use-trips";
 import { type TripShellParent, TripShellView } from "./TripShellView";
 
 export interface TripShellProps {
@@ -29,12 +31,16 @@ export function TripShell({
   const { user } = useAuthContext();
   const unreadCount = useUnreadCount(user?.uid);
   const { data: trip } = useTrip(tripId);
+  const { data: trips = [] } = useTrips();
+  const section = tripSection(usePathname());
   return (
     <TripShellView
       trip={trip}
       tripId={tripId}
       pageTitle={pageTitle}
       parent={parent}
+      section={section}
+      trips={trips}
       unreadCount={unreadCount}
       onOpenNotifications={() => {
         router.push("/notifications");
