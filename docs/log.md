@@ -7,6 +7,9 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-16** — Added the [Retro Map Theme](systems/retro-map-theme.md)
+  System page (#787, #792): the colour tokens in `globals.css`, their contrast
+  rules, and the light-only rendering.
 - **2026-12-15** — [Debug Auth](systems/debug-auth.md) now says the menu
   follows a session that another browser context switched to a different user, and
   [Local Firebase Emulators](systems/local-emulators.md) points at the shared
