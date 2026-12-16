@@ -31,30 +31,55 @@ const COLOR_TOKENS = [
   "ink-3",
   "ink-4",
   "hairline",
-  "teal-2",
+  "accent-line",
   "heat-1",
   "heat-2",
   "heat-3",
   "heat-4",
 ] as const;
 
+// `filled` surfaces carry their own foreground only: muted meta text and
+// error text are not legible on them.
 const SURFACES = [
-  { background: "background", foreground: "foreground", name: "Paper" },
-  { background: "card", foreground: "card-foreground", name: "Card" },
-  { background: "muted", foreground: "foreground", name: "Muted" },
-  { background: "accent", foreground: "accent-foreground", name: "Accent" },
+  {
+    background: "background",
+    filled: false,
+    foreground: "foreground",
+    name: "Paper",
+  },
+  {
+    background: "card",
+    filled: false,
+    foreground: "card-foreground",
+    name: "Card",
+  },
+  {
+    background: "muted",
+    filled: false,
+    foreground: "foreground",
+    name: "Muted",
+  },
+  {
+    background: "accent",
+    filled: true,
+    foreground: "accent-foreground",
+    name: "Accent",
+  },
   {
     background: "primary",
+    filled: true,
     foreground: "primary-foreground",
     name: "Primary",
   },
   {
     background: "warning",
+    filled: true,
     foreground: "warning-foreground",
     name: "Warning",
   },
   {
     background: "destructive",
+    filled: true,
     foreground: "destructive-foreground",
     name: "Destructive",
   },
@@ -95,9 +120,16 @@ function SurfaceSamples() {
           <p className="text-sm">
             Body text on --{surface.background} with --{surface.foreground}.
           </p>
-          <p className="text-xs text-muted-foreground">
-            Meta text in --muted-foreground · May 22–24
-          </p>
+          {!surface.filled && (
+            <>
+              <p className="text-xs text-muted-foreground">
+                Meta text in --muted-foreground · May 22–24
+              </p>
+              <p className="text-xs text-destructive">
+                Error text in --destructive
+              </p>
+            </>
+          )}
         </div>
       ))}
     </div>

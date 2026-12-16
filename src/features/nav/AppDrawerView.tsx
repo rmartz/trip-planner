@@ -18,7 +18,7 @@ function NavItem({ label, href, onNavigate }: NavItemProps) {
     <Link
       href={href}
       onClick={onNavigate}
-      className="block rounded-md px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+      className="block rounded-md px-3 py-2 text-sm hover:bg-muted"
     >
       {label}
     </Link>
@@ -209,7 +209,7 @@ export function AppDrawerView(props: AppDrawerViewProps) {
           {isSigningOut ? APP_DRAWER_COPY.signingOut : APP_DRAWER_COPY.signOut}
         </Button>
         {signOutFailed && (
-          <p role="alert" className="mt-2 px-3 text-xs text-red-500">
+          <p role="alert" className="mt-2 px-3 text-xs text-destructive">
             {APP_DRAWER_COPY.signOutError}
           </p>
         )}

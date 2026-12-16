@@ -22,11 +22,19 @@ setup (`components.json` has `cssVariables: true`).
   with a `-foreground` partner where it is a fill. Use these through the
   utilities (`bg-primary`, `text-muted-foreground`, `border-border` …).
 - **Additions:** `warning` / `warning-foreground` for warning callouts and pills;
-  `ink`, `ink-2`, `ink-3`, `ink-4` for text tones; `hairline` for subtle row
-  separators; `teal-2` for accent borders and icon-button outlines; `backdrop`
-  behind the page; `heat-1` … `heat-4` for availability and calendar levels.
-- **Radius:** `--radius` is 6px (cards, buttons). `rounded-sm` is 4px (inputs);
-  pills use `rounded-full`.
+  `ink`, `ink-2`, `ink-3`, `ink-4` text tones; `hairline` for subtle row
+  separators; `accent-line` for accent borders and icon-button outlines;
+  `backdrop` behind the page (the body is paper, so it shows only past the
+  page until #790 places it); `heat-1` … `heat-4` for availability and
+  calendar levels.
+- **Fills vs. text:** like `accent`, `warning` is a pale fill. Write warning
+  text with `text-warning-foreground`, never `text-warning`. Prefer the
+  semantic text tokens (`text-foreground`, `text-secondary-foreground`,
+  `text-muted-foreground`) over the `ink-*` tones they equal. `accent-line`
+  avoids Tailwind's built-in `teal-*` palette names, which #791's lint rule
+  flags.
+- **Radius:** `--radius` is 6px. `rounded-lg` (6px) is for cards and buttons,
+  `rounded-md` (4px) for inputs and menu items, `rounded-full` for pills.
 
 The Storybook story **Theme / Retro Map** (`src/app/theme.stories.tsx`) shows
 every colour token and text on each surface.
@@ -35,8 +43,9 @@ every colour token and text on each surface.
 
 Against paper: ink 13.1:1, ink 3 6.4:1, teal 5.6:1, rust 5.8:1, warning text on
 warning fill 7.3:1. The `border` line colour is only 2.1:1, so form-field
-borders use `input` (ink 4, 3.2:1) to meet the 3:1 non-text minimum. Ink 4 is
-for decoration and borders, never body text.
+borders use `input` (ink 4, 3.2:1 on paper) to meet the 3:1 non-text minimum;
+fields keep a paper fill for that reason. Ink 4 is for decoration and borders, never body
+text. Focus outlines use the full `ring` colour (5.6:1), not a translucent one.
 
 ## Light-only
 
