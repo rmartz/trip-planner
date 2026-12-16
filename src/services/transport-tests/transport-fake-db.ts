@@ -111,6 +111,7 @@ export function makeTransportFakeDb(seed: TransportFakeDbSeed) {
   };
 
   interface Writable {
+    delete: () => Promise<void>;
     set: (data: DocData) => Promise<void>;
     update: (data: DocData) => Promise<void>;
   }
@@ -120,6 +121,7 @@ export function makeTransportFakeDb(seed: TransportFakeDbSeed) {
     /** Reads run live; writes apply only once the callback resolves. */
     runTransaction: async <T>(
       run: (tx: {
+        delete: (ref: Writable) => void;
         get: (ref: { get: () => Promise<unknown> }) => Promise<unknown>;
         set: (ref: Writable, data: DocData) => void;
         update: (ref: Writable, data: DocData) => void;
@@ -127,6 +129,9 @@ export function makeTransportFakeDb(seed: TransportFakeDbSeed) {
     ): Promise<T> => {
       const writes: (() => Promise<void>)[] = [];
       const result = await run({
+        delete: (ref) => {
+          writes.push(() => ref.delete());
+        },
         get: (ref) => ref.get(),
         set: (ref, data) => {
           writes.push(() => ref.set(data));

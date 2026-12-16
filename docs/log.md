@@ -7,6 +7,10 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-16** — [Transport There and Home](systems/transport.md):
+  removing a member clears them out of transport and recomputes the gap, and
+  the Planner summary counts a driver's riders the same way seat claims do.
+  (#706)
 - **2026-12-16** —
   [Lodging Status, Offers and Gap Count](systems/lodging.md): un-marking a
   non-account member's "sorted own lodging" now returns them to "no reply"

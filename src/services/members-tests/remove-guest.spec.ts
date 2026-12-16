@@ -13,10 +13,14 @@ vi.mock("../member-uids", () => ({
   removeMemberAndSyncUids: vi.fn(),
   syncTripMemberUids: vi.fn(),
 }));
+vi.mock("../transport-membership", () => ({
+  removeMemberTransport: vi.fn(),
+}));
 
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { removeMemberAndSyncUids } from "../member-uids";
 import { removeGuest } from "../members";
+import { removeMemberTransport } from "../transport-membership";
 
 function makeMockDb() {
   const memberGet = vi.fn();
@@ -152,6 +156,48 @@ describe("removeGuest", () => {
       "target-uid",
     );
     expect(memberDocDelete).not.toHaveBeenCalled();
+  });
+
+  it("clears the removed member out of transport after removing them", async () => {
+    const { mockDb, memberDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+    memberDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Guest }),
+      });
+
+    await removeGuest("planner-uid", "trip-1", "target-uid");
+
+    const [removeOrder] = vi.mocked(removeMemberAndSyncUids).mock
+      .invocationCallOrder;
+    const [transportOrder] = vi.mocked(removeMemberTransport).mock
+      .invocationCallOrder;
+    expect(removeOrder).toBeLessThan(transportOrder ?? 0);
+  });
+
+  it("does not touch transport when the target is not a Guest", async () => {
+    const { mockDb, memberDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+    memberDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      })
+      .mockResolvedValueOnce({ exists: false });
+
+    await expect(
+      removeGuest("planner-uid", "trip-1", "target-uid"),
+    ).rejects.toThrow(NotFoundError);
+    expect(removeMemberTransport).not.toHaveBeenCalled();
   });
 
   it("throws when target member does not exist or is not a Guest", async () => {

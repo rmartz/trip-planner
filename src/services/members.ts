@@ -8,6 +8,7 @@ import {
 import { TripRole } from "@/lib/types/trip";
 import { NotFoundError, PlannerOnlyError } from "./errors";
 import { removeMemberAndSyncUids } from "./member-uids";
+import { removeMemberTransport } from "./transport-membership";
 import type { TripMember } from "@/lib/types/trip";
 import type { NonAccountMember } from "@/lib/types/non-account-member";
 
@@ -147,6 +148,7 @@ export async function removeGuest(
   }
 
   await removeMemberAndSyncUids(db, tripId, targetUid);
+  await removeMemberTransport(tripRef, targetUid);
 }
 
 export function generateClaimToken(): string {
