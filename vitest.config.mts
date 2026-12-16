@@ -29,6 +29,7 @@ export default defineConfig({
           name: "hooks",
           environment: "happy-dom",
           include: ["src/hooks/**/*.spec.ts"],
+          setupFiles: ["src/test-setup/rtl-cleanup.ts"],
         },
         resolve: {
           alias: { "@": path.resolve(import.meta.dirname, "./src") },
@@ -40,6 +41,7 @@ export default defineConfig({
           name: "components",
           environment: "happy-dom",
           include: ["src/**/*.spec.tsx"],
+          setupFiles: ["src/test-setup/rtl-cleanup.ts"],
         },
         resolve: {
           alias: { "@": path.resolve(import.meta.dirname, "./src") },

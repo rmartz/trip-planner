@@ -203,7 +203,7 @@ per-domain migration order are tracked in #454.
 
 - Test files are co-located with their component: `ComponentName.spec.tsx`.
 - When adding or modifying a UI component, add or update its test to verify rendering behavior and key prop-driven states.
-- Use `@testing-library/react` with `vitest`. Always call `afterEach(cleanup)` (`local/require-rtl-cleanup`).
+- Use `@testing-library/react` with `vitest`. Testing Library cleanup runs after every test automatically (`src/test-setup/rtl-cleanup.ts`, a Vitest `setupFiles` entry for the `hooks` and `components` projects); specs don't call `cleanup` themselves.
 - Do not use `.toBeInTheDocument()` (ESLint-enforced) — use `.toBeDefined()` or check `.textContent` instead.
 - Assert against copy constants (e.g., `HOME_PAGE_COPY`) rather than hardcoded strings.
 - Test presentational view components directly; avoid mocking hooks in tests where possible.
