@@ -368,7 +368,7 @@ export default tseslint.config(
     // Next.js requires a default export from its special route and metadata
     // files, and a Redux slice file keeps its reducer as the default export.
     files: [
-      "src/app/**/{default,error,forbidden,global-error,layout,loading,not-found,page,template,unauthorized}.{ts,tsx}",
+      "src/app/**/{default,error,forbidden,global-error,global-not-found,layout,loading,not-found,page,template,unauthorized}.{ts,tsx}",
       "src/app/**/{apple-icon,icon,manifest,opengraph-image,robots,sitemap,twitter-image}.{ts,tsx}",
       "src/**/*-slice.ts",
     ],
