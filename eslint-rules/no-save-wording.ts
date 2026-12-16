@@ -4,11 +4,12 @@ import { AST_NODE_TYPES } from "@typescript-eslint/utils";
 import { createRule } from "./create-rule.ts";
 
 /**
- * Copy text that this rule rejects. Today: a call to action that is "Save" or
- * starts with "Save " ("Save changes"). Widen it here (for example to the word
- * "save" anywhere) and every copy file is checked against the new pattern.
+ * Copy text that this rule rejects. Today: text that is "Save" or starts with
+ * the word "Save" ("Save changes"). Template literals are tested as their whole
+ * text, with each `${…}` as a NUL placeholder, so widening this one pattern
+ * (for example to /\bsave\b/i, the word anywhere) widens the whole rule.
  */
-const SAVE_WORDING = /^\s*Save\b/;
+const SAVE_WORDING = /^\s*save\b/i;
 
 function isKey(node: TSESTree.Literal): boolean {
   return (
@@ -28,7 +29,7 @@ export const noSaveWording = createRule({
   meta: {
     type: "suggestion",
     docs: {
-      description: 'Disallow "Save" as a call to action in copy files.',
+      description: 'Disallow copy text that starts with "Save".',
     },
     messages: {
       save: 'Name the action the button performs (e.g. "Add expense", "Update dates", "Invite"), not "Save".',
@@ -46,8 +47,10 @@ export const noSaveWording = createRule({
           context.report({ node, messageId: "save" });
       },
       TemplateLiteral(node) {
-        const [first] = node.quasis;
-        if (first !== undefined && SAVE_WORDING.test(first.value.cooked ?? ""))
+        const text = node.quasis
+          .map((quasi) => quasi.value.cooked ?? "")
+          .join("\u0000");
+        if (SAVE_WORDING.test(text))
           context.report({ node, messageId: "save" });
       },
     };
