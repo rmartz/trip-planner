@@ -9,8 +9,7 @@ const pinInputSchema = z.discriminatedUnion("pinned", [
 ]);
 
 export type ParsePinInputResult =
-  | { success: true; pin: ActivityPin }
-  | { success: false; error: string };
+  { success: true; pin: ActivityPin } | { success: false; error: string };
 
 /** Validates an untrusted request body as an activity pin. */
 export function parseActivityPinInput(body: unknown): ParsePinInputResult {

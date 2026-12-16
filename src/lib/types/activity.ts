@@ -39,8 +39,7 @@ export interface ActivityProposalInput {
 
 /** A Planner's pin on an activity: unpinned, pinned, or pinned to a slot. */
 export type ActivityPin =
-  | { pinned: false }
-  | { pinned: true; slot?: TimeOfDaySlot };
+  { pinned: false } | { pinned: true; slot?: TimeOfDaySlot };
 
 export interface Activity {
   activityId: string;

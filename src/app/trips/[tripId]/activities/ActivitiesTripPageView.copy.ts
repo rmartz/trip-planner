@@ -9,6 +9,7 @@ export const ACTIVITIES_TRIP_PAGE_COPY = {
   maybeCategoryLabel: "M",
   noCategoryLabel: "N",
   pageTitle: "Activities",
+  pinErrorText: "Couldn't change this pin. Please try again.",
   proposeButton: "Propose an activity",
   proposedByPrefix: "Proposed by",
   proposedConfirmation: (name: string) =>

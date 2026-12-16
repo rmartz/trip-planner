@@ -34,9 +34,9 @@ describe("parseActivityPinInput", () => {
   });
 
   it("rejects an unknown slot", () => {
-    expect(parseActivityPinInput({ pinned: true, slot: "brunch" }).success).toBe(
-      false,
-    );
+    expect(
+      parseActivityPinInput({ pinned: true, slot: "brunch" }).success,
+    ).toBe(false);
   });
 
   it("rejects a body without pinned", () => {

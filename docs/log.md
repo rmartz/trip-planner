@@ -7,6 +7,9 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-15** — [Trip Polls and Activity Votes](systems/trip-polls.md) now
+  covers the proposer's own Yes vote on a new proposal (#735) and Planner pins
+  (#681).
 - **2026-12-15** — PR previews are now opt-in: the preview caller deploys only
   PRs labelled `preview`, whatever their title type.
   [Debug Auth](systems/debug-auth.md) notes it.

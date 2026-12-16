@@ -22,6 +22,7 @@ function makeProposal(
     timeHint: "Saturday morning",
     userVote: undefined,
     voterNames: { yes: [], maybe: [], no: [] },
+    pin: { pinned: false },
     ...overrides,
   };
 }
