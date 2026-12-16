@@ -75,7 +75,8 @@ transaction: it deletes their entries, sends anyone riding with them back to
 `NeedTransportation`, and drops them from every driver's `offeredToUids`. It
 then recomputes `transportGapCount`. This runs before the member is removed,
 so a failure leaves the member in place and the removal can simply be retried.
-With no entries left, the member no longer affects the gap.
+With no entries left, the member no longer affects the gap. It runs once more
+after the removal to clear anything the member wrote in between.
 
 ## Reads
 

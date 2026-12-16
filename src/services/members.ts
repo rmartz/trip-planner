@@ -150,8 +150,10 @@ export async function removeGuest(
   // Transport is cleared first: it can be retried, while a retry after the
   // member is removed would find no member and stop. With no entries left,
   // the member no longer affects the gap, so the gap it stores stays right.
+  // A second pass after the removal clears anything they wrote in between.
   await removeMemberTransport(tripRef, targetUid);
   await removeMemberAndSyncUids(db, tripId, targetUid);
+  await removeMemberTransport(tripRef, targetUid);
 }
 
 export function generateClaimToken(): string {
