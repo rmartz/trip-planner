@@ -33,18 +33,17 @@ export function useLodgingActions(tripId: string) {
   const queryClient = useQueryClient();
 
   async function refresh(stopId: string) {
-    // The member's own record goes first: the invitees query is enabled only
-    // while they host, so refetching it on a stale status would ask a member
-    // who just stopped hosting for their invitees, which the server refuses.
-    await queryClient.invalidateQueries({
-      queryKey: ["lodging", tripId, stopId],
-    });
     await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["lodging", tripId, stopId] }),
       queryClient.invalidateQueries({
         queryKey: lodgingOverviewQueryKey(tripId, stopId),
       }),
+      // Marked stale but not refetched here: a host who just stopped hosting
+      // still has the guest picker mounted until the page re-renders, and the
+      // server refuses invitees to a non-host. It refetches when next used.
       queryClient.invalidateQueries({
         queryKey: lodgingInviteesQueryKey(tripId, stopId),
+        refetchType: "none",
       }),
       queryClient.invalidateQueries({ queryKey: ["trip", tripId] }),
     ]);
