@@ -26,6 +26,30 @@ const tsExtensionImportPattern = {
   message: "Import app modules without a `.ts`/`.tsx` extension.",
 };
 
+// UI text uses the one sans font (#788): the `type-*` roles in globals.css,
+// never `font-mono`. `fontMonoExempt` files are allowed it: raw member IDs,
+// plus files that in-flight PRs edit, which #791's sweep converts.
+const noFontMono = [
+  {
+    selector: "Literal[value=/\\bfont-mono\\b/]",
+    message:
+      "UI text uses the sans type roles (`type-meta`, `type-pill` …), not `font-mono`.",
+  },
+  {
+    selector: "TemplateElement[value.raw=/\\bfont-mono\\b/]",
+    message:
+      "UI text uses the sans type roles (`type-meta`, `type-pill` …), not `font-mono`.",
+  },
+];
+const fontMonoExempt = [
+  "src/features/trips/RemoveLegConfirmModalView.tsx",
+  // Remove these in #791 once their in-flight PRs have merged.
+  "src/app/trips/[[]tripId]/activities/ActivitiesTripPageView.tsx",
+  "src/features/lodging/LodgingGuestOverviewView.tsx",
+  "src/features/lodging/LodgingPlannerOverviewView.tsx",
+  "src/features/transport/TransportPlannerOverviewView.tsx",
+];
+
 const noRestrictedSyntax = [
   {
     // Inline `import("…").Type` grabbing a named type — use a module-level
@@ -117,6 +141,12 @@ export default tseslint.config(
         },
       ],
       "@typescript-eslint/no-import-type-side-effects": "error",
+      "no-restricted-syntax": ["error", ...noRestrictedSyntax, ...noFontMono],
+    },
+  },
+  {
+    files: fontMonoExempt,
+    rules: {
       "no-restricted-syntax": ["error", ...noRestrictedSyntax],
     },
   },
@@ -395,6 +425,7 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         ...noRestrictedSyntax,
+        ...noFontMono,
         {
           selector: "ExportDefaultDeclaration > :not(Identifier[name='meta'])",
           message:

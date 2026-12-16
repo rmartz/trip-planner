@@ -179,9 +179,7 @@ export function ScheduleBuilderView({
             {isPublished ? COPY.publishedBadge : COPY.draftBadge}
           </span>
         </div>
-        <p className="font-mono text-xs text-muted-foreground">
-          {COPY.headingSubtext}
-        </p>
+        <p className="type-meta">{COPY.headingSubtext}</p>
         <p className="text-sm font-medium">{stopName}</p>
       </header>
 
@@ -192,7 +190,7 @@ export function ScheduleBuilderView({
           <>
             {pinnedActivities.length > 0 && (
               <section className="flex flex-col gap-3">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h2 className="type-section-heading">
                   {COPY.pinnedSectionHeading}
                 </h2>
                 <ol className="flex flex-col gap-2">
@@ -208,7 +206,7 @@ export function ScheduleBuilderView({
 
             {unpinnedActivities.length > 0 && (
               <section className="flex flex-col gap-3">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h2 className="type-section-heading">
                   {COPY.proposedSectionHeading}
                 </h2>
                 <ol className="flex flex-col gap-2">

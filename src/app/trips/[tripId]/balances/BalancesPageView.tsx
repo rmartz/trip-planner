@@ -93,7 +93,7 @@ function BalanceRowItem({ balance }: BalanceRowItemProps) {
         <span className="mr-1 text-xs text-zinc-500 dark:text-zinc-400">
           {label}
         </span>
-        <span className="font-mono tabular-nums">
+        <span className="tabular-nums">
           {formatAmount(balance.amountCents, balance.currency)}
         </span>
       </span>
@@ -125,7 +125,7 @@ function TransferRowItem({ onSettle, transfer }: TransferRowItemProps) {
         <span className="text-sm">
           {fromLabel} {COPY.transferConnector} {transfer.toMemberName}
         </span>
-        <span className="font-mono text-sm tabular-nums">
+        <span className="text-sm tabular-nums">
           {formatAmount(transfer.amountCents, transfer.currency)}
         </span>
       </div>
@@ -155,9 +155,7 @@ export function BalancesPageView({
     <div className="flex min-h-screen flex-col">
       <header className="flex flex-col gap-0.5 border-b px-4 py-3">
         <h1 className="text-lg font-semibold">{COPY.heading}</h1>
-        <p className="font-mono text-xs text-muted-foreground">
-          {COPY.headingSubtext}
-        </p>
+        <p className="type-meta">{COPY.headingSubtext}</p>
       </header>
 
       <main className="flex flex-1 flex-col gap-6 p-4">

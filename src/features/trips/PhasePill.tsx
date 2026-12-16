@@ -10,7 +10,7 @@ export function PhasePill({ phase }: PhasePillProps) {
   return (
     <span
       className={cn(
-        "font-mono text-xs tracking-wide",
+        "type-pill tracking-wide",
         phase === TripPhase.Settled
           ? "text-zinc-400 dark:text-zinc-600"
           : "text-zinc-500 dark:text-zinc-400",

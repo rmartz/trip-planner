@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-// The Retro Map theme tokens defined in globals.css (#787). Each swatch reads
-// its CSS variable, so this story shows what the app actually renders.
+// The Retro Map theme tokens (#787) and type roles (#788) defined in
+// globals.css. Each sample reads the real CSS, so this story shows what the app
+// actually renders.
 
 const COLOR_TOKENS = [
   "backdrop",
@@ -85,6 +86,32 @@ const SURFACES = [
   },
 ] as const;
 
+const TYPE_ROLES = [
+  {
+    className: "type-page-title",
+    role: "Page title",
+    sample: "Marco's Bach Weekend",
+  },
+  { className: "type-card-title", role: "Card title", sample: "Austin, TX" },
+  {
+    className: "type-body",
+    role: "Body",
+    sample: "Pick the dates that work for you, then vote on activities.",
+  },
+  {
+    className: "type-meta",
+    role: "Meta line",
+    sample: "Austin TX · May 22–24 · in 15 days",
+  },
+  {
+    className: "type-section-heading",
+    role: "Section heading",
+    sample: "Active trips · 2",
+  },
+  { className: "type-field-label", role: "Field label", sample: "Destination" },
+  { className: "type-pill", role: "Pill / badge", sample: "Coordination" },
+] as const;
+
 function Swatches() {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 p-4">
@@ -136,6 +163,21 @@ function SurfaceSamples() {
   );
 }
 
+function TypeScale() {
+  return (
+    <dl className="grid grid-cols-[10rem_1fr] items-baseline gap-x-4 gap-y-3 p-4">
+      {TYPE_ROLES.map((entry) => (
+        <div key={entry.role} className="contents">
+          <dt className="text-xs text-muted-foreground">
+            {entry.role} · {entry.className}
+          </dt>
+          <dd className={entry.className}>{entry.sample}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 const meta: Meta = {
   title: "Theme/Retro Map",
 };
@@ -150,4 +192,8 @@ export const Colors: Story = {
 
 export const Surfaces: Story = {
   render: () => <SurfaceSamples />,
+};
+
+export const Type: Story = {
+  render: () => <TypeScale />,
 };

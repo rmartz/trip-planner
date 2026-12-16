@@ -131,3 +131,57 @@
     @apply bg-background text-foreground;
   }
 }
+
+/*
+ * Retro Map type scale (#788): one sans font (Geist) for all UI text. Labels,
+ * metadata, pills and counts use these roles, not a monospace. Separate
+ * metadata items with a middle dot (" · "). Sizes are in rem so they follow
+ * the reader's font-size setting (15px, 13px and 11px at the default 16px).
+ */
+@utility type-page-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@utility type-card-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+@utility type-body {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+@utility type-meta {
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+@utility type-section-heading {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@utility type-field-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@utility type-pill {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}

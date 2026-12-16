@@ -46,9 +46,7 @@ function DaySection({ day }: DaySectionProps) {
               data-testid="time-locked-section"
               className="flex flex-col gap-2"
             >
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {COPY.timeLockedHeading}
-              </h3>
+              <h3 className="type-section-heading">{COPY.timeLockedHeading}</h3>
               <ol className="flex flex-col gap-2">
                 {lockedActivities.map((activity) => (
                   <li
@@ -56,7 +54,7 @@ function DaySection({ day }: DaySectionProps) {
                     data-testid="schedule-activity-block-locked"
                     className="flex items-start gap-3 rounded-lg border border-zinc-900 p-3 dark:border-zinc-100"
                   >
-                    <span className="font-mono text-xs text-muted-foreground">
+                    <span className="type-meta">
                       {COPY.timeLockedSlotLabel(activity.timeSlot)}
                     </span>
                     <span className="text-sm font-medium">{activity.name}</span>
@@ -73,7 +71,7 @@ function DaySection({ day }: DaySectionProps) {
                   data-testid="schedule-activity-block"
                   className="flex items-start gap-3 rounded-lg border bg-card p-3"
                 >
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="type-meta">
                     {COPY.timeSlotLabel(activity.timeSlot)}
                   </span>
                   <span className="text-sm font-medium">{activity.name}</span>
@@ -92,9 +90,7 @@ export function SchedulePageView({ days }: SchedulePageViewProps) {
     <div className="flex min-h-screen flex-col">
       <header className="flex flex-col gap-0.5 border-b px-4 py-3">
         <h1 className="text-lg font-semibold">{COPY.heading}</h1>
-        <p className="font-mono text-xs text-muted-foreground">
-          {COPY.headingSubtext}
-        </p>
+        <p className="type-meta">{COPY.headingSubtext}</p>
       </header>
 
       <main className="flex flex-1 flex-col gap-6 p-4">

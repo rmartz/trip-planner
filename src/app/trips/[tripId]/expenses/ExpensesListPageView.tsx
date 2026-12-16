@@ -80,7 +80,7 @@ function ExpenseRow({ expense }: ExpenseRowProps) {
     >
       <div className="flex items-start justify-between gap-2">
         <span className="text-sm font-medium">{expense.title}</span>
-        <span className="font-mono text-sm tabular-nums">
+        <span className="text-sm tabular-nums">
           {formatAmount(expense.amountCents, expense.currency)}
         </span>
       </div>
@@ -117,9 +117,7 @@ export function ExpensesListPageView({
       <header className="flex items-start justify-between gap-3 border-b px-4 py-3">
         <div className="flex flex-col gap-0.5">
           <h1 className="text-lg font-semibold">{COPY.heading}</h1>
-          <p className="font-mono text-xs text-muted-foreground">
-            {COPY.headingSubtext}
-          </p>
+          <p className="type-meta">{COPY.headingSubtext}</p>
         </div>
         <Button
           type="button"

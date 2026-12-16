@@ -33,9 +33,7 @@ function ActivityRsvpCard({ activity, onRsvp }: ActivityRsvpCardProps) {
       data-testid="rsvp-activity-card"
       className="flex flex-col gap-2 rounded-lg border bg-card p-3"
     >
-      <span className="font-mono text-xs text-muted-foreground">
-        {activity.timeLabel}
-      </span>
+      <span className="type-meta">{activity.timeLabel}</span>
       <span className="text-sm font-semibold">{activity.name}</span>
       <div className="flex gap-2">
         <button
@@ -81,16 +79,12 @@ export function ScheduleRsvpView({
     <div className="flex min-h-screen flex-col">
       <header className="flex flex-col gap-0.5 border-b px-4 py-3">
         <h1 className="text-lg font-semibold">{COPY.heading}</h1>
-        <p className="font-mono text-xs text-muted-foreground">
-          {COPY.publishedSubline}
-        </p>
+        <p className="type-meta">{COPY.publishedSubline}</p>
       </header>
 
       <main className="flex flex-1 flex-col gap-4 p-4">
         {activities.length === 0 ? (
-          <p className="font-mono text-sm text-muted-foreground">
-            {COPY.emptyState}
-          </p>
+          <p className="text-sm text-muted-foreground">{COPY.emptyState}</p>
         ) : (
           <ol className="flex flex-col gap-3">
             {activities.map((activity) => (
