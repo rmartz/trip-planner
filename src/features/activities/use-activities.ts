@@ -1,7 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Activity, ActivityProposalInput } from "@/lib/types/activity";
+import type {
+  Activity,
+  ActivityPin,
+  ActivityProposalInput,
+} from "@/lib/types/activity";
 import { pollsQueryKey } from "@/features/polls";
 
 function activitiesQueryKey(tripId: string) {
@@ -88,5 +92,32 @@ export function useUpdateActivity(tripId: string) {
     // As in useProposeActivity.
     networkMode: "always",
     onSuccess: invalidate,
+  });
+}
+
+interface SetActivityPinInput {
+  stopId: string;
+  activityId: string;
+  pin: ActivityPin;
+}
+
+/** A Planner pins, re-slots or unpins an activity. */
+export function useSetActivityPin(tripId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ activityId, pin, stopId }: SetActivityPinInput) => {
+      const response = await fetch(
+        `/api/trips/${tripId}/stops/${stopId}/activities/${activityId}/pin`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(pin),
+        },
+      );
+      if (!response.ok) throw new Error("Failed to pin activity");
+    },
+    networkMode: "always",
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: activitiesQueryKey(tripId) }),
   });
 }

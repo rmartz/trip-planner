@@ -5,7 +5,11 @@ import {
   firebaseToActivity,
 } from "@/lib/firebase/schema/activity";
 import { activityPollId } from "@/lib/polls/activity-poll";
-import type { Activity, ActivityProposalInput } from "@/lib/types/activity";
+import type {
+  Activity,
+  ActivityPin,
+  ActivityProposalInput,
+} from "@/lib/types/activity";
 import { InterestVote } from "@/lib/types/interest-vote";
 import type { PollOption } from "@/lib/types/poll";
 import { TripRole } from "@/lib/types/trip";
@@ -16,6 +20,13 @@ export class ActivityEditForbiddenError extends Error {
   constructor() {
     super("Only the proposer or a Planner can edit this activity");
     this.name = "ActivityEditForbiddenError";
+  }
+}
+
+export class ActivityPinForbiddenError extends Error {
+  constructor() {
+    super("Only a Planner can pin an activity");
+    this.name = "ActivityPinForbiddenError";
   }
 }
 
@@ -165,5 +176,35 @@ export async function updateActivityProposal(
       ...activityToFirebase(input, tripId),
     });
     upsertOption(activityPollOption(activityId, input.name));
+  });
+}
+
+/**
+ * Pins, re-slots or unpins an activity. Only a Planner may. A pin without a
+ * slot clears any earlier slot; unpinning clears both fields.
+ */
+export async function setActivityPin(
+  role: TripRole,
+  tripId: string,
+  stopId: string,
+  activityId: string,
+  pin: ActivityPin,
+): Promise<void> {
+  if (role !== TripRole.Planner) throw new ActivityPinForbiddenError();
+  const db = getAdminFirestore();
+  const activityRef = stopRef(tripId, stopId)
+    .collection("activities")
+    .doc(activityId);
+
+  await db.runTransaction(async (transaction) => {
+    const activitySnap = await transaction.get(activityRef);
+    if (!activitySnap.exists) {
+      throw new NotFoundError(`Activity ${activityId} not found`);
+    }
+    transaction.update(activityRef, {
+      pinned: pin.pinned ? true : FieldValue.delete(),
+      pinnedSlot:
+        pin.pinned && pin.slot !== undefined ? pin.slot : FieldValue.delete(),
+    });
   });
 }
