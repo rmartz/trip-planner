@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useExpenses } from "@/hooks/use-expenses";
 import { TripShell, useTrip, useTripMembers } from "@/features/trips";
 import { computeNetBalances } from "@/lib/trips/expenses";
@@ -11,7 +11,6 @@ import { buildTransfers } from "./buildTransfers";
 
 export default function BalancesPage() {
   const params = useParams<{ tripId: string }>();
-  const router = useRouter();
   const tripId = params.tripId;
 
   const { isLoading: tripLoading, isError: tripError } = useTrip(tripId);
@@ -52,13 +51,7 @@ export default function BalancesPage() {
   }
 
   return (
-    <TripShell
-      tripId={tripId}
-      pageTitle={BALANCES_PAGE_COPY.pageTitle}
-      onBack={() => {
-        router.push(`/trips/${tripId}`);
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={BALANCES_PAGE_COPY.pageTitle}>
       <BalancesPageView
         balances={balances}
         isError={isError}

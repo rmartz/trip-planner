@@ -90,13 +90,7 @@ export default function ExpensesPage() {
   }
 
   return (
-    <TripShell
-      tripId={tripId}
-      pageTitle={EXPENSES_LIST_PAGE_COPY.pageTitle}
-      onBack={() => {
-        router.push(`/trips/${tripId}`);
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={EXPENSES_LIST_PAGE_COPY.pageTitle}>
       <ExpensesListPageView
         expenses={expenseItems}
         isLoading={isLoading}

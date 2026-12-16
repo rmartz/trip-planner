@@ -104,6 +104,7 @@ export function TripOverviewPageView({
       )}
       {!isLoading && !isError && trip !== undefined && (
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <h1 className="sr-only">{trip.name}</h1>
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
               {TRIP_OVERVIEW_PAGE_COPY.sectionsHeading}

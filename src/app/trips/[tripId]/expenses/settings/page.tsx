@@ -15,6 +15,7 @@ import {
   ExpenseUnitModel,
 } from "./ExpenseSettingsPageView";
 import { EXPENSE_SETTINGS_PAGE_COPY } from "./ExpenseSettingsPageView.copy";
+import { EXPENSES_LIST_PAGE_COPY } from "../ExpensesListPageView.copy";
 
 const COPY = EXPENSE_SETTINGS_PAGE_COPY;
 
@@ -74,8 +75,9 @@ export default function ExpenseSettingsPage() {
     <TripShell
       tripId={tripId}
       pageTitle={COPY.pageTitle}
-      onBack={() => {
-        router.push(`/trips/${tripId}/expenses`);
+      parent={{
+        href: `/trips/${tripId}/expenses`,
+        label: EXPENSES_LIST_PAGE_COPY.pageTitle,
       }}
     >
       {isPageLoading && (

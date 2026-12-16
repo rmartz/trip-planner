@@ -3,7 +3,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { Trip } from "@/lib/types/trip";
 import { formatDateRange } from "@/lib/trips/format";
 import { APP_HEADER_COPY } from "@/features/nav/AppHeader.copy";
-import { TripShellView } from "./TripShellView";
+import { NOTIFICATION_BELL_COPY } from "@/features/nav/NotificationBell.copy";
+import { TripShellView, type TripShellViewProps } from "./TripShellView";
 import { TRIP_SHELL_COPY } from "./TripShellView.copy";
 
 vi.mock("next/navigation", () => ({
@@ -27,68 +28,94 @@ function makeTrip(overrides: Partial<Trip> = {}): Trip {
 const TRIP = makeTrip();
 const DATES = formatDateRange(TRIP.startDate, TRIP.endDate);
 
-function headerText() {
-  return screen.getByTestId("app-header").textContent;
+function renderShell(overrides: Partial<TripShellViewProps> = {}) {
+  return render(
+    <TripShellView
+      trip={TRIP}
+      tripId="trip-1"
+      pageTitle="Lodging"
+      unreadCount={0}
+      onOpenNotifications={vi.fn()}
+      {...overrides}
+    >
+      <p>page body</p>
+    </TripShellView>,
+  );
 }
 
-describe("TripShellView", () => {
+function backLink(label: string) {
+  return screen.getByRole("link", {
+    name: APP_HEADER_COPY.ariaLabelBackTo(label),
+  });
+}
+
+describe("TripShellView — title", () => {
   it("shows the trip's name as the header title", () => {
-    render(
-      <TripShellView trip={TRIP} pageTitle="Lodging" onBack={vi.fn()}>
-        <p>body</p>
-      </TripShellView>,
+    renderShell();
+    expect(screen.getByTestId("app-header").textContent).toContain(
+      "Iceland Ring Road",
     );
-    expect(headerText()).toContain("Iceland Ring Road");
   });
 
   it("shows the page title and the trip's dates on a subpage", () => {
-    render(
-      <TripShellView trip={TRIP} pageTitle="Lodging" onBack={vi.fn()}>
-        <p>body</p>
-      </TripShellView>,
-    );
+    renderShell();
     expect(screen.getByTestId("app-header-subtitle").textContent).toBe(
       TRIP_SHELL_COPY.subtitle("Lodging", DATES),
     );
   });
 
   it("shows only the dates on the trip's main page", () => {
-    render(
-      <TripShellView trip={TRIP} onBack={vi.fn()}>
-        <p>body</p>
-      </TripShellView>,
-    );
+    renderShell({ pageTitle: undefined });
     expect(screen.getByTestId("app-header-subtitle").textContent).toBe(DATES);
   });
 
-  it("falls back to the page title while the trip loads", () => {
-    render(
-      <TripShellView trip={undefined} pageTitle="Lodging" onBack={vi.fn()}>
-        <p>body</p>
-      </TripShellView>,
+  it("shows the page title as the subtitle while the trip loads", () => {
+    renderShell({ trip: undefined });
+    expect(screen.getByTestId("app-header-subtitle").textContent).toBe(
+      "Lodging",
     );
-    expect(headerText()).toContain("Lodging");
+  });
+});
+
+describe("TripShellView — back arrow", () => {
+  it("links to the trip's main page by default", () => {
+    renderShell();
+    expect(backLink("Iceland Ring Road").getAttribute("href")).toBe(
+      "/trips/trip-1",
+    );
   });
 
-  it("calls onBack from the back arrow", () => {
-    const onBack = vi.fn();
-    render(
-      <TripShellView trip={TRIP} pageTitle="Lodging" onBack={onBack}>
-        <p>body</p>
-      </TripShellView>,
+  it("links to the given parent", () => {
+    renderShell({
+      parent: { href: "/trips/trip-1/expenses", label: "Expenses" },
+    });
+    expect(backLink("Expenses").getAttribute("href")).toBe(
+      "/trips/trip-1/expenses",
     );
+  });
+
+  it("names the trip generically while it loads", () => {
+    renderShell({ trip: undefined });
+    expect(
+      backLink(TRIP_SHELL_COPY.tripFallbackLabel).getAttribute("href"),
+    ).toBe("/trips/trip-1");
+  });
+});
+
+describe("TripShellView — notifications", () => {
+  it("opens notifications from the bell", () => {
+    const onOpenNotifications = vi.fn();
+    renderShell({ onOpenNotifications });
     fireEvent.click(
-      screen.getByRole("button", { name: APP_HEADER_COPY.ariaLabelGoBack }),
+      screen.getByRole("button", { name: NOTIFICATION_BELL_COPY.label }),
     );
-    expect(onBack).toHaveBeenCalledOnce();
+    expect(onOpenNotifications).toHaveBeenCalledOnce();
   });
+});
 
+describe("TripShellView — body", () => {
   it("renders the page body", () => {
-    render(
-      <TripShellView trip={TRIP} onBack={vi.fn()}>
-        <p>page body</p>
-      </TripShellView>,
-    );
+    renderShell();
     expect(screen.getByText("page body")).toBeDefined();
   });
 });

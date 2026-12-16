@@ -1,9 +1,10 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { TripShell, useTripStop } from "@/features/trips";
 import { ScheduleBuilder } from "../ScheduleBuilder";
 import { SCHEDULE_BUILDER_PAGE_COPY } from "../ScheduleBuilderPage.copy";
+import { SCHEDULE_PAGE_COPY } from "../SchedulePageView.copy";
 
 /**
  * The schedule builder for the trip's single stop (#678), so no stop picker
@@ -11,7 +12,6 @@ import { SCHEDULE_BUILDER_PAGE_COPY } from "../ScheduleBuilderPage.copy";
  */
 export default function TripScheduleBuilderPage() {
   const params = useParams<{ tripId: string }>();
-  const router = useRouter();
   const tripId = params.tripId;
   const { stop } = useTripStop(tripId);
 
@@ -19,8 +19,9 @@ export default function TripScheduleBuilderPage() {
     <TripShell
       tripId={tripId}
       pageTitle={SCHEDULE_BUILDER_PAGE_COPY.pageTitle}
-      onBack={() => {
-        router.push(`/trips/${tripId}/schedule`);
+      parent={{
+        href: `/trips/${tripId}/schedule`,
+        label: SCHEDULE_PAGE_COPY.pageTitle,
       }}
     >
       {stop !== undefined && (

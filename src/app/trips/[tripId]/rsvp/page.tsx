@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useStops } from "@/hooks/use-stops";
 import { TripShell, useTrip } from "@/features/trips";
 import { TripRole } from "@/lib/types/trip";
@@ -34,7 +34,6 @@ const STUB_ACTIVITIES: RsvpScheduledActivity[] = [
 
 export default function RsvpPage() {
   const params = useParams<{ tripId: string }>();
-  const router = useRouter();
   const tripId = params.tripId;
 
   const { isLoading: isTripLoading, isError: isTripError } = useTrip(tripId);
@@ -54,13 +53,7 @@ export default function RsvpPage() {
   const viewerRole = stopsData?.role ?? TripRole.Guest;
 
   return (
-    <TripShell
-      tripId={tripId}
-      pageTitle={RSVP_PAGE_COPY.pageTitle}
-      onBack={() => {
-        router.push(`/trips/${tripId}`);
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={RSVP_PAGE_COPY.pageTitle}>
       <RsvpPageView
         activities={STUB_ACTIVITIES}
         viewerRole={viewerRole}

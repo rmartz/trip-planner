@@ -21,7 +21,9 @@ const meta: Meta<typeof TripShellView> = {
   component: TripShellView,
   args: {
     trip: makeTrip(),
-    onBack: fn(),
+    tripId: "trip-1",
+    unreadCount: 0,
+    onOpenNotifications: fn(),
     children: <p className="p-4 text-sm">Page content</p>,
   },
 };
@@ -41,6 +43,17 @@ export const LongTripName: Story = {
     pageTitle: "Transportation",
     trip: makeTrip({ name: "Pacific Northwest family reunion road trip" }),
   },
+};
+
+export const NestedSubpage: Story = {
+  args: {
+    pageTitle: "New expense",
+    parent: { href: "/trips/trip-1/expenses", label: "Expenses" },
+  },
+};
+
+export const UnreadNotifications: Story = {
+  args: { pageTitle: "Lodging", unreadCount: 3 },
 };
 
 export const Loading: Story = {

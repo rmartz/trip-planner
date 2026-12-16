@@ -23,9 +23,6 @@ export default function DestinationsTripPage() {
     <TripShell
       tripId={tripId}
       pageTitle={DESTINATIONS_TRIP_PAGE_COPY.pageTitle}
-      onBack={() => {
-        router.push(`/trips/${tripId}`);
-      }}
     >
       <ScreenDestinationsTripView
         tripId={tripId}

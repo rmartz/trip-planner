@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArchivePageView } from "./ArchivePageView";
 import type { Leg } from "@/lib/types/trip";
@@ -20,7 +20,6 @@ async function fetchArchivedLegs(tripId: string): Promise<Leg[]> {
 export default function ArchivePage() {
   const params = useParams<{ tripId: string }>();
   const tripId = params.tripId;
-  const router = useRouter();
 
   const { data: legs = [], refetch: load } = useQuery({
     queryKey: ["archived-legs", tripId],
@@ -50,13 +49,7 @@ export default function ArchivePage() {
   );
 
   return (
-    <TripShell
-      tripId={tripId}
-      pageTitle={ARCHIVE_PAGE_COPY.heading}
-      onBack={() => {
-        router.back();
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={ARCHIVE_PAGE_COPY.heading}>
       <ArchivePageView
         archivedLegs={legs}
         onRestore={(legId) => void handleRestore(legId)}

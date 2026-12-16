@@ -2,7 +2,6 @@
 
 import { use, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import {
   LodgingHostGuestPicker,
   makeGuestStopSummary,
@@ -28,7 +27,6 @@ interface LodgingPageProps {
 
 export default function LodgingPage({ params }: LodgingPageProps) {
   const { tripId } = use(params);
-  const router = useRouter();
   const { user } = useAuth();
   const tripStop = useTripStop(tripId);
   const { role, stop } = tripStop;
@@ -82,13 +80,7 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   }
 
   return (
-    <TripShell
-      tripId={tripId}
-      pageTitle={LODGING_PAGE_COPY.pageTitle}
-      onBack={() => {
-        router.back();
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={LODGING_PAGE_COPY.pageTitle}>
       {isLoading ? (
         <p className="p-4 text-sm text-muted-foreground">
           {LODGING_PAGE_COPY.loading}

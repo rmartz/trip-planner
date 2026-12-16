@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   ProposeActivityFormView,
@@ -31,7 +31,6 @@ type FormState = { mode: "propose" } | { mode: "edit"; activity: Activity };
 
 export default function ActivitiesTripPage() {
   const params = useParams<{ tripId: string }>();
-  const router = useRouter();
   const tripId = params.tripId;
   const { user } = useAuth();
   const [form, setForm] = useState<FormState>({ mode: "propose" });
@@ -107,13 +106,7 @@ export default function ActivitiesTripPage() {
   };
 
   return (
-    <TripShell
-      tripId={tripId}
-      pageTitle={COPY.pageTitle}
-      onBack={() => {
-        router.push(`/trips/${tripId}`);
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={COPY.pageTitle}>
       <ActivitiesTripPageView
         proposals={proposals}
         isLoading={

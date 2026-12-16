@@ -27,13 +27,13 @@ export function AppHeaderView({
     >
       <div className="flex w-10 items-center justify-start">{leftSlot}</div>
       <div className="flex min-w-0 flex-1 flex-col items-center">
-        <span className="truncate text-sm font-semibold leading-tight">
+        <span className="max-w-full truncate text-sm font-semibold leading-tight">
           {title}
         </span>
         {subtitle !== undefined && (
           <span
             data-testid="app-header-subtitle"
-            className="truncate text-xs text-muted-foreground"
+            className="max-w-full truncate text-xs text-muted-foreground"
           >
             {subtitle}
           </span>

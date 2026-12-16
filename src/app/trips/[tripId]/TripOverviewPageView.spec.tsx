@@ -80,7 +80,7 @@ describe("TripOverviewPageView — phase", () => {
     ).toBeDefined();
   });
 
-  it("renders no header of its own (the shared trip header shows the name)", () => {
+  it("names the trip in a screen-reader-only page heading", () => {
     render(
       <TripOverviewPageView
         trip={makeTrip({ name: "Iceland Ring Road" })}
@@ -88,7 +88,9 @@ describe("TripOverviewPageView — phase", () => {
         isError={false}
       />,
     );
-    expect(screen.queryByText("Iceland Ring Road")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "Iceland Ring Road",
+    );
   });
 });
 

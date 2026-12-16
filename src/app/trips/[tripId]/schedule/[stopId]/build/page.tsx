@@ -1,14 +1,14 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useStops } from "@/hooks/use-stops";
 import { ScheduleBuilder } from "../../ScheduleBuilder";
 import { SCHEDULE_BUILDER_PAGE_COPY } from "../../ScheduleBuilderPage.copy";
 import { TripShell } from "@/features/trips";
+import { SCHEDULE_PAGE_COPY } from "../../SchedulePageView.copy";
 
 export default function ScheduleBuilderPage() {
   const params = useParams<{ tripId: string; stopId: string }>();
-  const router = useRouter();
   const tripId = params.tripId;
   const stopId = params.stopId;
 
@@ -19,8 +19,9 @@ export default function ScheduleBuilderPage() {
     <TripShell
       tripId={tripId}
       pageTitle={SCHEDULE_BUILDER_PAGE_COPY.pageTitle}
-      onBack={() => {
-        router.push(`/trips/${tripId}/schedule`);
+      parent={{
+        href: `/trips/${tripId}/schedule`,
+        label: SCHEDULE_PAGE_COPY.pageTitle,
       }}
     >
       <ScheduleBuilder

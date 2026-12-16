@@ -1,4 +1,5 @@
 export const TRIP_OVERVIEW_PAGE_COPY = {
+  backLabel: "Trips",
   errorText: "Couldn't load this trip. Please try again.",
   loadingText: "Loading trip…",
   lodgingGapSubline: (count: number) =>

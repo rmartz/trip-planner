@@ -15,9 +15,8 @@ export default function CreateTripPage() {
       header={{
         variant: "drilled",
         title: CREATE_TRIP_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.back();
-        },
+        backHref: "/trips",
+        backLabel: CREATE_TRIP_PAGE_COPY.backLabel,
       }}
     >
       <CreateTripPageView

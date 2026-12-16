@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MembersPageView } from "./MembersPageView";
@@ -72,7 +72,6 @@ function useInviteToken(tripId: string) {
 export default function MembersPage() {
   const params = useParams<{ tripId: string }>();
   const tripId = params.tripId;
-  const router = useRouter();
   const { user } = useAuth();
 
   const { data, isLoading, isError, load } = useMembers(tripId);
@@ -131,17 +130,8 @@ export default function MembersPage() {
   );
 
   return (
-    <TripShell
-      tripId={tripId}
-      pageTitle={MEMBERS_PAGE_COPY.title}
-      onBack={() => {
-        router.push(`/trips/${tripId}`);
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={MEMBERS_PAGE_COPY.title}>
       <main className="mx-auto w-full max-w-lg px-4 py-6">
-        <h1 className="mb-6 text-lg font-semibold">
-          {MEMBERS_PAGE_COPY.title}
-        </h1>
         <MembersPageView
           inviteToken={inviteToken}
           currentUserRole={currentUserRole}

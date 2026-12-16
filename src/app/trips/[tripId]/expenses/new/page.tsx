@@ -18,6 +18,7 @@ import {
   type ExpenseEntryMemberOption,
 } from "./ExpenseEntryFormView";
 import { EXPENSE_ENTRY_FORM_COPY } from "./ExpenseEntryFormView.copy";
+import { EXPENSES_LIST_PAGE_COPY } from "../ExpensesListPageView.copy";
 
 function toExpenseLinkedEntityType(
   rawType: string | null,
@@ -126,8 +127,9 @@ export default function NewExpensePage() {
     <TripShell
       tripId={tripId}
       pageTitle={EXPENSE_ENTRY_FORM_COPY.pageTitle}
-      onBack={() => {
-        router.push(`/trips/${tripId}/expenses`);
+      parent={{
+        href: `/trips/${tripId}/expenses`,
+        label: EXPENSES_LIST_PAGE_COPY.pageTitle,
       }}
     >
       {membersError && (

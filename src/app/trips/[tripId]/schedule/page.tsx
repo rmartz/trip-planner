@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { SchedulePageView } from "./SchedulePageView";
 import type { ScheduleDay } from "./SchedulePageView";
 import { SCHEDULE_PAGE_COPY } from "./SchedulePageView.copy";
@@ -41,16 +41,9 @@ const STUB_DAYS: ScheduleDay[] = [
 
 export default function SchedulePage() {
   const { tripId } = useParams<{ tripId: string }>();
-  const router = useRouter();
 
   return (
-    <TripShell
-      tripId={tripId}
-      pageTitle={SCHEDULE_PAGE_COPY.pageTitle}
-      onBack={() => {
-        router.back();
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={SCHEDULE_PAGE_COPY.pageTitle}>
       <SchedulePageView days={STUB_DAYS} />
     </TripShell>
   );
