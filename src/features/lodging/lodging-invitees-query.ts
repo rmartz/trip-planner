@@ -23,7 +23,7 @@ async function fetchLodgingInvitees(
 /** A host's invitable members and pending invitations at a stop. */
 export function lodgingInviteesQueryOptions(tripId: string, stopId: string) {
   return {
-    queryKey: ["lodging-invitees", tripId, stopId],
     queryFn: () => fetchLodgingInvitees(tripId, stopId),
-  };
+    queryKey: ["lodging-invitees", tripId, stopId],
+  } as const;
 }

@@ -70,14 +70,19 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   const namesByUid = new Map(
     members.map((member) => [member.uid, member.name]),
   );
-  const guestNames = records
+  const guestUids = records
     .filter((record) => record.sharingWithUid === user?.uid)
-    .map((record) => namesByUid.get(record.uid) ?? record.uid);
-  // The host's pending invitations, as the guest picker shows them; the
-  // host's warning names them before stopping hosting withdraws them.
-  const invitedNames = (inviteesQuery.data?.invitedUids ?? []).map(
-    (uid) => namesByUid.get(uid) ?? uid,
-  );
+    .map((record) => record.uid);
+  const guestNames = guestUids.map((uid) => namesByUid.get(uid) ?? uid);
+  // The host's pending invitations, as the guest picker shows them, which the
+  // stop-hosting warning names. Until that list loads (or if it fails), fall
+  // back to every invitation, so the warning is never skipped for lack of data.
+  const pendingInviteUids = inviteesQuery.isSuccess
+    ? inviteesQuery.data.invitedUids
+    : (own?.invitedUids ?? []);
+  const invitedNames = pendingInviteUids
+    .filter((uid) => !guestUids.includes(uid))
+    .map((uid) => namesByUid.get(uid) ?? uid);
 
   async function run(action: (stopId: string) => Promise<void>) {
     if (stopId === undefined || actionPending.current) return;

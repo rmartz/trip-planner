@@ -24,7 +24,10 @@ export interface LodgingStatusCardViewProps {
   guestCount?: number;
   /** Who is staying with the host, when `currentStatus` is `SecuredCapacity`. */
   guestNames?: string[];
-  /** Members the host invited who haven't accepted yet, when `currentStatus` is `SecuredCapacity`. */
+  /**
+   * The host's pending invitations, when `currentStatus` is
+   * `SecuredCapacity`; leaving hosting asks first while any remain.
+   */
   invitedNames?: string[];
   onSave: (input: OwnLodgingStatusInput) => Promise<void>;
   /** The host's name, when `currentStatus` is `SharingWith`. */

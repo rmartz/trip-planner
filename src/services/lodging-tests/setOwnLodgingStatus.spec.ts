@@ -225,7 +225,12 @@ describe("setOwnLodgingStatus", () => {
         },
         "uid-host": {
           guestCount: 2,
-          invitedUids: ["uid-elsewhere", "uid-own-place", "uid-invitee"],
+          invitedUids: [
+            "uid-elsewhere",
+            "uid-own-place",
+            "uid-no-record",
+            "uid-invitee",
+          ],
           status: LodgingStatus.SecuredCapacity,
           updatedAt: STAMP,
         },
@@ -241,6 +246,34 @@ describe("setOwnLodgingStatus", () => {
     });
     await setOwnLodgingStatus("uid-host", "trip-1", "stop-1", {
       status: LodgingStatus.NeedLodging,
+    });
+    expect(vi.mocked(notifyLodgingChange)).toHaveBeenCalledWith(
+      "trip-1",
+      expect.anything(),
+      "uid-host",
+      ["uid-invitee"],
+      LODGING_NOTIFICATION_TITLES.hostWithdrewInvite,
+    );
+  });
+
+  it("withdraws invitations when a host switches to their own place", async () => {
+    vi.mocked(notifyLodgingChange).mockClear();
+    useFakeDb({
+      lodging: {
+        "uid-host": {
+          guestCount: 2,
+          invitedUids: ["uid-invitee"],
+          status: LodgingStatus.SecuredCapacity,
+          updatedAt: STAMP,
+        },
+        "uid-invitee": {
+          status: LodgingStatus.NeedLodging,
+          updatedAt: STAMP,
+        },
+      },
+    });
+    await setOwnLodgingStatus("uid-host", "trip-1", "stop-1", {
+      status: LodgingStatus.SecuredPrivate,
     });
     expect(vi.mocked(notifyLodgingChange)).toHaveBeenCalledWith(
       "trip-1",

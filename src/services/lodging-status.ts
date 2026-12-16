@@ -49,8 +49,9 @@ function validateGuestCount(guestCount: number | undefined): number {
 /**
  * Sets the member's own lodging status for the stop. Hosting needs a guest
  * count; leaving hosting sends the host's guests back to needing a place,
- * withdraws the host's pending invitations, and notifies both. Runs in a transaction so a guest accepting at the same moment
- * can't be left staying with someone who no longer hosts.
+ * withdraws the host's pending invitations, and notifies both. Runs in a
+ * transaction so a guest accepting at the same moment can't be left staying
+ * with someone who no longer hosts.
  */
 export async function setOwnLodgingStatus(
   uid: string,
@@ -86,9 +87,9 @@ export async function setOwnLodgingStatus(
         own?.["status"] === LodgingStatus.SharingWith
           ? (own["sharingWithUid"] as string | undefined)
           : undefined;
-      // An invitation is still pending only while the invitee needs a place:
-      // the same rule the host's guest picker shows (getLodgingInviteeCandidates).
-      // Reads go before the writes below, as transactions require.
+      // An invitation is still pending only while the invitee needs a place,
+      // as in the host's guest picker. Reads go before the writes below, as
+      // transactions require.
       const inviteeDocs =
         wasHosting && !isHosting
           ? await Promise.all(
