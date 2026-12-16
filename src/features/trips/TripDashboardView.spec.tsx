@@ -38,6 +38,17 @@ describe("User home offers a new trip", () => {
   });
 });
 
+describe("User home offers a first trip", () => {
+  it("links to New trip when the user has no trips", () => {
+    render(<TripDashboardView activeTrips={[]} pastTrips={[]} />);
+    expect(
+      screen
+        .getByRole("link", { name: TRIP_DASHBOARD_COPY.newTrip })
+        .getAttribute("href"),
+    ).toBe("/trips/new");
+  });
+});
+
 describe("User home renders the 2x2 Quick Access grid above the active trips list", () => {
   it("renders the Quick Access section heading", () => {
     render(<TripDashboardView activeTrips={[]} pastTrips={[]} />);
