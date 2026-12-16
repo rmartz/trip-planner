@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { TripShell, useTrip } from "@/features/trips";
 import { TripOverviewPageView } from "./TripOverviewPageView";
-import { TRIP_OVERVIEW_PAGE_COPY } from "./TripOverviewPageView.copy";
+import { TRIPS_PAGE_COPY } from "@/app/trips/copy";
 
 export default function TripOverviewPage() {
   const params = useParams<{ tripId: string }>();
@@ -13,7 +13,7 @@ export default function TripOverviewPage() {
   return (
     <TripShell
       tripId={tripId}
-      parent={{ href: "/trips", label: TRIP_OVERVIEW_PAGE_COPY.backLabel }}
+      parent={{ href: "/trips", label: TRIPS_PAGE_COPY.pageTitle }}
     >
       <TripOverviewPageView
         trip={trip}

@@ -1,5 +1,4 @@
 export const CREATE_TRIP_PAGE_COPY = {
-  backLabel: "Trips",
   endDateLabel: "End date",
   errorCreateFailed: "Could not create the trip. Please try again.",
   errorEndBeforeStart: "End date must be on or after start date",

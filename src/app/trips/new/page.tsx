@@ -5,6 +5,7 @@ import { AppShell } from "@/features/nav";
 import { useCreateTrip } from "@/features/trips";
 import { CreateTripPageView } from "./CreateTripPageView";
 import { CREATE_TRIP_PAGE_COPY } from "./copy";
+import { TRIPS_PAGE_COPY } from "@/app/trips/copy";
 
 export default function CreateTripPage() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export default function CreateTripPage() {
         variant: "drilled",
         title: CREATE_TRIP_PAGE_COPY.pageTitle,
         backHref: "/trips",
-        backLabel: CREATE_TRIP_PAGE_COPY.backLabel,
+        backLabel: TRIPS_PAGE_COPY.pageTitle,
       }}
     >
       <CreateTripPageView
