@@ -12,6 +12,10 @@ timestamp: 2026-06-18
   accepted are told their invitation was withdrawn. (#772)
 - **2026-12-16** — [Lodging Status, Offers and Gap Count](systems/lodging.md):
   a host's card lists the guests staying with them. (#762)
+- **2026-12-16** —
+  [Lodging Status, Offers and Gap Count](systems/lodging.md): un-marking a
+  non-account member's "sorted own lodging" now returns them to "no reply"
+  instead of `NeedLodging`, matching transport. (#707)
 - **2026-12-15** — [Debug Auth](systems/debug-auth.md) now says the menu
   follows a session that another browser context switched to a different user, and
   [Local Firebase Emulators](systems/local-emulators.md) points at the shared
