@@ -6,6 +6,7 @@ ruleTester.run("copy-file-exports", copyFileExports, {
     "export const TRIP_CARD_COPY = { title: 'Row' } as const;",
     "export const A_COPY = { a: 'a' } as const; export const B_COPY = { b: 'b' } as const;",
     "const shared = 'x'; export const A_COPY = { a: shared } as const;",
+    "export const A_COPY = { a: 'a' } as const; export type AKey = keyof typeof A_COPY;",
     "type Kind = 'a' | 'b'; export const KIND_COPY = { a: 'A', b: 'B' } as const satisfies Record<Kind, string>;",
   ],
   invalid: [

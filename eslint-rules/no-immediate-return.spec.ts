@@ -31,6 +31,17 @@ ruleTester.run("no-immediate-return", noImmediateReturn, {
       output: null,
     },
     {
+      // An object literal nested in an array is checked the same way.
+      code: "interface Foo { a: number } function f(): Foo[] {\n  const xs = [{ a: 1, extra: 2 }];\n  return xs;\n}",
+      errors: [{ messageId: "immediate" }],
+      output: null,
+    },
+    {
+      code: "interface Foo { a: number } function f(): Foo {\n  const x = { a: 1, extra: 2 } as const;\n  return x;\n}",
+      errors: [{ messageId: "immediate" }],
+      output: null,
+    },
+    {
       // A comment outside the expression would be lost: reported, not fixed.
       code: "function f() {\n  // the sum\n  const x = 1 + 2;\n  // done\n  return x;\n}",
       errors: [{ messageId: "immediate" }],

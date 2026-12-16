@@ -15,8 +15,17 @@ const canImport = (...types) => ({
 
 // `no-restricted-syntax` selectors that statically enforce AGENTS.md
 // conventions. ESLint does not merge this rule's array across config objects
-// (the last matching config wins), so the `*.test.*` block below re-includes
-// these alongside its own selector.
+// (the last matching config wins), so the stories and `*.test.*` blocks below
+// re-include these alongside their own selectors.
+// `allowImportingTsExtensions` (tsconfig.json) exists only so eslint-rules/,
+// which Node runs directly, can import `./rule.ts`. App code keeps
+// extensionless specifiers. Like `no-restricted-syntax`, this rule's options do
+// not merge across config objects, so the stories block re-includes it.
+const tsExtensionImportPattern = {
+  regex: "\\.(c|m)?tsx?$",
+  message: "Import app modules without a `.ts`/`.tsx` extension.",
+};
+
 const noRestrictedSyntax = [
   {
     // Inline `import("…").Type` grabbing a named type — use a module-level
@@ -327,6 +336,15 @@ export default tseslint.config(
       "local/require-rtl-cleanup": "error",
     },
   },
+  {
+    files: ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [tsExtensionImportPattern] },
+      ],
+    },
+  },
   // "Named exports, not default exports." Next.js special files, Redux slices
   // and the story `export default meta` (blocks below) are the exceptions.
   {
@@ -347,10 +365,11 @@ export default tseslint.config(
     },
   },
   {
-    // Next.js requires a default export from its special route files, and a
-    // Redux slice file keeps its reducer as the default export.
+    // Next.js requires a default export from its special route and metadata
+    // files, and a Redux slice file keeps its reducer as the default export.
     files: [
-      "src/app/**/{default,error,global-error,layout,loading,not-found,page,template}.tsx",
+      "src/app/**/{default,error,forbidden,global-error,layout,loading,not-found,page,template,unauthorized}.{ts,tsx}",
+      "src/app/**/{apple-icon,icon,manifest,opengraph-image,robots,sitemap,twitter-image}.{ts,tsx}",
       "src/**/*-slice.ts",
     ],
     rules: {
@@ -368,6 +387,7 @@ export default tseslint.config(
         "error",
         {
           patterns: [
+            tsExtensionImportPattern,
             {
               regex:
                 "^(firebase|firebase-admin|@tanstack/react-query|react-redux|next/navigation)(/.*)?$|^@/(services|hooks|store)(/.*)?$",

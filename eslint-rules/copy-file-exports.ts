@@ -43,6 +43,8 @@ export const copyFileExports = createRule({
         context.report({ node, messageId: "shape" });
       },
       ExportNamedDeclaration(node) {
+        // Types derived from the copy (`keyof typeof X_COPY`) are fine.
+        if (node.exportKind === "type") return;
         const { declaration } = node;
         const conforms =
           declaration?.type === AST_NODE_TYPES.VariableDeclaration &&
