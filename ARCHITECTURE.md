@@ -189,7 +189,7 @@ The file extension convention (`.spec.ts` vs `.spec.tsx`) determines which proje
 ### Test File Conventions
 
 - Co-located with source: `Component.spec.tsx`, `utility.spec.ts`
-- Component tests use `@testing-library/react` with `afterEach(cleanup)`
+- Component tests use `@testing-library/react`; cleanup runs after every test from the shared `src/test-setup/rtl-cleanup.ts` Vitest setup file
 - No jest-dom matchers — use `.toBeDefined()` or `.textContent`
 - Test fixtures use `make{Domain}()` factory functions
 - Large test files split into `{module}-tests/` directories
