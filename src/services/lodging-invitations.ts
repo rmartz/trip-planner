@@ -11,15 +11,13 @@ export function readInvitedUids(
 }
 
 /**
- * Whether an invitation is still pending: the invitee is on the trip and still
- * needs a place. The host's guest picker and the stop-hosting withdrawal both
- * use this, so what the host is shown is what the server acts on.
+ * Whether a member can be invited, or an invitation is still pending: they
+ * still need a place. The host's guest picker (over members) and the
+ * stop-hosting withdrawal both use it, so what the host is shown is what the
+ * server acts on.
  */
-export function isPendingInvitee(
-  isMember: boolean,
-  lodgingStatus: unknown,
-): boolean {
-  return isMember && lodgingStatus === LodgingStatus.NeedLodging;
+export function needsPlace(lodgingStatus: unknown): boolean {
+  return lodgingStatus === LodgingStatus.NeedLodging;
 }
 
 /** The host's invitations still pending, read inside a transaction. */
@@ -35,7 +33,7 @@ export async function readPendingInviteUids(
         tx.get(tripRef.collection("members").doc(id)),
         tx.get(lodgingRef.doc(id)),
       ]);
-      return isPendingInvitee(member.exists, lodging.data()?.["status"])
+      return member.exists && needsPlace(lodging.data()?.["status"])
         ? [id]
         : [];
     }),

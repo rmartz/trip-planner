@@ -76,11 +76,13 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   const guestNames = guestUids.map((uid) => namesByUid.get(uid) ?? uid);
   // The host's pending invitations, as the guest picker shows them, which the
   // stop-hosting warning names. Until that list loads (or if it fails), fall
-  // back to every invitation to a current member, so the warning is never
-  // skipped for lack of data.
+  // back to every invitation (to a current member, once members have loaded),
+  // so the warning is never skipped for lack of data.
   const pendingInviteUids = inviteesQuery.isSuccess
     ? inviteesQuery.data.invitedUids
-    : (own?.invitedUids ?? []).filter((uid) => namesByUid.has(uid));
+    : (own?.invitedUids ?? []).filter(
+        (uid) => !membersQuery.isSuccess || namesByUid.has(uid),
+      );
   const invitedNames = pendingInviteUids
     .filter((uid) => !guestUids.includes(uid))
     .map((uid) => namesByUid.get(uid) ?? uid);

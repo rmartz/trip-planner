@@ -153,21 +153,49 @@ describe("LodgingPage", () => {
       updatedAt: new Date(),
     };
 
+    const MEMBERS_LOADED = {
+      data: [
+        { displayName: "Sam", uid: "uid-host" },
+        { displayName: "Taylor", uid: "uid-taylor" },
+      ],
+      isSuccess: true,
+    };
+    const INVITEES_LOADING = { isPending: true, isSuccess: false };
+
     it("names them as the guest picker lists them", () => {
-      setup("uid-guest", [HOSTING], TripRole.Guest, undefined, {
-        "lodging-invitees": {
-          data: { candidateUids: ["uid-host"], invitedUids: ["uid-host"] },
-          isSuccess: true,
+      setup(
+        "uid-guest",
+        [{ ...HOSTING, invitedUids: ["uid-host", "uid-taylor"] }],
+        TripRole.Guest,
+        undefined,
+        {
+          "lodging-invitees": {
+            data: { candidateUids: ["uid-host"], invitedUids: ["uid-host"] },
+            isSuccess: true,
+          },
+          "trip-members": MEMBERS_LOADED,
         },
-      });
+      );
       expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
     });
 
     it("falls back to every invitation to a member until that list loads", () => {
       setup("uid-guest", [HOSTING], TripRole.Guest, undefined, {
-        "lodging-invitees": { isPending: true, isSuccess: false },
+        "lodging-invitees": INVITEES_LOADING,
+        "trip-members": MEMBERS_LOADED,
       });
       expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
+    });
+
+    it("falls back to every invitation while members are loading too", () => {
+      setup("uid-guest", [HOSTING], TripRole.Guest, undefined, {
+        "lodging-invitees": INVITEES_LOADING,
+        "trip-members": { isPending: true, isSuccess: false },
+      });
+      expect(lastViewProps()["invitedNames"]).toEqual([
+        "uid-host",
+        "uid-stale",
+      ]);
     });
 
     it("leaves out invitees already staying with the host", () => {
@@ -186,10 +214,8 @@ describe("LodgingPage", () => {
         TripRole.Guest,
         undefined,
         {
-          "lodging-invitees": {
-            data: { candidateUids: [], invitedUids: ["uid-host"] },
-            isSuccess: true,
-          },
+          "lodging-invitees": INVITEES_LOADING,
+          "trip-members": MEMBERS_LOADED,
         },
       );
       expect(lastViewProps()["invitedNames"]).toEqual([]);

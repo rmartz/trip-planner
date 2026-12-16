@@ -41,10 +41,10 @@ requests (400); other errors surface as 500.
   stops hosting sends their guests back to `NeedLodging` and notifies them,
   and withdraws their pending invitations, telling those members too. An
   invitation is pending while the invitee is still a member and still needs a
-  place (`isPendingInvitee`, shared with the host picker). The status card
+  place (`needsPlace`, shared with the host picker). The status card
   asks the host to confirm first, naming both groups, whenever either is
-  non-empty; until the pending list loads, it names every invitation to a
-  current member rather than skip the warning. A guest who changes their own
+  non-empty; until the pending list loads, it names every invitation (to a
+  current member, once members load) rather than skip the warning. A guest who changes their own
   status has left their host, who is notified.
 - `PUT …/lodging/invitees` lets a host invite account members who need
   lodging, Planners included (the host picker). Newly invited members get a

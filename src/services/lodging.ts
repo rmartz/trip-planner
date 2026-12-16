@@ -7,7 +7,7 @@ import { TripRole } from "@/lib/types/trip";
 import { countAcceptedGuests } from "@/lib/trips/lodging";
 import { NotFoundError, PlannerOnlyError } from "./errors";
 import { getLegMemberRole } from "./legs";
-import { isPendingInvitee } from "./lodging-invitations";
+import { needsPlace } from "./lodging-invitations";
 import {
   getTripRefForMember,
   recomputeLodgingGapCount,
@@ -242,7 +242,7 @@ async function getEligibleInviteeUids(
   return new Set(
     membersSnapshot.docs
       .filter((doc) => doc.id !== hostUid)
-      .filter((doc) => isPendingInvitee(true, lodgingStatusByUid.get(doc.id)))
+      .filter((doc) => needsPlace(lodgingStatusByUid.get(doc.id)))
       .map((doc) => doc.id),
   );
 }
