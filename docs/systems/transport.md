@@ -73,7 +73,9 @@ When a Planner removes a member (`removeGuest`), `removeMemberTransport`
 (`src/services/transport-membership.ts`) clears them out of transport in one
 transaction: it deletes their entries, sends anyone riding with them back to
 `NeedTransportation`, and drops them from every driver's `offeredToUids`. It
-then recomputes `transportGapCount`.
+then recomputes `transportGapCount`. This runs before the member is removed,
+so a failure leaves the member in place and the removal can simply be retried.
+With no entries left, the member no longer affects the gap.
 
 ## Reads
 

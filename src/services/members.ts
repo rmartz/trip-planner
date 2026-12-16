@@ -147,8 +147,11 @@ export async function removeGuest(
     throw new NotFoundError("Target member not found or is not a Guest");
   }
 
-  await removeMemberAndSyncUids(db, tripId, targetUid);
+  // Transport is cleared first: it can be retried, while a retry after the
+  // member is removed would find no member and stop. With no entries left,
+  // the member no longer affects the gap, so the gap it stores stays right.
   await removeMemberTransport(tripRef, targetUid);
+  await removeMemberAndSyncUids(db, tripId, targetUid);
 }
 
 export function generateClaimToken(): string {

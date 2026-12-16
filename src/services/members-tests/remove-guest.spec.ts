@@ -158,7 +158,7 @@ describe("removeGuest", () => {
     expect(memberDocDelete).not.toHaveBeenCalled();
   });
 
-  it("clears the removed member out of transport after removing them", async () => {
+  it("clears the member out of transport before removing them", async () => {
     const { mockDb, memberDocGet } = makeMockDb();
     vi.mocked(getAdminFirestore).mockReturnValue(
       mockDb as unknown as ReturnType<typeof getAdminFirestore>,
@@ -179,7 +179,54 @@ describe("removeGuest", () => {
       .invocationCallOrder;
     const [transportOrder] = vi.mocked(removeMemberTransport).mock
       .invocationCallOrder;
-    expect(removeOrder).toBeLessThan(transportOrder ?? 0);
+    expect(transportOrder).toBeLessThan(removeOrder ?? 0);
+  });
+
+  it("clears the removed member's transport, not the requester's", async () => {
+    const { mockDb, memberDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+    memberDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Guest }),
+      });
+
+    await removeGuest("planner-uid", "trip-1", "target-uid");
+
+    expect(removeMemberTransport).toHaveBeenCalledWith(
+      expect.anything(),
+      "target-uid",
+    );
+  });
+
+  it("keeps the member when clearing their transport fails, so it can be retried", async () => {
+    const { mockDb, memberDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+    memberDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Guest }),
+      });
+    vi.mocked(removeMemberTransport).mockRejectedValueOnce(
+      new Error("transaction failed"),
+    );
+
+    await expect(
+      removeGuest("planner-uid", "trip-1", "target-uid"),
+    ).rejects.toThrow("transaction failed");
+    expect(removeMemberAndSyncUids).not.toHaveBeenCalled();
   });
 
   it("does not touch transport when the target is not a Guest", async () => {
@@ -192,7 +239,10 @@ describe("removeGuest", () => {
         exists: true,
         data: () => ({ role: TripRole.Planner }),
       })
-      .mockResolvedValueOnce({ exists: false });
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      });
 
     await expect(
       removeGuest("planner-uid", "trip-1", "target-uid"),
