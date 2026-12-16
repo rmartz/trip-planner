@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -18,7 +19,11 @@ vi.mock("./use-session-sync", () => ({ useSessionSync: vi.fn() }));
 
 import { DebugUserMenu } from "./DebugUserMenu";
 import { DEBUG_USER_MENU_COPY } from "./DebugUserMenuView.copy";
-import { reloadAsNewUser, signInAsTestUser } from "./switch-user";
+import {
+  isSwitchPending,
+  reloadAsNewUser,
+  signInAsTestUser,
+} from "./switch-user";
 import { useSessionSync } from "./use-session-sync";
 
 const channel: {
@@ -66,6 +71,17 @@ describe("DebugUserMenu after a switch", () => {
     await waitFor(() => {
       expect(channel.postMessage).toHaveBeenCalledOnce();
     });
+  });
+});
+
+describe("DebugUserMenu while a switch is under way", () => {
+  it("ignores another pick", async () => {
+    vi.mocked(isSwitchPending).mockReturnValueOnce(true);
+    await switchToJordan();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(signInAsTestUser).not.toHaveBeenCalled();
   });
 });
 

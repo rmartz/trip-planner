@@ -231,6 +231,24 @@ describe("useSessionSync: when the session and the tab disagree", () => {
       expect(sessionStorage.getItem(SESSION_SYNC_RELOAD_KEY)).toBe("1");
     });
   });
+
+  it("reloads when following the session fails", async () => {
+    vi.mocked(getSessionUid).mockResolvedValue(morgan.uid);
+    switchTo.mockRejectedValue(new Error("boom"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    renderSync();
+    await waitFor(() => {
+      expect(reload).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("does not reload when the session can't be checked", async () => {
+    vi.mocked(getSessionUid).mockRejectedValue(new Error("503"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    renderSync();
+    await flushChecks();
+    expect(reload).not.toHaveBeenCalled();
+  });
 });
 
 describe("useSessionSync: right after its own switch", () => {

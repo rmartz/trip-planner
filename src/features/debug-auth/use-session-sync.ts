@@ -37,8 +37,8 @@ export function useSessionSync(
   const switchedForSyncRef = useRef(false);
   const inFlightRef = useRef<Promise<void>>(undefined);
 
-  // Only ever set the flag here: Strict Mode runs this twice in development,
-  // and the second run finds the key already removed.
+  // Consume the reload mark once on mount, into a ref: Strict Mode runs this
+  // effect twice in development, and the second run finds the key removed.
   useEffect(() => {
     if (sessionStorage.getItem(SESSION_SYNC_RELOAD_KEY) === null) return;
     switchedForSyncRef.current = true;
@@ -52,6 +52,7 @@ export function useSessionSync(
     const runSync = async () => {
       const afterSwitch = switchedForSyncRef.current;
       switchedForSyncRef.current = false;
+      let following = false;
       try {
         await Promise.all([waitForPendingSession(), waitForPendingSwitch()]);
         const clientUid = getClientAuth().currentUser?.uid;
@@ -70,6 +71,7 @@ export function useSessionSync(
           return;
         }
         sessionStorage.setItem(SESSION_SYNC_RELOAD_KEY, "1");
+        following = true;
         if (sessionUid !== undefined && isEligibleTestUid(sessionUid)) {
           await switchTo(sessionUid);
         } else {
@@ -78,6 +80,9 @@ export function useSessionSync(
         }
       } catch (error) {
         console.error("Failed to sync the session:", error);
+        // A failed switch signs the tab out; reload so the page matches. The
+        // mark stays set, so the reloaded page won't try to switch again.
+        if (following) window.location.reload();
       }
     };
     // Focus and visibility often fire together; the second joins the first.

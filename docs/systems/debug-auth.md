@@ -66,8 +66,9 @@ that isn't a test user can't be followed, so then it signs out as well, and a
 session that couldn't be checked (`GET /api/auth/session` answers 503) changes
 nothing. It skips the sign-in, sign-up and password-reset pages, whose flows
 create the session themselves, and waits for a switch or sign-in still in
-progress. A `session-sync-reloaded` flag in `sessionStorage` lets it switch
-only once in a row. The check lives in the menu, so builds without the menu
+progress, and the menu ignores a pick while a switch is under way. If a switch
+fails, the tab is left signed out and reloads. A `session-sync-reloaded` flag in
+`sessionStorage` lets it switch only once in a row. The check lives in the menu, so builds without the menu
 don't run it.
 
 Going back and forth between two contexts on one host therefore switches the

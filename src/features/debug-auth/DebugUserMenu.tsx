@@ -4,7 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthContext } from "@/components/auth/AuthProvider";
 import { TEST_PROFILES } from "@/lib/debug-auth/test-profiles";
 import { DebugUserMenuView } from "./DebugUserMenuView";
-import { reloadAsNewUser, signInAsTestUser } from "./switch-user";
+import {
+  isSwitchPending,
+  reloadAsNewUser,
+  signInAsTestUser,
+} from "./switch-user";
 import { useSessionSync } from "./use-session-sync";
 
 const SWITCH_CHANNEL = "debug-user-switch";
@@ -44,6 +48,9 @@ export function DebugUserMenu() {
   useSessionSync(!loading, switchTo);
 
   async function handleSelect(uid: string) {
+    // A switch already under way (a pick, or following the session) reloads
+    // the tab; a second one would race it for the session.
+    if (isSwitchPending()) return;
     setError(undefined);
     setPendingUid(uid);
     try {
