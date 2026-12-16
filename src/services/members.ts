@@ -7,6 +7,7 @@ import {
 } from "@/lib/firebase/schema/non-account-member";
 import { TripRole } from "@/lib/types/trip";
 import { NotFoundError, PlannerOnlyError } from "./errors";
+import { removeMemberLodging } from "./lodging-membership";
 import { removeMemberAndSyncUids } from "./member-uids";
 import { removeMemberTransport } from "./transport-membership";
 import type { TripMember } from "@/lib/types/trip";
@@ -147,14 +148,22 @@ export async function removeGuest(
     throw new NotFoundError("Target member not found or is not a Guest");
   }
 
-  // Transport is cleared first: it can be retried, while a retry after the
-  // member is removed would find no member and stop. With no entries left,
-  // the member no longer affects the gap, so the gap it stores stays right.
-  // A second pass after the removal clears most of what they wrote in
-  // between; a write already in flight can still land after it (#800).
-  await removeMemberTransport(tripRef, targetUid);
+  // Transport and lodging are cleared first: that can be retried, while a
+  // retry after the member is removed would find no member and stop. With no
+  // records left, the member no longer affects either gap, so the gaps stored
+  // stay right. A second pass after the removal clears most of what they
+  // wrote in between; a write already in flight can still land after it (#800).
+  await removeMemberLogistics(tripRef, targetUid);
   await removeMemberAndSyncUids(db, tripId, targetUid);
-  await removeMemberTransport(tripRef, targetUid);
+  await removeMemberLogistics(tripRef, targetUid);
+}
+
+async function removeMemberLogistics(
+  tripRef: FirebaseFirestore.DocumentReference,
+  memberId: string,
+): Promise<void> {
+  await removeMemberTransport(tripRef, memberId);
+  await removeMemberLodging(tripRef, memberId);
 }
 
 export function generateClaimToken(): string {
