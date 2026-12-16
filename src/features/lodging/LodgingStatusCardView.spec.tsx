@@ -108,9 +108,18 @@ describe("LodgingStatusCardView", () => {
     renderCard({
       currentStatus: LodgingStatus.SecuredCapacity,
       guestCount: 4,
+      guestNames: [],
       spareBedCount: 4,
     });
-    expect(screen.queryByText(COPY.guestsStaying([]))).toBeNull();
+    expect(screen.queryByText(/Staying with you/)).toBeNull();
+  });
+
+  it("leaves out the guest list once the member stops hosting", () => {
+    renderCard({
+      currentStatus: LodgingStatus.SecuredPrivate,
+      guestNames: ["Jordan"],
+    });
+    expect(screen.queryByText(/Staying with you/)).toBeNull();
   });
 
   it("names the host a member is staying with", () => {
