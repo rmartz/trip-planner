@@ -25,12 +25,11 @@ export const SESSION_SYNC_RELOAD_KEY = "session-sync-reloaded";
  * window regains focus or the tab is shown. On a mismatch the tab follows the
  * session: the last user picked anywhere on the host wins, as it already does
  * between tabs of one browser, and that includes signing out. A uid that isn't
- * a test user can't be followed, so then it signs out too, or stays signed
- * out if it already is. Following only ever
- * changes this tab's client sign-in, never the shared session. A session that
- * couldn't be checked changes nothing.
- * It switches at most once in a row, so a session that never settles can't
- * loop.
+ * a test user can't be followed, so then it signs out too, or stays signed out
+ * if it already is. Following only ever changes this tab's client sign-in,
+ * never the shared session. A session that couldn't be checked changes
+ * nothing. It switches at most once in a row, so a session that never settles
+ * can't loop.
  */
 export function useSessionSync(
   authResolved: boolean,
