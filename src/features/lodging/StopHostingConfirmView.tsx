@@ -43,7 +43,9 @@ export function StopHostingConfirmView({
           {COPY.invitesWithdrawn(invitedNames)}
         </p>
       )}
-      <p className="text-sm text-muted-foreground">{COPY.notified}</p>
+      {(guestNames.length > 0 || invitedNames.length > 0) && (
+        <p className="text-sm text-muted-foreground">{COPY.notified}</p>
+      )}
       <div className="flex gap-2">
         <Button type="button" size="sm" onClick={onConfirm}>
           {COPY.confirmButton}

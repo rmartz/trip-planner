@@ -6,6 +6,6 @@ export * from "./LodgingPlannerOverviewView";
 export * from "./LodgingStatusCardView";
 export * from "./lodging-summaries";
 export * from "./use-lodging-actions";
-export * from "./use-lodging-overview";
 export * from "./use-lodging-invitees";
+export * from "./use-lodging-overview";
 export * from "./use-stop-lodging";

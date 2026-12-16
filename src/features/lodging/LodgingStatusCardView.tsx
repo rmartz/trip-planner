@@ -182,7 +182,10 @@ export function LodgingStatusCardView({
                 submitRef.current?.focus();
               }}
               onConfirm={() => {
-                setPendingStop(undefined);
+                flushSync(() => {
+                  setPendingStop(undefined);
+                });
+                submitRef.current?.focus();
                 void save(pendingStop);
               }}
             />

@@ -187,6 +187,14 @@ describe("LodgingPage", () => {
       expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
     });
 
+    it("falls back to every invitation to a member if that list fails", () => {
+      setup("uid-guest", [HOSTING], TripRole.Guest, undefined, {
+        "lodging-invitees": { isError: true, isSuccess: false },
+        "trip-members": MEMBERS_LOADED,
+      });
+      expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
+    });
+
     it("falls back to every invitation while members are loading too", () => {
       setup("uid-guest", [HOSTING], TripRole.Guest, undefined, {
         "lodging-invitees": INVITEES_LOADING,
