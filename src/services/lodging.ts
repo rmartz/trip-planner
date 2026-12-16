@@ -99,6 +99,24 @@ export async function getLodgingForStop(
       : [ownRecord];
   }
 
+  if (ownRecord.status === LodgingStatus.SecuredCapacity) {
+    const guestsSnapshot = await lodgingRef
+      .where("status", "==", LodgingStatus.SharingWith)
+      .get();
+    const guests = guestsSnapshot.docs.map((doc) =>
+      firebaseToLodging(doc.id, stopId, doc.data()),
+    );
+    return [
+      {
+        ...ownRecord,
+        freeBedCount: Math.max(
+          0,
+          (ownRecord.guestCount ?? 0) - countAcceptedGuests(uid, guests),
+        ),
+      },
+    ];
+  }
+
   if (ownRecord.status !== LodgingStatus.NeedLodging) {
     return [ownRecord];
   }

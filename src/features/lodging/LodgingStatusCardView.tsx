@@ -29,12 +29,15 @@ export interface LodgingStatusCardViewProps {
   onSave: (input: OwnLodgingStatusInput) => Promise<void>;
   /** The host's name, when `currentStatus` is `SharingWith`. */
   sharingWithName?: string;
+  /** The host's beds no guest has taken yet, when `currentStatus` is `SecuredCapacity`. */
+  spareBedCount?: number;
   stop: Stop;
 }
 
 function describeStatus(
   status: LodgingStatus | undefined,
   guestCount: number | undefined,
+  spareBedCount: number | undefined,
   sharingWithName: string | undefined,
 ): string {
   if (status === undefined) return COPY.noStatus;
@@ -42,7 +45,10 @@ function describeStatus(
     return COPY.sharingWithLabel(sharingWithName ?? "");
   }
   if (status === LodgingStatus.SecuredCapacity) {
-    return COPY.hostingSummary(guestCount ?? 0);
+    return COPY.hostingSummary(
+      guestCount ?? 0,
+      spareBedCount ?? guestCount ?? 0,
+    );
   }
   return OPTION_LABELS[status];
 }
@@ -58,6 +64,7 @@ export function LodgingStatusCardView({
   guestCount,
   onSave,
   sharingWithName,
+  spareBedCount,
   stop,
 }: LodgingStatusCardViewProps) {
   const [isEditing, setIsEditing] = useState(false);
@@ -183,7 +190,12 @@ export function LodgingStatusCardView({
             {COPY.statusPrefix}
           </span>
           <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium dark:bg-zinc-800">
-            {describeStatus(currentStatus, guestCount, sharingWithName)}
+            {describeStatus(
+              currentStatus,
+              guestCount,
+              spareBedCount,
+              sharingWithName,
+            )}
           </span>
           <Button
             type="button"

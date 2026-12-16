@@ -6,7 +6,7 @@ import {
   LodgingGuestOfferStatus,
   LodgingGuestOverviewView,
 } from "../LodgingGuestOverviewView";
-import { DECLINE_ACCEPTED_OFFER_CONFIRM_COPY } from "../DeclineAcceptedOfferConfirmView.copy";
+import { CANCEL_STAY_CONFIRM_COPY } from "../CancelStayConfirmView.copy";
 import { LODGING_GUEST_OVERVIEW_COPY } from "../LodgingGuestOverviewView.copy";
 import type { Stop } from "@/lib/types/trip";
 
@@ -45,18 +45,18 @@ function renderView(status: LodgingGuestOfferStatus, onDeclineOffer = vi.fn()) {
   );
 }
 
-function clickDecline() {
+function clickCancelStay() {
   fireEvent.click(
     screen.getByRole("button", {
-      name: LODGING_GUEST_OVERVIEW_COPY.declineOfferAriaLabel("Priya"),
+      name: LODGING_GUEST_OVERVIEW_COPY.cancelStayAriaLabel("Priya"),
     }),
   );
 }
 
-function renderOffer(status: LodgingGuestOfferStatus) {
+function renderAcceptedAndCancel() {
   const onDeclineOffer = vi.fn();
-  renderView(status, onDeclineOffer);
-  clickDecline();
+  renderView(LodgingGuestOfferStatus.Accepted, onDeclineOffer);
+  clickCancelStay();
   return onDeclineOffer;
 }
 
@@ -76,46 +76,55 @@ function rerenderWith(
   );
 }
 
-describe("LodgingGuestOverviewView — declining an accepted offer", () => {
-  it("asks for confirmation instead of declining at once", () => {
-    const onDeclineOffer = renderOffer(LodgingGuestOfferStatus.Accepted);
+describe("LodgingGuestOverviewView — cancelling a stay", () => {
+  it("labels the button as cancelling the stay once accepted", () => {
+    renderView(LodgingGuestOfferStatus.Accepted);
+    expect(
+      screen.getByRole("button", {
+        name: LODGING_GUEST_OVERVIEW_COPY.cancelStayAriaLabel("Priya"),
+      }).textContent,
+    ).toBe(LODGING_GUEST_OVERVIEW_COPY.cancelStayButton);
+  });
+
+  it("asks for confirmation instead of cancelling at once", () => {
+    const onDeclineOffer = renderAcceptedAndCancel();
     expect(onDeclineOffer).not.toHaveBeenCalled();
   });
 
-  it("shows the confirmation for that offer", () => {
-    renderOffer(LodgingGuestOfferStatus.Accepted);
+  it("names the host in the confirmation", () => {
+    renderAcceptedAndCancel();
     expect(
       screen.getByRole("alertdialog", {
-        name: DECLINE_ACCEPTED_OFFER_CONFIRM_COPY.title,
+        name: CANCEL_STAY_CONFIRM_COPY.title("Priya"),
       }),
     ).toBeDefined();
   });
 
-  it("declines the offer once confirmed", () => {
-    const onDeclineOffer = renderOffer(LodgingGuestOfferStatus.Accepted);
+  it("cancels the stay once confirmed", () => {
+    const onDeclineOffer = renderAcceptedAndCancel();
     fireEvent.click(
       screen.getByRole("button", {
-        name: DECLINE_ACCEPTED_OFFER_CONFIRM_COPY.confirmButton,
+        name: CANCEL_STAY_CONFIRM_COPY.confirmButton,
       }),
     );
     expect(onDeclineOffer).toHaveBeenCalledWith("stop-42", "offer-99");
   });
 
-  it("keeps the offer when the guest cancels", () => {
-    const onDeclineOffer = renderOffer(LodgingGuestOfferStatus.Accepted);
+  it("keeps the stay when the guest backs out", () => {
+    const onDeclineOffer = renderAcceptedAndCancel();
     fireEvent.click(
       screen.getByRole("button", {
-        name: DECLINE_ACCEPTED_OFFER_CONFIRM_COPY.cancelButton,
+        name: CANCEL_STAY_CONFIRM_COPY.cancelButton,
       }),
     );
     expect(onDeclineOffer).not.toHaveBeenCalled();
   });
 
-  it("closes the confirmation when the guest cancels", () => {
-    renderOffer(LodgingGuestOfferStatus.Accepted);
+  it("closes the confirmation when the guest backs out", () => {
+    renderAcceptedAndCancel();
     fireEvent.click(
       screen.getByRole("button", {
-        name: DECLINE_ACCEPTED_OFFER_CONFIRM_COPY.cancelButton,
+        name: CANCEL_STAY_CONFIRM_COPY.cancelButton,
       }),
     );
     expect(screen.queryByRole("alertdialog")).toBeNull();
@@ -125,14 +134,14 @@ describe("LodgingGuestOverviewView — declining an accepted offer", () => {
 describe("LodgingGuestOverviewView — offer changes while confirming", () => {
   it("closes the confirmation once the offer is no longer accepted", () => {
     const { rerender } = renderView(LodgingGuestOfferStatus.Accepted);
-    clickDecline();
+    clickCancelStay();
     rerenderWith(rerender, LodgingGuestOfferStatus.Pending);
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
   it("does not reopen when the offer is accepted again", () => {
     const { rerender } = renderView(LodgingGuestOfferStatus.Accepted);
-    clickDecline();
+    clickCancelStay();
     rerenderWith(rerender, LodgingGuestOfferStatus.Pending);
     rerenderWith(rerender, LodgingGuestOfferStatus.Accepted);
     expect(screen.queryByRole("alertdialog")).toBeNull();
@@ -140,8 +149,23 @@ describe("LodgingGuestOverviewView — offer changes while confirming", () => {
 });
 
 describe("LodgingGuestOverviewView — declining a pending offer", () => {
+  it("labels the button Decline", () => {
+    renderView(LodgingGuestOfferStatus.Pending);
+    expect(
+      screen.getByRole("button", {
+        name: LODGING_GUEST_OVERVIEW_COPY.declineOfferAriaLabel("Priya"),
+      }).textContent,
+    ).toBe(LODGING_GUEST_OVERVIEW_COPY.declineOfferButton);
+  });
+
   it("declines at once without asking", () => {
-    const onDeclineOffer = renderOffer(LodgingGuestOfferStatus.Pending);
+    const onDeclineOffer = vi.fn();
+    renderView(LodgingGuestOfferStatus.Pending, onDeclineOffer);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LODGING_GUEST_OVERVIEW_COPY.declineOfferAriaLabel("Priya"),
+      }),
+    );
     expect(onDeclineOffer).toHaveBeenCalledWith("stop-42", "offer-99");
   });
 });

@@ -147,6 +147,7 @@ export default function LodgingPage({ params }: LodgingPageProps) {
               ? namesByUid.get(own.sharingWithUid)
               : undefined
           }
+          spareBedCount={own?.freeBedCount}
           stop={stop}
         />
       )}

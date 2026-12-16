@@ -1,7 +1,7 @@
 ---
 type: System
 title: Lodging Status, Offers and Gap Count
-description: How members set their own lodging status, how hosts offer spare beds and guests accept or decline, and how demand, supply and the trip's lodging gap count are computed.
+description: How members set their own lodging status, how hosts offer beds and guests accept, decline or cancel a stay, and how demand, supply and the trip's lodging gap count are computed.
 resource: src/services/lodging-status.ts
 tags: [lodging, trips, members, notifications]
 timestamp: 2026-12-15
@@ -17,7 +17,7 @@ most one record at `trips/{tripId}/stops/{stopId}/lodging/{memberId}`.
 | ----------------- | ----------------------------------------- | --------------------------------------------------- |
 | `NeedLodging`     | needs a bed                               | the member                                          |
 | `SecuredPrivate`  | has their own place                       | the member (or a Planner, for a non-account member) |
-| `SecuredCapacity` | has a place with `guestCount` spare beds  | the member                                          |
+| `SecuredCapacity` | has a place with `guestCount` beds        | the member                                          |
 | `SharingWith`     | staying with the host in `sharingWithUid` | accepting a host's offer                            |
 | no record         | hasn't replied                            |                                                     |
 
@@ -46,8 +46,9 @@ requests (400); other errors surface as 500.
 - `POST …/lodging/offers/{hostUid}` with `{ accept }` answers an invitation
   (`respondToLodgingOffer`). Accepting needs `NeedLodging` and a free bed.
   Declining removes the invitation and, if the member was staying with that
-  host, returns them to `NeedLodging`; the page asks the guest to confirm
-  that case first. A guest can always leave the host
+  host, returns them to `NeedLodging`. The page calls that second case
+  "Cancel my stay" (not "Decline") and asks the guest to confirm it first.
+  A guest can always leave the host
   they're staying with, even after the host edited their invitation list.
   The host is notified of an accept, a decline or a guest leaving.
 - `PUT …/members/{memberId}/lodging-status` lets a Planner mark a non-account
@@ -62,8 +63,15 @@ commits; a failed send is logged and never fails the write.
 
 - `GET …/lodging` returns the requester's record, plus the hosts who invited
   them while they need lodging, or the host they're staying with. Each
-  inviting host carries a computed `freeBedCount` (beds not yet taken), so a
-  full offer shows as full; accepting still re-checks for a free bed.
+  inviting host, and a hosting requester's own record, carries a computed
+  `freeBedCount` (beds not yet taken), so a full offer shows as full and a
+  host sees how many beds are still spare; accepting still re-checks for a
+  free bed.
+
+The UI says **spare** only for beds no guest has taken yet: a host's card
+reads "Hosting · 4 beds · 2 spare", offers and the Planner's supply list
+show spare beds, and the hosting form asks for the total beds.
+
 - `GET …/lodging/overview` (Planners) returns every record with
   `computeLodgingOverview` (`src/lib/trips/lodging.ts`) applied over all
   account and non-account members.

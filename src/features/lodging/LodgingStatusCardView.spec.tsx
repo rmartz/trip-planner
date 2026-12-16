@@ -61,7 +61,7 @@ describe("LodgingStatusCardView", () => {
     });
   });
 
-  it("asks a host for their spare beds and saves them", async () => {
+  it("asks a host how many beds they have and saves them", async () => {
     const { onSave } = renderCard();
     fireEvent.click(screen.getByLabelText(COPY.securedCapacityLabel));
     fireEvent.change(screen.getByLabelText(COPY.guestCountLabel), {
@@ -76,19 +76,20 @@ describe("LodgingStatusCardView", () => {
     });
   });
 
-  it("blocks hosting without a spare bed count", () => {
+  it("blocks hosting without a bed count", () => {
     renderCard();
     fireEvent.click(screen.getByLabelText(COPY.securedCapacityLabel));
     const save = screen.getByRole("button", { name: COPY.save });
     expect((save as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("summarizes a host's spare beds", () => {
+  it("summarizes a host's beds and how many are still spare", () => {
     renderCard({
       currentStatus: LodgingStatus.SecuredCapacity,
-      guestCount: 2,
+      guestCount: 4,
+      spareBedCount: 2,
     });
-    expect(screen.getByText(COPY.hostingSummary(2))).toBeDefined();
+    expect(screen.getByText(COPY.hostingSummary(4, 2))).toBeDefined();
   });
 
   it("names the host a member is staying with", () => {

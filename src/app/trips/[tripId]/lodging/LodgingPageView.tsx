@@ -27,6 +27,7 @@ export interface LodgingPageViewProps {
   /** Present for Planners, who see demand and supply for the whole trip. */
   plannerSummary?: LodgingStopSummary;
   sharingWithName?: string;
+  spareBedCount?: number;
   stop: Stop;
 }
 
@@ -42,6 +43,7 @@ export function LodgingPageView({
   onToggleSortedOwn,
   plannerSummary,
   sharingWithName,
+  spareBedCount,
   stop,
 }: LodgingPageViewProps) {
   return (
@@ -52,6 +54,7 @@ export function LodgingPageView({
           guestCount={guestCount}
           onSave={onSaveOwnStatus}
           sharingWithName={sharingWithName}
+          spareBedCount={spareBedCount}
           stop={stop}
         />
         {actionError !== undefined && (

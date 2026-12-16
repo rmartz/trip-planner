@@ -39,7 +39,11 @@ export const HaveOwnPlace: Story = {
 };
 
 export const Hosting: Story = {
-  args: { currentStatus: LodgingStatus.SecuredCapacity, guestCount: 2 },
+  args: {
+    currentStatus: LodgingStatus.SecuredCapacity,
+    guestCount: 4,
+    spareBedCount: 2,
+  },
 };
 
 export const StayingWithHost: Story = {

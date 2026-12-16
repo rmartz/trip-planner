@@ -231,7 +231,7 @@ describe("LodgingGuestOverviewView — offers", () => {
       />,
     );
     expect(container.textContent).toContain(
-      LODGING_GUEST_OVERVIEW_COPY.freeBedsLabel(0),
+      LODGING_GUEST_OVERVIEW_COPY.spareBedsLabel(0),
     );
   });
 

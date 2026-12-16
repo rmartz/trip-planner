@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Stop } from "@/lib/types/trip";
-import { DeclineAcceptedOfferConfirmView } from "./DeclineAcceptedOfferConfirmView";
+import { CancelStayConfirmView } from "./CancelStayConfirmView";
 import { LODGING_GUEST_OVERVIEW_COPY } from "./LodgingGuestOverviewView.copy";
 
 const COPY = LODGING_GUEST_OVERVIEW_COPY;
@@ -74,6 +74,7 @@ function OfferRow({
   onDecline,
 }: OfferRowProps) {
   const pill = offerStatusPill(offer.status);
+  const isAccepted = offer.status === LodgingGuestOfferStatus.Accepted;
   return (
     <li
       data-testid="lodging-guest-offer-row"
@@ -90,21 +91,20 @@ function OfferRow({
       <p className="text-sm text-zinc-500 dark:text-zinc-400">
         {offer.offerLabel}
         {offer.bedCount !== undefined &&
-          ` · ${COPY.freeBedsLabel(offer.bedCount)}`}
+          ` · ${COPY.spareBedsLabel(offer.bedCount)}`}
       </p>
       <div className="flex gap-2">
-        {offer.status !== LodgingGuestOfferStatus.Accepted &&
-          offer.bedCount !== 0 && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              aria-label={COPY.acceptOfferAriaLabel(offer.hostName)}
-              onClick={onAccept}
-            >
-              {COPY.acceptOfferButton}
-            </Button>
-          )}
+        {!isAccepted && offer.bedCount !== 0 && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-label={COPY.acceptOfferAriaLabel(offer.hostName)}
+            onClick={onAccept}
+          >
+            {COPY.acceptOfferButton}
+          </Button>
+        )}
         <Button
           type="button"
           size="sm"
@@ -113,14 +113,18 @@ function OfferRow({
               ? "default"
               : "outline"
           }
-          aria-label={COPY.declineOfferAriaLabel(offer.hostName)}
+          aria-label={
+            isAccepted
+              ? COPY.cancelStayAriaLabel(offer.hostName)
+              : COPY.declineOfferAriaLabel(offer.hostName)
+          }
           onClick={onDecline}
         >
-          {COPY.declineOfferButton}
+          {isAccepted ? COPY.cancelStayButton : COPY.declineOfferButton}
         </Button>
       </div>
       {confirmingDecline && (
-        <DeclineAcceptedOfferConfirmView
+        <CancelStayConfirmView
           hostName={offer.hostName}
           onCancel={onCancelDecline}
           onConfirm={onConfirmDecline}

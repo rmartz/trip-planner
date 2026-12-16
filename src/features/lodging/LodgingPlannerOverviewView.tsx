@@ -116,7 +116,7 @@ function StopSection({ onToggleMemberSortedOwn, summary }: StopSectionProps) {
             </p>
             {supply.length > 1 && (
               <span className="ml-auto flex items-center gap-1 font-mono text-xs text-zinc-400">
-                <span>{COPY.bedsLabel(beds)}</span>
+                <span>{COPY.spareBedsLabel(beds)}</span>
                 <span>·</span>
                 <span>{COPY.hostsLabel(supply.length)}</span>
               </span>
@@ -130,7 +130,7 @@ function StopSection({ onToggleMemberSortedOwn, summary }: StopSectionProps) {
               >
                 <span className="flex-1 truncate">{offer.offerLabel}</span>
                 <span className="text-zinc-400">
-                  {COPY.bedsLabel(offer.bedCount)}
+                  {COPY.spareBedsLabel(offer.bedCount)}
                 </span>
                 <span className="text-zinc-400">
                   {offer.visibility === LodgingVisibility.Public

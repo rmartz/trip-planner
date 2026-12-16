@@ -2,21 +2,21 @@
 
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { DECLINE_ACCEPTED_OFFER_CONFIRM_COPY } from "./DeclineAcceptedOfferConfirmView.copy";
+import { CANCEL_STAY_CONFIRM_COPY } from "./CancelStayConfirmView.copy";
 
-const COPY = DECLINE_ACCEPTED_OFFER_CONFIRM_COPY;
+const COPY = CANCEL_STAY_CONFIRM_COPY;
 
-export interface DeclineAcceptedOfferConfirmViewProps {
+export interface CancelStayConfirmViewProps {
   hostName: string;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export function DeclineAcceptedOfferConfirmView({
+export function CancelStayConfirmView({
   hostName,
   onCancel,
   onConfirm,
-}: DeclineAcceptedOfferConfirmViewProps) {
+}: CancelStayConfirmViewProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     cancelRef.current?.focus();
@@ -24,10 +24,10 @@ export function DeclineAcceptedOfferConfirmView({
   return (
     <div
       role="alertdialog"
-      aria-label={COPY.title}
+      aria-label={COPY.title(hostName)}
       className="flex flex-col gap-3 rounded-lg border bg-background p-3 shadow-md"
     >
-      <h4 className="text-sm font-semibold">{COPY.title}</h4>
+      <h4 className="text-sm font-semibold">{COPY.title(hostName)}</h4>
       <p className="text-sm text-muted-foreground">{COPY.body(hostName)}</p>
       <div className="flex gap-2">
         <Button type="button" size="sm" onClick={onConfirm}>

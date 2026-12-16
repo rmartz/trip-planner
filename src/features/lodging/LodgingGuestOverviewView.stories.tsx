@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
-import { DECLINE_ACCEPTED_OFFER_CONFIRM_COPY } from "./DeclineAcceptedOfferConfirmView.copy";
+import { CANCEL_STAY_CONFIRM_COPY } from "./CancelStayConfirmView.copy";
 import {
   LodgingGuestOfferStatus,
   LodgingGuestOverviewView,
@@ -84,16 +84,16 @@ export const NoStops: Story = {
   },
 };
 
-export const ConfirmingDeclineOfAcceptedOffer: Story = {
+export const ConfirmingCancelStay: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
       canvas.getByRole("button", {
-        name: LODGING_GUEST_OVERVIEW_COPY.declineOfferAriaLabel("Bob"),
+        name: LODGING_GUEST_OVERVIEW_COPY.cancelStayAriaLabel("Bob"),
       }),
     );
     await expect(
       canvas.getByRole("alertdialog", {
-        name: DECLINE_ACCEPTED_OFFER_CONFIRM_COPY.title,
+        name: CANCEL_STAY_CONFIRM_COPY.title("Bob"),
       }),
     ).toBeVisible();
   },

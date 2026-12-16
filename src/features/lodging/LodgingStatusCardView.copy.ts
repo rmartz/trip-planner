@@ -2,10 +2,10 @@ export const LODGING_STATUS_CARD_COPY = {
   cancel: "Cancel",
   edit: "Change",
   fieldsetLegend: (stopName: string) => `Your lodging for ${stopName}`,
-  guestCountLabel: "Spare beds for other members",
+  guestCountLabel: "Beds for other members",
   heading: "Your lodging",
-  hostingSummary: (beds: number) =>
-    `Hosting · ${String(beds)} spare bed${beds === 1 ? "" : "s"}`,
+  hostingSummary: (beds: number, spare: number) =>
+    `Hosting · ${String(beds)} bed${beds === 1 ? "" : "s"} · ${String(spare)} spare`,
   needLodgingLabel: "Need a place",
   noStatus: "Not answered yet",
   save: "Save",
