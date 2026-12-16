@@ -1,26 +1,133 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+/*
+ * Light-only (#792): `dark:` utilities apply only under a `.dark` ancestor,
+ * which the app never sets, so the OS dark setting changes nothing. The
+ * remaining `dark:` classes are removed in the colour sweep (#791).
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Retro Map theme (epic #793): aged parchment, sepia ink, a sea-teal accent and
+ * rust warnings. The app is light-only (#792), so there is no dark override;
+ * a night-map palette is deferred to #794.
+ *
+ * Contrast against paper (#faf3e2): ink 13.1:1, ink-3 6.4:1, teal 5.6:1,
+ * rust 5.8:1, warning text on warning fill 7.3:1. `--border` (line) is only
+ * 2.1:1, so form-field borders use `--input` (ink-4, 3.2:1) for the 3:1
+ * non-text minimum. Ink-4 is decoration only, never body text.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Raw palette */
+  --backdrop: #e7dcc2;
+  --paper: #faf3e2;
+  --ink: #3b2414;
+  --ink-2: #5a3a22;
+  --ink-3: #74512f;
+  --ink-4: #a3845c;
+  --line: #c4a676;
+  --hairline: #dcc69c;
+  --teal: #4a6663;
+  --accent-line: #7f9794;
+  --teal-tint: #e1e6dc;
+  --rust: #9a4532;
+
+  /* shadcn semantic tokens */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #f6edd8;
+  --card-foreground: var(--ink);
+  --popover: #f6edd8;
+  --popover-foreground: var(--ink);
+  --primary: var(--teal);
+  --primary-foreground: var(--paper);
+  --secondary: #e8dbbb;
+  --secondary-foreground: var(--ink-2);
+  --muted: #e8dbbb;
+  --muted-foreground: var(--ink-3);
+  --accent: var(--teal-tint);
+  --accent-foreground: var(--teal);
+  --destructive: var(--rust);
+  --destructive-foreground: var(--paper);
+  --warning: #f2dccd;
+  --warning-foreground: #73301f;
+  --border: var(--line);
+  --input: var(--ink-4);
+  --ring: var(--teal);
+
+  /* Availability and calendar heat levels */
+  --heat-1: #e6cf9f;
+  --heat-2: #c9a46a;
+  --heat-3: #8f6438;
+  --heat-4: #3b2414;
+
+  /*
+   * rounded-lg (6px): cards and buttons. rounded-md (4px): inputs and menu
+   * items. rounded-full: pills.
+   */
+  --radius: 0.375rem;
 }
 
 @theme inline {
+  --color-backdrop: var(--backdrop);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-hairline: var(--hairline);
+  --color-accent-line: var(--accent-line);
+
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* The backdrop shows only past the body; #790 puts it behind the content. */
+  html {
+    background: var(--backdrop);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
 }

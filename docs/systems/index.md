@@ -35,3 +35,5 @@ Cross-cutting subsystems that span several files. Return here from the
 - [Transport There and Home](transport.md) — trip-level transport keyed by
   direction: members' own status, drivers' seat offers, claiming a seat, and
   the per-direction demand, supply and transport gap count.
+- [Retro Map Theme](retro-map-theme.md) — the colour tokens in `globals.css`,
+  their contrast rules, and why the app renders light-only.
