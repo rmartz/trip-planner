@@ -39,6 +39,23 @@ function makeTrip(overrides: Partial<Trip> = {}): Trip {
   };
 }
 
+describe("/trips offers a new trip", () => {
+  it("links to New trip when the user already has trips", () => {
+    vi.mocked(useTrips).mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: [makeTrip()],
+    } as unknown as ReturnType<typeof useTrips>);
+
+    renderPage();
+    expect(
+      screen
+        .getByRole("link", { name: TRIPS_PAGE_COPY.newTrip })
+        .getAttribute("href"),
+    ).toBe("/trips/new");
+  });
+});
+
 describe("/trips is a top-level list page in the shared app shell", () => {
   it("renders the Upcoming section heading", () => {
     vi.mocked(useTrips).mockReturnValue({

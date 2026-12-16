@@ -43,12 +43,20 @@ function TripsList({ trips }: TripsListProps) {
   return (
     <>
       <section className="mb-6">
-        <h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-          {TRIPS_PAGE_COPY.upcomingHeading}
-          {upcoming.length > 0 && (
-            <span className="ml-1 text-zinc-400"> · {upcoming.length}</span>
-          )}
-        </h2>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+            {TRIPS_PAGE_COPY.upcomingHeading}
+            {upcoming.length > 0 && (
+              <span className="ml-1 text-zinc-400"> · {upcoming.length}</span>
+            )}
+          </h2>
+          <Link
+            href="/trips/new"
+            className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+          >
+            {TRIPS_PAGE_COPY.newTrip}
+          </Link>
+        </div>
         {upcoming.length === 0 ? (
           <p className="text-sm text-zinc-400">{TRIPS_PAGE_COPY.emptyText}</p>
         ) : (

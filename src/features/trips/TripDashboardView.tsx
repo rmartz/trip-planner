@@ -101,15 +101,26 @@ export function TripDashboardView({
       </section>
 
       <section aria-labelledby="active-trips-heading" className="mb-6">
-        <h2
-          id="active-trips-heading"
-          className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300"
-        >
-          {TRIP_DASHBOARD_COPY.activeTripsHeading}
-          {activeTrips.length > 0 && (
-            <span className="ml-1 text-zinc-400"> · {activeTrips.length}</span>
-          )}
-        </h2>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2
+            id="active-trips-heading"
+            className="text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+          >
+            {TRIP_DASHBOARD_COPY.activeTripsHeading}
+            {activeTrips.length > 0 && (
+              <span className="ml-1 text-zinc-400">
+                {" "}
+                · {activeTrips.length}
+              </span>
+            )}
+          </h2>
+          <Link
+            href="/trips/new"
+            className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+          >
+            {TRIP_DASHBOARD_COPY.newTrip}
+          </Link>
+        </div>
         {activeTrips.length === 0 ? (
           <p className="text-sm text-zinc-400">
             {TRIP_DASHBOARD_COPY.emptyActiveTrips}
