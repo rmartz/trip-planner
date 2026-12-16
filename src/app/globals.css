@@ -130,6 +130,12 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Native radios and checkboxes draw their checked state in teal, not the browser's blue. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
+  }
 }
 
 /*
