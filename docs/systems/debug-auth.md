@@ -10,7 +10,8 @@ timestamp: 2026-12-14
 # Debug Auth (Test Users)
 
 Planners and guests see and do different things, so testing means being several
-people. On PR previews and against the [local emulators](local-emulators.md),
+people. On PR previews (opt-in: only PRs labelled `preview` deploy one) and
+against the [local emulators](local-emulators.md),
 every page has a **Viewing as…** menu in the bottom-right corner. It shows who is
 signed in, and picking another test user signs in as them and reloads the page.
 It works signed out too: on the sign-in page it continues to the page you were
