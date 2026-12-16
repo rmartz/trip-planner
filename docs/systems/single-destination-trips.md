@@ -59,6 +59,10 @@ before the arrival. The members page edits dates with `MemberStayEditor`,
 which stores a date equal to the trip's boundary as absent, so "whole trip"
 keeps following the trip.
 
+Member dates are the only record of who attends which days. The trip
+Availability grid recorded the same thing and was removed for the MVP; see
+[Trip Availability (Removed for the MVP)](trip-availability.md).
+
 `GET /api/trips/{tripId}` sends the trip's dates as `"YYYY-MM-DD"` keys and
 `useTrip` parses them as local midnight, so `toDateKey(trip.startDate)` and
 `toDateKey(trip.endDate)` give the same range the service validates against in

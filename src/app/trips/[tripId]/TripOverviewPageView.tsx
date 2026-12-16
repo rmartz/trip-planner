@@ -22,11 +22,6 @@ const SECTION_LINKS: SectionLink[] = [
     label: TRIP_OVERVIEW_PAGE_COPY.sectionDestinations,
   },
   {
-    id: "availability",
-    href: (tripId) => `/trips/${tripId}/availability`,
-    label: TRIP_OVERVIEW_PAGE_COPY.sectionAvailability,
-  },
-  {
     id: "lodging",
     href: (tripId) => `/trips/${tripId}/lodging`,
     label: TRIP_OVERVIEW_PAGE_COPY.sectionLodging,

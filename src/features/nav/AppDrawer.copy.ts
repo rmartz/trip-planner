@@ -2,7 +2,6 @@ export const APP_DRAWER_COPY = {
   allTrips: "← All trips",
   appName: "Trip Planner",
   navActivities: "Activities",
-  navAvailability: "Availability",
   navBalances: "Balances",
   navCalendar: "Calendar",
   navCandidatePlaces: "Candidate places",

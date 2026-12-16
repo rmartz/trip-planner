@@ -154,11 +154,6 @@ export function AppDrawerView(props: AppDrawerViewProps) {
             />
             <NavItem
               onNavigate={props.onNavigate}
-              label={APP_DRAWER_COPY.navAvailability}
-              href={`/trips/${props.activeTrip.tripId}/availability`}
-            />
-            <NavItem
-              onNavigate={props.onNavigate}
               label={APP_DRAWER_COPY.navLodging}
               href={`/trips/${props.activeTrip.tripId}/lodging`}
             />

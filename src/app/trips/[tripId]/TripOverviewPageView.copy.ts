@@ -5,7 +5,6 @@ export const TRIP_OVERVIEW_PAGE_COPY = {
     `${String(count)} ${count === 1 ? "gap" : "gaps"}`,
   notFoundText: "Trip not found.",
   sectionActivities: "Activities",
-  sectionAvailability: "Availability",
   sectionBalances: "Balances",
   sectionDestinations: "Destinations",
   sectionExpenses: "Expenses",

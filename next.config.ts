@@ -18,6 +18,18 @@ const nextConfig: NextConfig = {
   // test-user menu as dead code.
   env: { DEBUG_USER_MENU: String(isDebugUserMenuInBuild()) },
   reactCompiler: true,
+  // The trip Availability UI was removed for the MVP; member arrival and
+  // departure dates replace it. A date-poll page (#626) may take the path
+  // later, so this redirect is temporary (not 308).
+  // See docs/systems/trip-availability.md.
+  redirects: () =>
+    Promise.resolve([
+      {
+        source: "/trips/:tripId/availability",
+        destination: "/trips/:tripId",
+        permanent: false,
+      },
+    ]),
 };
 
 export default withSentryConfig(nextConfig, getSentryBuildOptions());

@@ -23,6 +23,9 @@ Cross-cutting subsystems that span several files. Return here from the
 - [Single-Destination Trips and Member Stays](single-destination-trips.md) —
   how each trip gets one stop that the UI resolves automatically, and the
   optional per-member arrival/departure dates behind person-nights.
+- [Trip Availability (Removed for the MVP)](trip-availability.md) — why the
+  Availability UI was removed and redirected for the MVP, the backend kept for
+  the date poll, and why the poll will enter dates differently.
 - [Trip Polls and Activity Votes](trip-polls.md) — the trip-scoped
   Yes/Maybe/No poll, one poll per stop backing activity proposals, and how
   votes are cast, tallied and read.
