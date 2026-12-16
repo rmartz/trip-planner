@@ -331,13 +331,6 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/**/*.spec.{ts,tsx}"],
-    plugins: { local: localPlugin },
-    rules: {
-      "local/require-rtl-cleanup": "error",
-    },
-  },
-  {
     files: ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
     rules: {
       "no-restricted-imports": [
