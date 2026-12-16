@@ -57,15 +57,15 @@ function TripCard({ trip, faded = false }: TripCardProps) {
 }
 
 const QUICK_ACCESS_ITEMS = [
-  { label: TRIP_DASHBOARD_COPY.quickAccessTrips, href: "/trips" },
+  { href: "/trips", label: TRIP_DASHBOARD_COPY.quickAccessTrips },
   {
-    label: TRIP_DASHBOARD_COPY.quickAccessDestinations,
     href: "/destinations",
+    label: TRIP_DASHBOARD_COPY.quickAccessDestinations,
   },
-  { label: TRIP_DASHBOARD_COPY.quickAccessCalendar, href: "/calendar" },
+  { href: "/calendar", label: TRIP_DASHBOARD_COPY.quickAccessCalendar },
   {
-    label: TRIP_DASHBOARD_COPY.quickAccessNotifications,
     href: "/notifications",
+    label: TRIP_DASHBOARD_COPY.quickAccessNotifications,
   },
 ] as const;
 

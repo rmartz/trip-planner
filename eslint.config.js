@@ -318,6 +318,7 @@ export default tseslint.config(
     files: ["eslint-rules/**/*.ts", "src/**/*.{ts,tsx}", "scripts/**/*.ts"],
     plugins: { local: localPlugin },
     rules: {
+      "local/alphabetical-members": "error",
       "local/component-props-interface": "error",
       "local/no-immediate-return": "error",
     },
