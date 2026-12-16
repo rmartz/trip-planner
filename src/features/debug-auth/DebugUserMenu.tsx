@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthContext } from "@/components/auth/AuthProvider";
 import { TEST_PROFILES } from "@/lib/debug-auth/test-profiles";
 import { DebugUserMenuView } from "./DebugUserMenuView";
-import { reloadAsNewUser, signInAsTestUser } from "./switch-user";
+import {
+  followSessionUser,
+  isSwitchPending,
+  reloadAsNewUser,
+  signInAsTestUser,
+} from "./switch-user";
+import { useSessionSync } from "./use-session-sync";
 
 const SWITCH_CHANNEL = "debug-user-switch";
 
@@ -32,14 +38,39 @@ export function DebugUserMenu() {
     };
   }, []);
 
+  // Posting from the listening channel skips this tab, which reloads itself.
+  const announceSwitch = useCallback((uid: string) => {
+    channelRef.current?.postMessage(uid);
+    reloadAsNewUser();
+  }, []);
+
+  const switchTo = useCallback(
+    async (uid: string) => {
+      await signInAsTestUser(uid);
+      announceSwitch(uid);
+    },
+    [announceSwitch],
+  );
+
+  // Another browser context on this host can switch the shared session. The
+  // tab follows it without writing it, so a newer pick elsewhere stands.
+  const followTo = useCallback(
+    async (uid: string) => {
+      await followSessionUser(uid);
+      announceSwitch(uid);
+    },
+    [announceSwitch],
+  );
+  useSessionSync(!loading, followTo);
+
   async function handleSelect(uid: string) {
+    // A switch already under way (a pick, or following the session) reloads
+    // the tab; a second one would race it for the session.
+    if (isSwitchPending()) return;
     setError(undefined);
     setPendingUid(uid);
     try {
-      await signInAsTestUser(uid);
-      // Posting from the listening channel skips this tab, which reloads itself.
-      channelRef.current?.postMessage(uid);
-      reloadAsNewUser();
+      await switchTo(uid);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setPendingUid(undefined);

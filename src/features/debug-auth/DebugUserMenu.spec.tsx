@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -14,10 +15,17 @@ vi.mock("@/components/auth/AuthProvider", () => ({
   useAuthContext: () => ({ user: alex, loading: false }),
 }));
 vi.mock("./switch-user");
+vi.mock("./use-session-sync", () => ({ useSessionSync: vi.fn() }));
 
 import { DebugUserMenu } from "./DebugUserMenu";
 import { DEBUG_USER_MENU_COPY } from "./DebugUserMenuView.copy";
-import { reloadAsNewUser, signInAsTestUser } from "./switch-user";
+import {
+  followSessionUser,
+  isSwitchPending,
+  reloadAsNewUser,
+  signInAsTestUser,
+} from "./switch-user";
+import { useSessionSync } from "./use-session-sync";
 
 const channel: {
   close: () => void;
@@ -67,6 +75,17 @@ describe("DebugUserMenu after a switch", () => {
   });
 });
 
+describe("DebugUserMenu while a switch is under way", () => {
+  it("ignores another pick", async () => {
+    vi.mocked(isSwitchPending).mockReturnValueOnce(true);
+    await switchToJordan();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(signInAsTestUser).not.toHaveBeenCalled();
+  });
+});
+
 describe("DebugUserMenu after a failed switch", () => {
   beforeEach(() => {
     vi.mocked(signInAsTestUser).mockRejectedValueOnce(new Error("boom"));
@@ -103,5 +122,36 @@ describe("DebugUserMenu drops the previous user's pages", () => {
     window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted }));
     expect(reload).toHaveBeenCalledTimes(times);
     reload.mockRestore();
+  });
+});
+
+describe("DebugUserMenu keeps the tab on the session's user", () => {
+  it("starts the session check once auth has resolved", () => {
+    render(<DebugUserMenu />);
+    expect(vi.mocked(useSessionSync)).toHaveBeenLastCalledWith(
+      true,
+      expect.any(Function),
+    );
+  });
+
+  it("follows the session by moving only the client sign-in", async () => {
+    render(<DebugUserMenu />);
+    const followTo = vi.mocked(useSessionSync).mock.lastCall?.[1];
+    await followTo?.(jordan.uid);
+    expect(followSessionUser).toHaveBeenCalledWith(jordan.uid);
+  });
+
+  it("does not write the session when it follows", async () => {
+    render(<DebugUserMenu />);
+    const followTo = vi.mocked(useSessionSync).mock.lastCall?.[1];
+    await followTo?.(jordan.uid);
+    expect(signInAsTestUser).not.toHaveBeenCalled();
+  });
+
+  it("reloads the tab after following", async () => {
+    render(<DebugUserMenu />);
+    const followTo = vi.mocked(useSessionSync).mock.lastCall?.[1];
+    await followTo?.(jordan.uid);
+    expect(reloadAsNewUser).toHaveBeenCalledOnce();
   });
 });

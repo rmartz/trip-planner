@@ -64,11 +64,7 @@ describe("AuthProvider — Sentry user context: clears context on logout", () =>
 
 describe("AuthProvider — query cache: clears on sign-out", () => {
   it("calls queryClient.clear() when user signs out", () => {
-    const mockClear = vi.fn();
-    vi.mocked(useQueryClient).mockReturnValue({
-      clear: mockClear,
-    } as unknown as ReturnType<typeof useQueryClient>);
-
+    const mockClear = mockQueryClear();
     const { triggerAuth } = setupAuthCallback();
     triggerAuth(null);
 
@@ -76,14 +72,36 @@ describe("AuthProvider — query cache: clears on sign-out", () => {
   });
 
   it("does not call queryClient.clear() when user signs in", () => {
-    const mockClear = vi.fn();
-    vi.mocked(useQueryClient).mockReturnValue({
-      clear: mockClear,
-    } as unknown as ReturnType<typeof useQueryClient>);
-
+    const mockClear = mockQueryClear();
     const { triggerAuth } = setupAuthCallback();
     triggerAuth(makeUser("uid-xyz"));
 
+    expect(mockClear).not.toHaveBeenCalled();
+  });
+});
+
+function mockQueryClear(): Mock {
+  const mockClear = vi.fn();
+  vi.mocked(useQueryClient).mockReturnValue({
+    clear: mockClear,
+  } as unknown as ReturnType<typeof useQueryClient>);
+  return mockClear;
+}
+
+describe("AuthProvider — query cache: clears when the user changes", () => {
+  it("calls queryClient.clear() when another user replaces the signed-in one", () => {
+    const mockClear = mockQueryClear();
+    const { triggerAuth } = setupAuthCallback();
+    triggerAuth(makeUser("synthetic:alex"));
+    triggerAuth(makeUser("synthetic:morgan"));
+    expect(mockClear).toHaveBeenCalledOnce();
+  });
+
+  it("does not call queryClient.clear() when the same user is reported again", () => {
+    const mockClear = mockQueryClear();
+    const { triggerAuth } = setupAuthCallback();
+    triggerAuth(makeUser("synthetic:alex"));
+    triggerAuth(makeUser("synthetic:alex"));
     expect(mockClear).not.toHaveBeenCalled();
   });
 });

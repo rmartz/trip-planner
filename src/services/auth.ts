@@ -51,13 +51,32 @@ export async function signOut() {
   return firebaseSignOut(getClientAuth());
 }
 
-export async function createSession(idToken: string) {
+// The session a sign-in flow is creating right now, so a session check can
+// wait for it instead of racing it.
+let pendingSession: Promise<void> | undefined;
+
+async function postSession(idToken: string): Promise<void> {
   const response = await fetch("/api/auth/session", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ idToken }),
   });
   if (!response.ok) throw new Error("Failed to create session");
+}
+
+export async function createSession(idToken: string) {
+  const session = postSession(idToken);
+  pendingSession = session;
+  try {
+    await session;
+  } finally {
+    if (pendingSession === session) pendingSession = undefined;
+  }
+}
+
+/** Settles once any session a sign-in flow is creating has been created. */
+export async function waitForPendingSession(): Promise<void> {
+  await pendingSession?.catch(() => undefined);
 }
 
 export async function deleteSession() {

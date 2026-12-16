@@ -37,11 +37,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     let callId = 0;
+    let lastUid: string | undefined;
 
     const handleAuthChange = async (
       firebaseUser: User | null,
       currentId: number,
     ) => {
+      // Query keys aren't scoped by user, so cached data belongs to whoever
+      // was signed in when it loaded.
+      const uid = firebaseUser?.uid;
+      if (lastUid !== undefined && uid !== undefined && uid !== lastUid) {
+        queryClient.clear();
+      }
+      lastUid = uid;
       setUser(firebaseUser);
       Sentry.setUser(firebaseUser !== null ? { id: firebaseUser.uid } : null);
       if (firebaseUser !== null) {

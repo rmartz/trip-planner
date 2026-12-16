@@ -51,9 +51,32 @@ two signed in at once:
 
 Give each dev server its own host name too. Two servers on different `localhost`
 ports share the session cookie, which the server goes by, but not the Firebase
-sign-in, which the menu shows. Switching on one port would leave the other saying
-"Viewing as Alex" while its requests run as Jordan. If the two ever disagree, pick
-a user from the menu again: that sets both.
+sign-in, which the menu shows. Switching on one port leaves the other saying
+"Viewing as Alex" while the session belongs to Jordan. Another browser context on
+the same host (a second browser pane, a test runner) can do the same.
+
+The menu corrects this itself. `useSessionSync` asks `GET /api/auth/session`
+whose session it is when auth resolves, on every route change, and whenever the
+window regains focus or the tab is shown. If the session belongs to another test
+user, the tab follows it: it signs its own client in as that user and reloads.
+Following never writes the session, so the last user picked anywhere on the host
+wins, as it already does between tabs of one browser. That includes signing
+out: once the session has ended, the tab signs its client out too, so a sign-out
+anywhere on the host sticks. A uid that isn't a test user can't be followed, so
+the tab signs its client out and leaves that session alone; a tab that is
+already signed out stays as it is. The menu then shows no one while the API
+still answers as that session's user, until a test user is picked or that
+session signs out. A session that couldn't be checked
+(`GET /api/auth/session` answers 503) changes nothing. The check skips the sign-in, sign-up and password-reset pages, whose flows create
+the session themselves, and waits for a switch or sign-in still in progress. The
+menu ignores a pick while a switch is under way, and a follow that fails
+reloads the tab. A `session-sync-reloaded` flag in `sessionStorage` lets it
+switch only once in a row. The check lives in the menu, so builds without the
+menu don't run it.
+
+Going back and forth between two contexts on one host therefore switches the
+tab you return to over to whoever was picked last. Separate host names remain
+the way to keep two users side by side.
 
 ## How a switch works
 
@@ -80,6 +103,9 @@ otherwise a signed-out call would be redirected to `/sign-in`.
 - **Gates** — [`src/lib/debug-auth/gate.ts`](../../src/lib/debug-auth/gate.ts).
 - **Endpoint** — `src/app/api/debug/impersonate/route.ts`.
 - **Menu** — `src/features/debug-auth/`, mounted once in `src/app/layout.tsx`.
+- **Session sync** — `src/features/debug-auth/use-session-sync.ts`, run by the
+  menu, with the session check in
+  [`src/lib/auth/session-cookie.ts`](../../src/lib/auth/session-cookie.ts).
 
 ## Defense in depth
 
