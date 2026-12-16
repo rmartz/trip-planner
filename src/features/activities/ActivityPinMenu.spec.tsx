@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { TimeOfDaySlot } from "@/lib/types/activity";
 import { ActivityPinMenu } from "./ActivityPinMenu";
 import { ACTIVITY_PIN_MENU_COPY } from "./ActivityPinMenu.copy";
@@ -102,6 +102,25 @@ describe("ActivityPinMenu", () => {
       }),
     );
     expect(onChange).toHaveBeenCalledWith({ pinned: false });
+  });
+
+  it("closes once a choice is made", async () => {
+    render(
+      <ActivityPinMenu
+        activityName="Kayak tour"
+        pin={{ pinned: false }}
+        onChange={vi.fn()}
+      />,
+    );
+    openMenu();
+    fireEvent.click(
+      await screen.findByRole("menuitemradio", {
+        name: ACTIVITY_PIN_MENU_COPY.anyTimeOption,
+      }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole("menuitemradio")).toBeNull();
+    });
   });
 
   it("disables the trigger while a pin is saving", () => {

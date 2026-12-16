@@ -10,6 +10,8 @@ timestamp: 2026-06-18
 - **2026-12-15** — Added the [Activity Pins and Schedule](systems/activity-schedule.md)
   System page (#681). [Trip Polls and Activity Votes](systems/trip-polls.md) now
   covers the proposer's own Yes vote on a new proposal (#735).
+  [Local Firebase Emulators](systems/local-emulators.md) has browser automation
+  tips for switching users.
 - **2026-12-15** — PR previews are now opt-in: the preview caller deploys only
   PRs labelled `preview`, whatever their title type.
   [Debug Auth](systems/debug-auth.md) notes it.

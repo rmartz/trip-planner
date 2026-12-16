@@ -58,24 +58,32 @@ export function ActivityPinMenu({
         <PinIcon aria-hidden />
         {COPY.pinTrigger}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      {/* Explicit colors until the theme defines --popover (#696). */}
+      <DropdownMenuContent
+        align="end"
+        className="w-auto min-w-48 bg-white dark:bg-zinc-900"
+      >
         <DropdownMenuRadioGroup
           value={pinToValue(pin)}
           onValueChange={(value: string) => {
             onChange(valueToPin(value));
           }}
         >
-          <DropdownMenuRadioItem value={UNPINNED_VALUE}>
+          <DropdownMenuRadioItem value={UNPINNED_VALUE} closeOnClick={true}>
             {COPY.unpinnedOption}
           </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value={ANY_TIME_VALUE}>
+          <DropdownMenuRadioItem value={ANY_TIME_VALUE} closeOnClick={true}>
             {COPY.anyTimeOption}
           </DropdownMenuRadioItem>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuLabel>{COPY.slotGroupLabel}</DropdownMenuLabel>
             {TIME_OF_DAY_SLOTS_IN_DAY_ORDER.map((slot) => (
-              <DropdownMenuRadioItem key={slot} value={slot}>
+              <DropdownMenuRadioItem
+                key={slot}
+                value={slot}
+                closeOnClick={true}
+              >
                 {COPY.slotOption(slot)}
               </DropdownMenuRadioItem>
             ))}
