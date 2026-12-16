@@ -6,7 +6,6 @@ import {
   writeNotificationsForLegDeletion,
 } from "@/services/legs";
 import { PlannerOnlyError } from "@/services/errors";
-import { recomputeTransportGapCount } from "@/services/trips";
 import { X_USER_ID_HEADER } from "@/lib/constants";
 
 interface RouteContext {
@@ -72,12 +71,6 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     );
   }
 
-  try {
-    await recomputeTransportGapCount(tripId);
-  } catch {
-    // best-effort aggregate update; do not surface recompute failures to the caller
-  }
-
   return NextResponse.json({ success: true });
 }
 
@@ -112,12 +105,6 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
       { error: "Internal Server Error" },
       { status: 500 },
     );
-  }
-
-  try {
-    await recomputeTransportGapCount(tripId);
-  } catch {
-    // best-effort aggregate update; do not surface recompute failures to the caller
   }
 
   return NextResponse.json({ success: true });

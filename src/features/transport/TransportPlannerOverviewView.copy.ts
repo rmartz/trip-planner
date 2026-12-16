@@ -1,22 +1,27 @@
+import type { TransportDirection } from "@/lib/types/transportation";
+
 export const TRANSPORT_PLANNER_OVERVIEW_COPY = {
   demandCardTitle: "Demand",
   demandDriving: "Driving",
+  demandHaveOwn: "Own way",
   demandNeedRide: "Need ride",
   demandNoReply: "No reply",
-  demandSkipLeg: "Skip leg",
-  driversLabel: (count: number) =>
-    `${String(count)} ${count === 1 ? "driver" : "drivers"}`,
-  emptyLegsMessage: "No travel legs yet.",
+  demandRiding: "Riding along",
+  directionHeadings: {
+    home: "Heading home",
+    there: "Getting there",
+  } satisfies Record<TransportDirection, string>,
+  driverLine: (driverName: string, routeName: string) =>
+    routeName === "" ? driverName : `${driverName} · ${routeName}`,
   gapPill: (gap: number) => `${String(gap)} short`,
   heading: "Transportation",
-  headingSubtext: "Per-leg supply and demand breakdown",
-  inviteOnlyLabel: "invite-only",
-  inviteOnlyVisibility: (count: number) => `invite-only (${String(count)})`,
-  nonAccountMembersTitle: "Non-account members",
+  headingSubtext: "Rides there and home: who needs one and who has seats",
+  noDriversText: "No one is offering seats yet.",
+  nonAccountMembersTitle: "Non-account members making their own way",
+  offeredLabel: (count: number) => `offered to ${String(count)}`,
   okPill: "Covered",
-  publicVisibility: "public",
-  seatsLabel: (count: number) =>
-    `${String(count)} ${count === 1 ? "seat" : "seats"}`,
+  seatsLeftLabel: (left: number, total: number) =>
+    `${String(left)} of ${String(total)} seats free`,
   sortedOwnTransportLabel: "Sorted own transportation",
-  supplyCardTitle: "Supply",
+  supplyCardTitle: "Seats",
 } as const;

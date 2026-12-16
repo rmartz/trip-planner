@@ -79,6 +79,10 @@ export function buildTripDocs(now: Date, tripStart: Date): SeedDoc[] {
         createdBy: SEED_USERS.alex.uid,
         memberUids,
         inviteToken: "seed-invite-token",
+        // Stored gaps for the seeded lodging and transport (the services keep
+        // these current on every write); the seed spec checks they match.
+        gapCount: 0,
+        transportGapCount: 1,
       }),
     },
     ...SEED_USER_LIST.map((user, index) => ({
