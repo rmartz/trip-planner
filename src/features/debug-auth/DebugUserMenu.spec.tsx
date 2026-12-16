@@ -20,6 +20,7 @@ vi.mock("./use-session-sync", () => ({ useSessionSync: vi.fn() }));
 import { DebugUserMenu } from "./DebugUserMenu";
 import { DEBUG_USER_MENU_COPY } from "./DebugUserMenuView.copy";
 import {
+  followSessionUser,
   isSwitchPending,
   reloadAsNewUser,
   signInAsTestUser,
@@ -133,10 +134,24 @@ describe("DebugUserMenu keeps the tab on the session's user", () => {
     );
   });
 
-  it("follows the session with the same switch the menu makes", async () => {
+  it("follows the session by moving only the client sign-in", async () => {
     render(<DebugUserMenu />);
-    const switchTo = vi.mocked(useSessionSync).mock.lastCall?.[1];
-    await switchTo?.(jordan.uid);
-    expect(signInAsTestUser).toHaveBeenCalledWith(jordan.uid);
+    const followTo = vi.mocked(useSessionSync).mock.lastCall?.[1];
+    await followTo?.(jordan.uid);
+    expect(followSessionUser).toHaveBeenCalledWith(jordan.uid);
+  });
+
+  it("does not write the session when it follows", async () => {
+    render(<DebugUserMenu />);
+    const followTo = vi.mocked(useSessionSync).mock.lastCall?.[1];
+    await followTo?.(jordan.uid);
+    expect(signInAsTestUser).not.toHaveBeenCalled();
+  });
+
+  it("reloads the tab after following", async () => {
+    render(<DebugUserMenu />);
+    const followTo = vi.mocked(useSessionSync).mock.lastCall?.[1];
+    await followTo?.(jordan.uid);
+    expect(reloadAsNewUser).toHaveBeenCalledOnce();
   });
 });

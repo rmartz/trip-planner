@@ -19,19 +19,19 @@ vi.mock("@/services/auth", () => ({
 }));
 vi.mock("./switch-user", () => ({
   isSwitchPending: vi.fn().mockReturnValue(false),
-  signOutCompletely: vi.fn(),
+  signOutClient: vi.fn(),
   waitForPendingSwitch: vi.fn().mockResolvedValue(undefined),
 }));
 
 import { usePathname } from "next/navigation";
 import { getClientAuth } from "@/lib/firebase/client";
 import { getSessionUid } from "@/services/auth";
-import { isSwitchPending, signOutCompletely } from "./switch-user";
+import { isSwitchPending, signOutClient } from "./switch-user";
 import { SESSION_SYNC_RELOAD_KEY, useSessionSync } from "./use-session-sync";
 
 const { alex, morgan } = TEST_CAST;
 
-let switchTo: Mock<(uid: string) => Promise<void>>;
+let followTo: Mock<(uid: string) => Promise<void>>;
 let reload: Mock;
 
 function setPathname(pathname: string) {
@@ -54,12 +54,12 @@ async function flushChecks() {
 
 function renderSync(authResolved = true) {
   return renderHook(() => {
-    useSessionSync(authResolved, switchTo);
+    useSessionSync(authResolved, followTo);
   });
 }
 
 beforeEach(() => {
-  switchTo = vi.fn().mockResolvedValue(undefined);
+  followTo = vi.fn().mockResolvedValue(undefined);
   reload = vi.fn();
   vi.stubGlobal("location", { reload });
   setPathname("/notifications");
@@ -95,9 +95,8 @@ describe("useSessionSync: when it checks", () => {
     });
     setPathname("/trips");
     rerender();
-    await waitFor(() => {
-      expect(vi.mocked(getSessionUid)).toHaveBeenCalledTimes(2);
-    });
+    await flushChecks();
+    expect(vi.mocked(getSessionUid)).toHaveBeenCalledTimes(2);
   });
 
   it("checks again when the window regains focus", async () => {
@@ -106,9 +105,8 @@ describe("useSessionSync: when it checks", () => {
       expect(vi.mocked(getSessionUid)).toHaveBeenCalledOnce();
     });
     window.dispatchEvent(new Event("focus"));
-    await waitFor(() => {
-      expect(vi.mocked(getSessionUid)).toHaveBeenCalledTimes(2);
-    });
+    await flushChecks();
+    expect(vi.mocked(getSessionUid)).toHaveBeenCalledTimes(2);
   });
 
   it("checks again when the tab is shown", async () => {
@@ -117,9 +115,8 @@ describe("useSessionSync: when it checks", () => {
       expect(vi.mocked(getSessionUid)).toHaveBeenCalledOnce();
     });
     document.dispatchEvent(new Event("visibilitychange"));
-    await waitFor(() => {
-      expect(vi.mocked(getSessionUid)).toHaveBeenCalledTimes(2);
-    });
+    await flushChecks();
+    expect(vi.mocked(getSessionUid)).toHaveBeenCalledTimes(2);
   });
 
   it("runs one check when focus and visibility fire together", async () => {
@@ -129,9 +126,8 @@ describe("useSessionSync: when it checks", () => {
     });
     window.dispatchEvent(new Event("focus"));
     document.dispatchEvent(new Event("visibilitychange"));
-    await waitFor(() => {
-      expect(vi.mocked(getSessionUid)).toHaveBeenCalledTimes(2);
-    });
+    await flushChecks();
+    expect(vi.mocked(getSessionUid)).toHaveBeenCalledTimes(2);
   });
 
   it.each(["/sign-in", "/sign-up", "/forgot-password"])(
@@ -151,14 +147,14 @@ describe("useSessionSync: when the session and the tab disagree", () => {
     await waitFor(() => {
       expect(vi.mocked(getSessionUid)).toHaveBeenCalled();
     });
-    expect(switchTo).not.toHaveBeenCalled();
+    expect(followTo).not.toHaveBeenCalled();
   });
 
   it("switches the tab to the session's user", async () => {
     vi.mocked(getSessionUid).mockResolvedValue(morgan.uid);
     renderSync();
     await waitFor(() => {
-      expect(switchTo).toHaveBeenCalledWith(morgan.uid);
+      expect(followTo).toHaveBeenCalledWith(morgan.uid);
     });
   });
 
@@ -167,7 +163,7 @@ describe("useSessionSync: when the session and the tab disagree", () => {
     vi.mocked(getSessionUid).mockResolvedValue(morgan.uid);
     renderSync();
     await waitFor(() => {
-      expect(switchTo).toHaveBeenCalledWith(morgan.uid);
+      expect(followTo).toHaveBeenCalledWith(morgan.uid);
     });
   });
 
@@ -175,7 +171,7 @@ describe("useSessionSync: when the session and the tab disagree", () => {
     vi.mocked(getSessionUid).mockResolvedValue(undefined);
     renderSync();
     await waitFor(() => {
-      expect(vi.mocked(signOutCompletely)).toHaveBeenCalledOnce();
+      expect(vi.mocked(signOutClient)).toHaveBeenCalledOnce();
     });
   });
 
@@ -183,9 +179,9 @@ describe("useSessionSync: when the session and the tab disagree", () => {
     vi.mocked(getSessionUid).mockResolvedValue(undefined);
     renderSync();
     await waitFor(() => {
-      expect(vi.mocked(signOutCompletely)).toHaveBeenCalled();
+      expect(vi.mocked(signOutClient)).toHaveBeenCalled();
     });
-    expect(switchTo).not.toHaveBeenCalled();
+    expect(followTo).not.toHaveBeenCalled();
   });
 
   it("does not switch when the session can't be checked", async () => {
@@ -195,7 +191,7 @@ describe("useSessionSync: when the session and the tab disagree", () => {
     await waitFor(() => {
       expect(vi.mocked(console.error)).toHaveBeenCalled();
     });
-    expect(switchTo).not.toHaveBeenCalled();
+    expect(followTo).not.toHaveBeenCalled();
   });
 
   it("does not sign out when the session can't be checked", async () => {
@@ -205,14 +201,14 @@ describe("useSessionSync: when the session and the tab disagree", () => {
     await waitFor(() => {
       expect(vi.mocked(console.error)).toHaveBeenCalled();
     });
-    expect(vi.mocked(signOutCompletely)).not.toHaveBeenCalled();
+    expect(vi.mocked(signOutClient)).not.toHaveBeenCalled();
   });
 
   it("signs out when the session's user isn't a test user", async () => {
     vi.mocked(getSessionUid).mockResolvedValue("real-user-uid");
     renderSync();
     await waitFor(() => {
-      expect(vi.mocked(signOutCompletely)).toHaveBeenCalledOnce();
+      expect(vi.mocked(signOutClient)).toHaveBeenCalledOnce();
     });
   });
 
@@ -234,7 +230,7 @@ describe("useSessionSync: when the session and the tab disagree", () => {
 
   it("reloads when following the session fails", async () => {
     vi.mocked(getSessionUid).mockResolvedValue(morgan.uid);
-    switchTo.mockRejectedValue(new Error("boom"));
+    followTo.mockRejectedValue(new Error("boom"));
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     renderSync();
     await waitFor(() => {
@@ -263,20 +259,29 @@ describe("useSessionSync: right after its own switch", () => {
     await waitFor(() => {
       expect(vi.mocked(console.error)).toHaveBeenCalled();
     });
-    expect(switchTo).not.toHaveBeenCalled();
+    expect(followTo).not.toHaveBeenCalled();
   });
 
   it("does not switch again under Strict Mode's double effects", async () => {
     renderHook(
       () => {
-        useSessionSync(true, switchTo);
+        useSessionSync(true, followTo);
       },
       { wrapper: StrictMode },
     );
     await waitFor(() => {
       expect(vi.mocked(console.error)).toHaveBeenCalled();
     });
-    expect(switchTo).not.toHaveBeenCalled();
+    expect(followTo).not.toHaveBeenCalled();
+  });
+
+  it("keeps the mark through a check that was cut short", async () => {
+    vi.mocked(isSwitchPending).mockReturnValueOnce(true);
+    renderSync();
+    await flushChecks();
+    window.dispatchEvent(new Event("focus"));
+    await flushChecks();
+    expect(followTo).not.toHaveBeenCalled();
   });
 
   it("drops the mark on load even when no check runs", () => {
@@ -292,7 +297,7 @@ describe("useSessionSync: right after its own switch", () => {
     setPathname("/trips");
     rerender();
     await waitFor(() => {
-      expect(switchTo).toHaveBeenCalledWith(morgan.uid);
+      expect(followTo).toHaveBeenCalledWith(morgan.uid);
     });
   });
 });
@@ -305,7 +310,7 @@ describe("useSessionSync: when a switch overlaps the check", () => {
     });
     renderSync();
     await flushChecks();
-    expect(switchTo).not.toHaveBeenCalled();
+    expect(followTo).not.toHaveBeenCalled();
   });
 
   it("does not act on a session read before the tab's user changed", async () => {
@@ -315,6 +320,6 @@ describe("useSessionSync: when a switch overlaps the check", () => {
     });
     renderSync();
     await flushChecks();
-    expect(switchTo).not.toHaveBeenCalled();
+    expect(followTo).not.toHaveBeenCalled();
   });
 });

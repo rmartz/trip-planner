@@ -5,6 +5,7 @@ import { useAuthContext } from "@/components/auth/AuthProvider";
 import { TEST_PROFILES } from "@/lib/debug-auth/test-profiles";
 import { DebugUserMenuView } from "./DebugUserMenuView";
 import {
+  followSessionUser,
   isSwitchPending,
   reloadAsNewUser,
   signInAsTestUser,
@@ -37,15 +38,30 @@ export function DebugUserMenu() {
     };
   }, []);
 
-  const switchTo = useCallback(async (uid: string) => {
-    await signInAsTestUser(uid);
-    // Posting from the listening channel skips this tab, which reloads itself.
+  // Posting from the listening channel skips this tab, which reloads itself.
+  const announceSwitch = useCallback((uid: string) => {
     channelRef.current?.postMessage(uid);
     reloadAsNewUser();
   }, []);
 
-  // Another browser context on this host can switch the shared session.
-  useSessionSync(!loading, switchTo);
+  const switchTo = useCallback(
+    async (uid: string) => {
+      await signInAsTestUser(uid);
+      announceSwitch(uid);
+    },
+    [announceSwitch],
+  );
+
+  // Another browser context on this host can switch the shared session. The
+  // tab follows it without writing it, so a newer pick elsewhere stands.
+  const followTo = useCallback(
+    async (uid: string) => {
+      await followSessionUser(uid);
+      announceSwitch(uid);
+    },
+    [announceSwitch],
+  );
+  useSessionSync(!loading, followTo);
 
   async function handleSelect(uid: string) {
     // A switch already under way (a pick, or following the session) reloads

@@ -1,6 +1,7 @@
 import {
   signOut as firebaseSignOut,
   signInWithCustomToken,
+  type User,
 } from "firebase/auth";
 import { getClientAuth } from "@/lib/firebase/client";
 import { getNextPath } from "@/lib/next-path";
@@ -17,7 +18,27 @@ let pendingSwitch: Promise<void> | undefined;
  * completely so the browser isn't left as two users at once.
  */
 export async function signInAsTestUser(uid: string): Promise<void> {
-  const switching = switchSignIn(uid);
+  await trackSwitch(switchSignIn(uid));
+}
+
+/**
+ * Moves only this tab's client sign-in to the session's test user. The session
+ * cookie already belongs to that user and is shared by the whole host, so
+ * following it never writes it: a newer pick elsewhere is left alone.
+ */
+export async function followSessionUser(uid: string): Promise<void> {
+  await trackSwitch(followClient(uid));
+}
+
+/**
+ * Ends only this tab's client sign-in. The session cookie is the host's, so a
+ * tab that can't follow it leaves it for whoever holds it.
+ */
+export async function signOutClient(): Promise<void> {
+  await firebaseSignOut(getClientAuth());
+}
+
+async function trackSwitch(switching: Promise<void>): Promise<void> {
   pendingSwitch = switching;
   try {
     await switching;
@@ -37,6 +58,20 @@ export async function waitForPendingSwitch(): Promise<void> {
 }
 
 async function switchSignIn(uid: string): Promise<void> {
+  const user = await signInClient(uid);
+  try {
+    await createSession(await user.getIdToken());
+  } catch (err) {
+    await signOutCompletely();
+    throw err;
+  }
+}
+
+async function followClient(uid: string): Promise<void> {
+  await signInClient(uid);
+}
+
+async function signInClient(uid: string): Promise<User> {
   const response = await fetch("/api/debug/impersonate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -47,16 +82,11 @@ async function switchSignIn(uid: string): Promise<void> {
   }
   const { customToken } = (await response.json()) as { customToken: string };
   const { user } = await signInWithCustomToken(getClientAuth(), customToken);
-  try {
-    await createSession(await user.getIdToken());
-  } catch (err) {
-    await signOutCompletely();
-    throw err;
-  }
+  return user;
 }
 
 /** Ends both the session cookie and the client's Firebase sign-in. */
-export async function signOutCompletely(): Promise<void> {
+async function signOutCompletely(): Promise<void> {
   await Promise.allSettled([deleteSession(), firebaseSignOut(getClientAuth())]);
 }
 

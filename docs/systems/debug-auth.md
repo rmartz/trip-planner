@@ -58,18 +58,19 @@ the same host (a second browser pane, a test runner) can do the same.
 The menu corrects this itself. `useSessionSync` asks `GET /api/auth/session`
 whose session it is when auth resolves, on every route change, and whenever the
 window regains focus or the tab is shown. If the session belongs to another test
-user, the tab follows it: it switches to that user the same way the menu does
-and reloads. The last user picked anywhere on the host wins, as it already does
-between tabs of one browser. That includes signing out: once the session has
-ended, the tab signs out too, so a sign-out anywhere on the host sticks. A uid
-that isn't a test user can't be followed, so then it signs out as well, and a
-session that couldn't be checked (`GET /api/auth/session` answers 503) changes
-nothing. It skips the sign-in, sign-up and password-reset pages, whose flows
-create the session themselves, and waits for a switch or sign-in still in
-progress, and the menu ignores a pick while a switch is under way. If a switch
-fails, the tab is left signed out and reloads. A `session-sync-reloaded` flag in
-`sessionStorage` lets it switch only once in a row. The check lives in the menu, so builds without the menu
-don't run it.
+user, the tab follows it: it signs its own client in as that user and reloads.
+Following never writes the session, so the last user picked anywhere on the host
+wins, as it already does between tabs of one browser. That includes signing
+out: once the session has ended, the tab signs its client out too, so a sign-out
+anywhere on the host sticks. A uid that isn't a test user can't be followed, so
+the tab signs its client out and leaves that session alone. A session that
+couldn't be checked (`GET /api/auth/session` answers 503) changes nothing. The
+check skips the sign-in, sign-up and password-reset pages, whose flows create
+the session themselves, and waits for a switch or sign-in still in progress. The
+menu ignores a pick while a switch is under way, and a follow that fails
+reloads the tab. A `session-sync-reloaded` flag in `sessionStorage` lets it
+switch only once in a row. The check lives in the menu, so builds without the
+menu don't run it.
 
 Going back and forth between two contexts on one host therefore switches the
 tab you return to over to whoever was picked last. Separate host names remain

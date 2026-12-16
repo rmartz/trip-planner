@@ -11,9 +11,11 @@ import {
 } from "firebase/auth";
 import { createSession, deleteSession } from "@/services/auth";
 import {
+  followSessionUser,
   isSwitchPending,
   reloadAsNewUser,
   signInAsTestUser,
+  signOutClient,
   waitForPendingSwitch,
 } from "./switch-user";
 
@@ -54,6 +56,51 @@ describe("signInAsTestUser", () => {
     );
     expect(deleteSession).toHaveBeenCalledOnce();
     expect(firebaseSignOut).toHaveBeenCalledOnce();
+  });
+});
+
+describe("followSessionUser", () => {
+  it("signs the client in with the minted token", async () => {
+    await followSessionUser("synthetic:jordan");
+    expect(vi.mocked(signInWithCustomToken).mock.calls[0]?.[1]).toBe(
+      "custom-token",
+    );
+  });
+
+  it("leaves the shared session cookie alone", async () => {
+    await followSessionUser("synthetic:jordan");
+    expect(createSession).not.toHaveBeenCalled();
+  });
+
+  it("is pending until the client sign-in finishes", async () => {
+    let finishSignIn: () => void = () => undefined;
+    vi.mocked(signInWithCustomToken).mockReturnValue(
+      new Promise((resolve) => {
+        finishSignIn = () => {
+          resolve({ user: {} } as unknown as UserCredential);
+        };
+      }),
+    );
+    const following = followSessionUser("synthetic:jordan");
+    await vi.waitFor(() => {
+      expect(signInWithCustomToken).toHaveBeenCalled();
+    });
+    const pendingMidFollow = isSwitchPending();
+    finishSignIn();
+    await following;
+    expect(pendingMidFollow).toBe(true);
+  });
+});
+
+describe("signOutClient", () => {
+  it("signs the client out of Firebase", async () => {
+    await signOutClient();
+    expect(firebaseSignOut).toHaveBeenCalledOnce();
+  });
+
+  it("leaves the shared session cookie alone", async () => {
+    await signOutClient();
+    expect(deleteSession).not.toHaveBeenCalled();
   });
 });
 

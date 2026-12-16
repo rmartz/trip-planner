@@ -8,7 +8,7 @@ import { getClientAuth } from "@/lib/firebase/client";
 import { getSessionUid, waitForPendingSession } from "@/services/auth";
 import {
   isSwitchPending,
-  signOutCompletely,
+  signOutClient,
   waitForPendingSwitch,
 } from "./switch-user";
 
@@ -24,14 +24,15 @@ export const SESSION_SYNC_RELOAD_KEY = "session-sync-reloaded";
  * window regains focus or the tab is shown. On a mismatch the tab follows the
  * session: the last user picked anywhere on the host wins, as it already does
  * between tabs of one browser, and that includes signing out. A uid that isn't
- * a test user can't be followed, so then it signs out too. A session that
+ * a test user can't be followed, so then it signs out too. Following only ever
+ * changes this tab's client sign-in, never the shared session. A session that
  * couldn't be checked changes nothing.
  * It switches at most once in a row, so a session that never settles can't
  * loop.
  */
 export function useSessionSync(
   authResolved: boolean,
-  switchTo: (uid: string) => Promise<void>,
+  followTo: (uid: string) => Promise<void>,
 ) {
   const pathname = usePathname();
   const switchedForSyncRef = useRef(false);
@@ -50,8 +51,6 @@ export function useSessionSync(
     if (!authResolved || isAuthPage(pathname)) return;
 
     const runSync = async () => {
-      const afterSwitch = switchedForSyncRef.current;
-      switchedForSyncRef.current = false;
       let following = false;
       try {
         await Promise.all([waitForPendingSession(), waitForPendingSwitch()]);
@@ -65,6 +64,9 @@ export function useSessionSync(
         ) {
           return;
         }
+        // Spend the once-in-a-row mark only on a check that compared the two.
+        const afterSwitch = switchedForSyncRef.current;
+        switchedForSyncRef.current = false;
         if (sessionUid === clientUid) return;
         if (afterSwitch) {
           console.error("The session still didn't match after a switch.");
@@ -73,14 +75,14 @@ export function useSessionSync(
         sessionStorage.setItem(SESSION_SYNC_RELOAD_KEY, "1");
         following = true;
         if (sessionUid !== undefined && isEligibleTestUid(sessionUid)) {
-          await switchTo(sessionUid);
+          await followTo(sessionUid);
         } else {
-          await signOutCompletely();
+          await signOutClient();
           window.location.reload();
         }
       } catch (error) {
         console.error("Failed to sync the session:", error);
-        // A failed switch signs the tab out; reload so the page matches. The
+        // Reload so the page matches whatever sign-in the failure left. The
         // mark stays set, so the reloaded page won't try to switch again.
         if (following) window.location.reload();
       }
@@ -112,5 +114,5 @@ export function useSessionSync(
       window.removeEventListener("focus", handleFocus);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [authResolved, pathname, switchTo]);
+  }, [authResolved, pathname, followTo]);
 }
