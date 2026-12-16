@@ -7,6 +7,9 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-15** — PR previews are now opt-in: the preview caller deploys only
+  PRs labelled `preview`, whatever their title type.
+  [Debug Auth](systems/debug-auth.md) notes it.
 - **2026-12-15** — Added the
   [apply-lint-suggestions](scripts/apply-lint-suggestions.md) Script page.
 - **2026-12-14** — Noted in
