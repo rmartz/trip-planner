@@ -27,14 +27,21 @@ const HOST = {
   status: LodgingStatus.SecuredCapacity,
 };
 
-/** `uid-gone` has already been removed from the trip's members. */
-function useFakeDb(lodging: Record<string, Record<string, unknown>>) {
+/**
+ * By default `uid-gone` has already left the trip's members, as on the pass
+ * after the removal; `stillMember` keeps them, as on the pass before it.
+ */
+function useFakeDb(
+  lodging: Record<string, Record<string, unknown>>,
+  stillMember = false,
+) {
   const fake = makeLodgingFakeDb({
     lodging,
     members: {
       "uid-guest": { role: TripRole.Guest },
       "uid-host": { role: TripRole.Planner },
       "uid-other": { role: TripRole.Guest },
+      ...(stillMember && { "uid-gone": { role: TripRole.Guest } }),
     },
   });
   vi.mocked(getAdminFirestore).mockReturnValue(
@@ -55,16 +62,28 @@ describe("removeMemberLodging — a member who needed a place leaves", () => {
     expect(lodging.has("uid-gone")).toBe(false);
   });
 
-  it("recomputes the gap", async () => {
+  it("stops counting them in the gap while they're still on the trip", async () => {
+    const updatedAt = fakeFieldValue.serverTimestamp();
+    const { tripRef, tripUpdates } = useFakeDb(
+      {
+        "uid-gone": { status: LodgingStatus.NeedLodging, updatedAt },
+        "uid-other": { status: LodgingStatus.NeedLodging, updatedAt },
+      },
+      true,
+    );
+    await removeMemberLodging(tripRef, "uid-gone");
+    expect(tripUpdates).toEqual([{ gapCount: 1 }]);
+  });
+
+  it("leaves the gap alone when they had no lodging to clear", async () => {
     const { tripRef, tripUpdates } = useFakeDb({
-      "uid-gone": { status: LodgingStatus.NeedLodging },
       "uid-other": {
-        status: LodgingStatus.SecuredPrivate,
+        status: LodgingStatus.NeedLodging,
         updatedAt: fakeFieldValue.serverTimestamp(),
       },
     });
     await removeMemberLodging(tripRef, "uid-gone");
-    expect(tripUpdates).toEqual([{ gapCount: 0 }]);
+    expect(tripUpdates).toEqual([]);
   });
 });
 
@@ -96,6 +115,20 @@ describe("removeMemberLodging — a host leaves", () => {
     });
     await removeMemberLodging(tripRef, "uid-gone");
     expect(lodging.has("uid-gone")).toBe(false);
+  });
+
+  it("stops counting their beds while they're still on the trip", async () => {
+    const updatedAt = fakeFieldValue.serverTimestamp();
+    const { tripRef, tripUpdates } = useFakeDb(
+      {
+        "uid-gone": { ...GONE_HOST, updatedAt },
+        "uid-guest": { ...SHARING_WITH_GONE, updatedAt },
+        "uid-other": { status: LodgingStatus.NeedLodging, updatedAt },
+      },
+      true,
+    );
+    await removeMemberLodging(tripRef, "uid-gone");
+    expect(tripUpdates).toEqual([{ gapCount: 2 }]);
   });
 
   it("counts their guests in the gap again", async () => {

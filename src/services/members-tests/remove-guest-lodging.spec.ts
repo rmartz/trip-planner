@@ -10,6 +10,7 @@ import { getAdminFirestore } from "@/lib/firebase/admin";
 import { removeMemberLodging } from "../lodging-membership";
 import { removeMemberAndSyncUids } from "../member-uids";
 import { removeGuest } from "../members";
+import { removeMemberTransport } from "../transport-membership";
 
 const ROLES: Record<string, TripRole> = {
   "guest-uid": TripRole.Guest,
@@ -78,5 +79,27 @@ describe("removeGuest — lodging", () => {
       removeGuest("planner-uid", "trip-1", "guest-uid"),
     ).rejects.toThrow("transaction failed");
     expect(removeMemberAndSyncUids).not.toHaveBeenCalled();
+  });
+
+  it("still succeeds when the cleanup after the removal fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.mocked(removeMemberLodging)
+      .mockResolvedValueOnce()
+      .mockRejectedValueOnce(new Error("transaction failed"));
+
+    await expect(
+      removeGuest("planner-uid", "trip-1", "guest-uid"),
+    ).resolves.toBeUndefined();
+  });
+
+  it("still clears lodging after the removal when transport fails there", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.mocked(removeMemberTransport)
+      .mockResolvedValueOnce()
+      .mockRejectedValueOnce(new Error("transaction failed"));
+
+    await removeGuest("planner-uid", "trip-1", "guest-uid");
+
+    expect(removeMemberLodging).toHaveBeenCalledTimes(2);
   });
 });

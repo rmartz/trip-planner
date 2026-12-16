@@ -65,10 +65,11 @@ When a Planner removes a member (`removeGuest`), `removeMemberLodging`
 (`src/services/lodging-membership.ts`) clears them out of lodging at every
 stop in one transaction. It deletes their records, sends anyone staying with
 them back to `NeedLodging`, and drops them from every host's `invitedUids`.
-Then it recomputes `gapCount`. It runs alongside the transport cleanup
-([Transport There and Home](transport.md)): before the member is removed, so a failure
-leaves the member in place for a retry, and once more after. Released guests
-aren't notified, since the member who left isn't the one acting.
+Then it recomputes `gapCount` for each stop it changed. It runs alongside the
+transport cleanup ([Transport There and Home](transport.md)): before the member
+is removed, so a failure leaves the member in place for a retry, and once more
+after, where a failure is logged rather than returned. Released guests aren't
+notified yet (#804).
 
 ## Reads
 

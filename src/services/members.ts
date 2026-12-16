@@ -153,17 +153,23 @@ export async function removeGuest(
   // records left, the member no longer affects either gap, so the gaps stored
   // stay right. A second pass after the removal clears most of what they
   // wrote in between; a write already in flight can still land after it (#800).
-  await removeMemberLogistics(tripRef, targetUid);
+  // The removal has succeeded by then, so that pass logs failures instead of
+  // throwing, and one cleanup failing doesn't skip the other.
+  await removeMemberTransport(tripRef, targetUid);
+  await removeMemberLodging(tripRef, targetUid);
   await removeMemberAndSyncUids(db, tripId, targetUid);
-  await removeMemberLogistics(tripRef, targetUid);
-}
-
-async function removeMemberLogistics(
-  tripRef: FirebaseFirestore.DocumentReference,
-  memberId: string,
-): Promise<void> {
-  await removeMemberTransport(tripRef, memberId);
-  await removeMemberLodging(tripRef, memberId);
+  const results = await Promise.allSettled([
+    removeMemberTransport(tripRef, targetUid),
+    removeMemberLodging(tripRef, targetUid),
+  ]);
+  for (const result of results) {
+    if (result.status === "rejected") {
+      console.error(
+        "Failed to clear a removed member's logistics",
+        result.reason,
+      );
+    }
+  }
 }
 
 export function generateClaimToken(): string {
