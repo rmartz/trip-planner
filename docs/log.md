@@ -7,6 +7,10 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-16** — [Debug Auth](systems/debug-auth.md) now says the app
+  resyncs a session that belongs to a different user than the tab shows, and
+  [Local Firebase Emulators](systems/local-emulators.md) points at the shared
+  session-cookie check in `src/lib/auth/session-cookie.ts`. (#773)
 - **2026-12-15** — PR previews are now opt-in: the preview caller deploys only
   PRs labelled `preview`, whatever their title type.
   [Debug Auth](systems/debug-auth.md) notes it.

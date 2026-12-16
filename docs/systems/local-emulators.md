@@ -95,7 +95,8 @@ When emulator mode is on:
   `FIREBASE_DATABASE_EMULATOR_HOST`, which the Admin SDK reads to route every
   call to the emulators. A host already set in the environment is kept.
 
-Session cookies, `verifySessionCookie` in `src/proxy.ts` and the API routes'
+Session cookies, `verifySessionUid` in `src/lib/auth/session-cookie.ts` (used by
+the proxy and `/api/auth/session`) and the API routes'
 Admin calls all work against the Auth emulator unchanged.
 
 ## Seed data

@@ -51,9 +51,25 @@ two signed in at once:
 
 Give each dev server its own host name too. Two servers on different `localhost`
 ports share the session cookie, which the server goes by, but not the Firebase
-sign-in, which the menu shows. Switching on one port would leave the other saying
-"Viewing as Alex" while its requests run as Jordan. If the two ever disagree, pick
-a user from the menu again: that sets both.
+sign-in, which the menu shows. Switching on one port leaves the other saying
+"Viewing as Alex" while the session belongs to Jordan. Another browser context on
+the same host (a second browser pane, a test runner) can do the same.
+
+The app corrects this itself. `useSessionSync` (run by `AuthProvider`) asks
+`GET /api/auth/session` whose session it is when auth resolves, on every route
+change, and whenever the window regains focus or the tab is shown. If the
+session belongs to someone else and the tab's sign-in is under five minutes old,
+it signs the session in as the tab's own user and reloads once. Firebase won't
+create a session from an older sign-in, so otherwise it signs the tab out and
+you pick a user again. If the tab is signed out, it ends the session. Either way
+the tab never shows another user's data. It skips the sign-in, sign-up and
+password-reset pages, whose flows create the session themselves, and waits for a
+session a sign-in is still creating. A `session-sync-reloaded` flag in
+`sessionStorage` stops it from reloading in a loop.
+
+So going back and forth between two contexts signed in as different users on one
+host reloads or signs out each time you switch. Separate host names remain the
+way to keep two users side by side.
 
 ## How a switch works
 
@@ -80,6 +96,9 @@ otherwise a signed-out call would be redirected to `/sign-in`.
 - **Gates** — [`src/lib/debug-auth/gate.ts`](../../src/lib/debug-auth/gate.ts).
 - **Endpoint** — `src/app/api/debug/impersonate/route.ts`.
 - **Menu** — `src/features/debug-auth/`, mounted once in `src/app/layout.tsx`.
+- **Session resync** — `useSessionSync` in `src/components/auth/use-session-sync.ts`,
+  `syncSessionWithUser` in `src/services/auth.ts`, and the session check in
+  [`src/lib/auth/session-cookie.ts`](../../src/lib/auth/session-cookie.ts).
 
 ## Defense in depth
 

@@ -6,11 +6,9 @@ import type { User } from "firebase/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Sentry from "@sentry/nextjs";
 import { getClientAuth } from "@/lib/firebase/client";
-import { syncSessionWithUser } from "@/services/auth";
 import { getOrCreateUserProfile } from "@/services/user-profile";
 import type { UserProfile } from "@/lib/types/user-profile";
-
-const SESSION_SYNC_RELOAD_KEY = "session-sync-reloaded";
+import { useSessionSync } from "./use-session-sync";
 
 interface AuthContextValue {
   user: User | null;
@@ -37,29 +35,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | undefined>(undefined);
   const [loading, setLoading] = useState(true);
+  const [authResolved, setAuthResolved] = useState(false);
+  useSessionSync(authResolved);
 
   useEffect(() => {
     let callId = 0;
     let lastUid: string | undefined;
-
-    // A full page load is what drops every trace of data loaded as the wrong
-    // user (query cache, router cache, component state). The flag allows one
-    // reload per mismatch, so a session that never matches can't loop.
-    const syncSession = async (firebaseUser: User) => {
-      try {
-        const changed = await syncSessionWithUser(firebaseUser);
-        if (!changed) {
-          sessionStorage.removeItem(SESSION_SYNC_RELOAD_KEY);
-        } else if (sessionStorage.getItem(SESSION_SYNC_RELOAD_KEY) === null) {
-          sessionStorage.setItem(SESSION_SYNC_RELOAD_KEY, "1");
-          window.location.reload();
-        } else {
-          console.error("The session still didn't match after a reload.");
-        }
-      } catch (error) {
-        console.error("Failed to sync the session:", error);
-      }
-    };
 
     const handleAuthChange = async (
       firebaseUser: User | null,
@@ -72,11 +53,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         queryClient.clear();
       }
       lastUid = uid;
-      // The first callback is the user restored on page load. Later ones come
-      // from sign-in flows, which create the session themselves.
-      if (currentId === 1 && firebaseUser !== null) {
-        void syncSession(firebaseUser);
-      }
+      setAuthResolved(true);
       setUser(firebaseUser);
       Sentry.setUser(firebaseUser !== null ? { id: firebaseUser.uid } : null);
       if (firebaseUser !== null) {
@@ -99,23 +76,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
     };
 
-    // Another tab or browser context may have switched the shared session
-    // while this one was in the background.
-    const handleVisibilityChange = () => {
-      const currentUser = getClientAuth().currentUser;
-      if (document.visibilityState === "visible" && currentUser !== null) {
-        void syncSession(currentUser);
-      }
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    const unsubscribe = onAuthStateChanged(getClientAuth(), (firebaseUser) => {
+    return onAuthStateChanged(getClientAuth(), (firebaseUser) => {
       void handleAuthChange(firebaseUser, ++callId);
     });
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      unsubscribe();
-    };
   }, [queryClient]);
 
   return (
