@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ActionRow } from "@/components/ui/action-row";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,9 +105,13 @@ export function CreateTripPageView({
         </p>
       )}
 
-      <Button type="submit" disabled={isSubmitting}>
-        {CREATE_TRIP_PAGE_COPY.submitButton}
-      </Button>
+      <ActionRow
+        primary={
+          <Button type="submit" disabled={isSubmitting}>
+            {CREATE_TRIP_PAGE_COPY.submitButton}
+          </Button>
+        }
+      />
     </form>
   );
 }

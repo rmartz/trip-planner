@@ -69,7 +69,8 @@ it (#789):
 - **Button:** `default` is solid sea teal; `outline` and `secondary` are paper
   with an ink border; `ghost` has a hairline border and ink-2 text;
   `destructive` is solid rust; `icon` is the 28px teal-outline icon button
-  (use it with `size="icon-sm"`). Sizes `default` (12px) and `sm` (11px).
+  (use it with `size="icon-sm"`; icon sizes use the 4px radius). Focus shows
+  a full teal ring offset from the paper. Sizes `default` (12px) and `sm` (11px).
 - **ActionRow:** a component's action buttons. It takes the primary button as
   `primary` and always renders it last, end-aligned (#750), so the order can't
   be gotten wrong.

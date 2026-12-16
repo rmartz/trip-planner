@@ -17,13 +17,6 @@ export const Default: Story = {
   },
 };
 
-export const Secondary: Story = {
-  args: {
-    variant: "secondary",
-    children: "Secondary",
-  },
-};
-
 export const Outline: Story = {
   args: {
     variant: "outline",
@@ -87,7 +80,6 @@ export const AllVariants: Story = {
     <div className="flex flex-wrap items-center gap-2">
       <Button>Primary</Button>
       <Button variant="outline">Outline</Button>
-      <Button variant="secondary">Secondary</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="destructive">Destructive</Button>
       <Button variant="link">Link</Button>

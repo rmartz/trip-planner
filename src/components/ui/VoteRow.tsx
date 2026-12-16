@@ -42,7 +42,7 @@ function VoteButton({ label, vote, selected, onSelect }: VoteButtonProps) {
         onSelect(vote);
       }}
       className={cn(
-        "rounded-md border px-1 py-1.5 type-pill transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "rounded-md border px-1 py-1.5 type-pill transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         selected
           ? "border-primary bg-primary font-semibold text-primary-foreground"
           : "border-border bg-background text-secondary-foreground hover:bg-muted",

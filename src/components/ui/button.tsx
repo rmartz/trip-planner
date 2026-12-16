@@ -6,21 +6,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding font-sans font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-offset-1 focus-visible:ring-offset-background active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding font-sans font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
           "border-primary bg-primary text-primary-foreground hover:bg-primary/90 aria-expanded:bg-primary/90",
         destructive:
-          "border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/30",
+          "border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90",
         ghost:
-          "border-hairline text-secondary-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "border-border text-secondary-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         icon: "border-accent-line bg-background text-primary hover:bg-accent aria-expanded:bg-accent",
         link: "border-transparent text-primary underline-offset-4 hover:underline",
         outline:
-          "border-foreground bg-background text-foreground hover:bg-muted aria-expanded:bg-muted",
-        secondary:
           "border-foreground bg-background text-foreground hover:bg-muted aria-expanded:bg-muted",
       },
       size: {
@@ -30,12 +28,20 @@ const buttonVariants = cva(
         "icon-lg": "size-9 rounded-md",
         "icon-sm": "size-7 rounded-md",
         "icon-xs":
-          "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
+          "size-6 rounded-md text-xs [&_svg:not([class*='size-'])]:size-3",
         lg: "h-9 gap-1.5 px-4 text-sm has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         sm: "h-6 gap-1 px-2.5 text-[0.6875rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        xs: "h-5 gap-1 px-2 text-[0.625rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        xs: "h-6 gap-1 px-2 text-[0.6875rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
       },
     },
+    compoundVariants: [
+      // The icon button is 28px square whatever size it is given (#789).
+      {
+        class: "size-7 rounded-md px-0",
+        size: "default",
+        variant: "icon",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
