@@ -13,14 +13,10 @@ import {
 } from "@/lib/trips/lodging";
 import type { Stop } from "@/lib/types/trip";
 import { LODGING_STATUS_CARD_COPY } from "./LodgingStatusCardView.copy";
+import { describeStatus, OPTION_LABELS } from "./lodging-status-labels";
+import { StopHostingConfirmView } from "./StopHostingConfirmView";
 
 const COPY = LODGING_STATUS_CARD_COPY;
-
-const OPTION_LABELS: Record<SelfLodgingStatus, string> = {
-  [LodgingStatus.NeedLodging]: COPY.needLodgingLabel,
-  [LodgingStatus.SecuredCapacity]: COPY.securedCapacityLabel,
-  [LodgingStatus.SecuredPrivate]: COPY.securedPrivateLabel,
-};
 
 export interface LodgingStatusCardViewProps {
   currentStatus: LodgingStatus | undefined;
@@ -28,31 +24,14 @@ export interface LodgingStatusCardViewProps {
   guestCount?: number;
   /** Who is staying with the host, when `currentStatus` is `SecuredCapacity`. */
   guestNames?: string[];
+  /** Members the host invited who haven't accepted yet, when `currentStatus` is `SecuredCapacity`. */
+  invitedNames?: string[];
   onSave: (input: OwnLodgingStatusInput) => Promise<void>;
   /** The host's name, when `currentStatus` is `SharingWith`. */
   sharingWithName?: string;
   /** The host's beds no guest has taken yet, when `currentStatus` is `SecuredCapacity`. */
   spareBedCount?: number;
   stop: Stop;
-}
-
-function describeStatus(
-  status: LodgingStatus | undefined,
-  guestCount: number | undefined,
-  spareBedCount: number | undefined,
-  sharingWithName: string | undefined,
-): string {
-  if (status === undefined) return COPY.noStatus;
-  if (status === LodgingStatus.SharingWith) {
-    return COPY.sharingWithLabel(sharingWithName ?? "");
-  }
-  if (status === LodgingStatus.SecuredCapacity) {
-    return COPY.hostingSummary(
-      guestCount ?? 0,
-      spareBedCount ?? guestCount ?? 0,
-    );
-  }
-  return OPTION_LABELS[status];
 }
 
 function isSelfStatus(
@@ -65,6 +44,7 @@ export function LodgingStatusCardView({
   currentStatus,
   guestCount,
   guestNames = [],
+  invitedNames = [],
   onSave,
   sharingWithName,
   spareBedCount,
@@ -75,6 +55,8 @@ export function LodgingStatusCardView({
   const [draftGuestCount, setDraftGuestCount] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
+  // The save waiting on the host to confirm they're stopping hosting.
+  const [pendingStop, setPendingStop] = useState<OwnLodgingStatusInput>();
 
   const showForm = currentStatus === undefined || isEditing;
   const showGuests =
@@ -84,6 +66,7 @@ export function LodgingStatusCardView({
   const canSave =
     draftStatus !== undefined &&
     !isSaving &&
+    pendingStop === undefined &&
     (!isHosting ||
       (Number.isInteger(parsedGuestCount) &&
         parsedGuestCount >= 1 &&
@@ -93,6 +76,7 @@ export function LodgingStatusCardView({
     setDraftStatus(isSelfStatus(currentStatus) ? currentStatus : undefined);
     setDraftGuestCount(guestCount !== undefined ? String(guestCount) : "");
     setSaveError(undefined);
+    setPendingStop(undefined);
     setIsEditing(true);
   }
 
@@ -118,10 +102,20 @@ export function LodgingStatusCardView({
           onSubmit={(event) => {
             event.preventDefault();
             if (draftStatus === undefined) return;
-            void save({
+            const input = {
               status: draftStatus,
               ...(isHosting && { guestCount: parsedGuestCount }),
-            });
+            };
+            const stopsHosting =
+              currentStatus === LodgingStatus.SecuredCapacity && !isHosting;
+            if (
+              stopsHosting &&
+              (guestNames.length > 0 || invitedNames.length > 0)
+            ) {
+              setPendingStop(input);
+              return;
+            }
+            void save(input);
           }}
         >
           <fieldset className="flex flex-col">
@@ -165,6 +159,19 @@ export function LodgingStatusCardView({
                 className="w-24"
               />
             </div>
+          )}
+          {pendingStop !== undefined && (
+            <StopHostingConfirmView
+              guestNames={guestNames}
+              invitedNames={invitedNames}
+              onCancel={() => {
+                setPendingStop(undefined);
+              }}
+              onConfirm={() => {
+                setPendingStop(undefined);
+                void save(pendingStop);
+              }}
+            />
           )}
           {saveError !== undefined && (
             <p role="alert" className="text-sm text-destructive">

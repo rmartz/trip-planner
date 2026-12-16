@@ -143,6 +143,27 @@ describe("LodgingPage", () => {
     expect(lastViewProps()["guestNames"]).toEqual(["Sam"]);
   });
 
+  it("names the members a host invited who haven't accepted yet", () => {
+    setup("uid-guest", [
+      {
+        guestCount: 2,
+        invitedUids: ["uid-host", "uid-staying"],
+        status: LodgingStatus.SecuredCapacity,
+        stopId: "stop-1",
+        uid: "uid-guest",
+        updatedAt: new Date(),
+      },
+      {
+        sharingWithUid: "uid-guest",
+        status: LodgingStatus.SharingWith,
+        stopId: "stop-1",
+        uid: "uid-staying",
+        updatedAt: new Date(),
+      },
+    ]);
+    expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
+  });
+
   it("gives Guests no planner summary", () => {
     setup("uid-guest", []);
     expect(lastViewProps()["plannerSummary"]).toBeUndefined();

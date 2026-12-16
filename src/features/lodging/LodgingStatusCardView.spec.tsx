@@ -13,6 +13,7 @@ import {
   type LodgingStatusCardViewProps,
 } from "./LodgingStatusCardView";
 import { LODGING_STATUS_CARD_COPY as COPY } from "./LodgingStatusCardView.copy";
+import { STOP_HOSTING_CONFIRM_COPY } from "./StopHostingConfirmView.copy";
 
 afterEach(cleanup);
 
@@ -152,6 +153,85 @@ describe("LodgingStatusCardView", () => {
       expect(screen.getByRole("alert").textContent).toBe(
         "You already have 2 guests sharing with you",
       );
+    });
+  });
+
+  describe("stopping hosting", () => {
+    function stopHosting(overrides: Partial<LodgingStatusCardViewProps>) {
+      const rendered = renderCard({
+        currentStatus: LodgingStatus.SecuredCapacity,
+        guestCount: 2,
+        ...overrides,
+      });
+      fireEvent.click(screen.getByRole("button", { name: COPY.edit }));
+      fireEvent.click(screen.getByLabelText(COPY.needLodgingLabel));
+      fireEvent.click(screen.getByRole("button", { name: COPY.updateLodging }));
+      return rendered;
+    }
+
+    it("saves straight away with no guests or pending invites", async () => {
+      const { onSave } = stopHosting({});
+      await waitFor(() => {
+        expect(onSave).toHaveBeenCalledWith({
+          status: LodgingStatus.NeedLodging,
+        });
+      });
+    });
+
+    it("asks first while invites are pending", () => {
+      const { onSave } = stopHosting({ invitedNames: ["Morgan"] });
+      expect(screen.getByRole("alertdialog")).toBeDefined();
+      expect(onSave).not.toHaveBeenCalled();
+    });
+
+    it("asks first while guests are staying", () => {
+      const { onSave } = stopHosting({ guestNames: ["Taylor"] });
+      expect(screen.getByRole("alertdialog")).toBeDefined();
+      expect(onSave).not.toHaveBeenCalled();
+    });
+
+    it("saves once the host confirms", async () => {
+      const { onSave } = stopHosting({ invitedNames: ["Morgan"] });
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: STOP_HOSTING_CONFIRM_COPY.confirmButton,
+        }),
+      );
+      await waitFor(() => {
+        expect(onSave).toHaveBeenCalledWith({
+          status: LodgingStatus.NeedLodging,
+        });
+      });
+    });
+
+    it("saves nothing when the host keeps hosting", () => {
+      const { onSave } = stopHosting({ guestNames: ["Taylor"] });
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: STOP_HOSTING_CONFIRM_COPY.cancelButton,
+        }),
+      );
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(onSave).not.toHaveBeenCalled();
+    });
+
+    it("doesn't ask when a host only changes their beds", async () => {
+      const { onSave } = renderCard({
+        currentStatus: LodgingStatus.SecuredCapacity,
+        guestCount: 2,
+        guestNames: ["Taylor"],
+      });
+      fireEvent.click(screen.getByRole("button", { name: COPY.edit }));
+      fireEvent.change(screen.getByLabelText(COPY.guestCountLabel), {
+        target: { value: "3" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: COPY.updateLodging }));
+      await waitFor(() => {
+        expect(onSave).toHaveBeenCalledWith({
+          guestCount: 3,
+          status: LodgingStatus.SecuredCapacity,
+        });
+      });
     });
   });
 });

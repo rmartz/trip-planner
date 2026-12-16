@@ -64,9 +64,15 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   const namesByUid = new Map(
     members.map((member) => [member.uid, member.name]),
   );
-  const guestNames = records
+  const guestUids = records
     .filter((record) => record.sharingWithUid === user?.uid)
-    .map((record) => namesByUid.get(record.uid) ?? record.uid);
+    .map((record) => record.uid);
+  const guestNames = guestUids.map((uid) => namesByUid.get(uid) ?? uid);
+  // Invited members who haven't accepted yet; the host's warning names them
+  // before stopping hosting withdraws their invitations.
+  const invitedNames = (own?.invitedUids ?? [])
+    .filter((uid) => !guestUids.includes(uid))
+    .map((uid) => namesByUid.get(uid) ?? uid);
 
   async function run(action: (stopId: string) => Promise<void>) {
     if (stopId === undefined || actionPending.current) return;
@@ -105,6 +111,7 @@ export default function LodgingPage({ params }: LodgingPageProps) {
           currentStatus={own?.status}
           guestCount={own?.guestCount}
           guestNames={guestNames}
+          invitedNames={invitedNames}
           guestSummary={makeGuestStopSummary(
             stop,
             records,
