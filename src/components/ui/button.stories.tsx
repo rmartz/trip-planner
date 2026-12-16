@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { PlusIcon } from "lucide-react";
 import { Button } from "./button";
 
 const meta: Meta<typeof Button> = {
@@ -70,4 +71,33 @@ export const Large: Story = {
     size: "lg",
     children: "Large",
   },
+};
+
+export const IconButton: Story = {
+  args: {
+    variant: "icon",
+    size: "icon-sm",
+    "aria-label": "Add",
+    children: <PlusIcon />,
+  },
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button>Primary</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="destructive">Destructive</Button>
+      <Button variant="link">Link</Button>
+      <Button variant="icon" size="icon-sm" aria-label="Add">
+        <PlusIcon />
+      </Button>
+      <Button size="sm">Small primary</Button>
+      <Button size="sm" variant="outline">
+        Small outline
+      </Button>
+    </div>
+  ),
 };

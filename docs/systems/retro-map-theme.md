@@ -34,7 +34,7 @@ setup (`components.json` has `cssVariables: true`).
   avoids Tailwind's built-in `teal-*` palette names, which #791's lint rule
   flags.
 - **Radius:** `--radius` is 6px. `rounded-lg` (6px) is for cards and buttons,
-  `rounded-md` (4px) for menu items and, once #789 lands, inputs;
+  `rounded-md` (4px) for inputs and menu items;
   `rounded-full` for pills.
 
 The Storybook story **Theme / Retro Map** (`src/app/theme.stories.tsx`) shows
@@ -61,12 +61,32 @@ IDs and `<code>`. The repeated roles are `@utility` classes in
 Separate metadata items with a middle dot (`·`). The Storybook story
 **Theme / Retro Map → Type** shows each role.
 
+## Primitives
+
+The shared primitives in `src/components/ui` carry the theme, so pages inherit
+it (#789):
+
+- **Button:** `default` is solid sea teal; `outline` and `secondary` are paper
+  with an ink border; `ghost` has a hairline border and ink-2 text;
+  `destructive` is solid rust; `icon` is the 28px teal-outline icon button
+  (use it with `size="icon-sm"`). Sizes `default` (12px) and `sm` (11px).
+- **ActionRow:** a component's action buttons. It takes the primary button as
+  `primary` and always renders it last, end-aligned (#750), so the order can't
+  be gotten wrong.
+- **Badge:** `outline` (default), `solid` (teal) and `warning` pills.
+  `PhasePill` is the outline badge with a rust dot.
+- **Card**, **Avatar** (initials; `default` 32px, `sm` 22px, stacked with
+  `AvatarGroup`), **Input**, **Select** and **Textarea** (paper fill, ink-4
+  border, 4px radius, teal focus ring), **VoteRow** (segmented; the selected
+  vote is solid teal), and the dropdown menu and sheet (card surface, line
+  borders, teal-tint active item).
+
 ## Contrast rules
 
 Against paper: ink 13.1:1, ink 3 6.4:1, teal 5.6:1, rust 5.8:1, warning text on
 warning fill 7.3:1. The `border` line colour is only 2.1:1, so form-field
 borders use `input` (ink 4, 3.2:1 on paper) to meet the 3:1 non-text minimum;
-#789 gives fields a paper fill for that reason. Ink 4 is for decoration and
+fields have a paper fill for that reason. Ink 4 is for decoration and
 borders, never body text. Focus outlines use the full `ring` colour (5.6:1), not a translucent one.
 
 ## Light-only

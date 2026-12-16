@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ActionRow } from "@/components/ui/action-row";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DESTINATION_FORM_COPY } from "./DestinationFormView.copy";
@@ -109,14 +110,17 @@ export function DestinationFormView({
         </p>
       )}
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting}>
-          {submitLabel}
-        </Button>
+      <ActionRow
+        primary={
+          <Button type="submit" disabled={isSubmitting}>
+            {submitLabel}
+          </Button>
+        }
+      >
         <Button type="button" variant="outline" onClick={onCancel}>
           {DESTINATION_FORM_COPY.cancelButton}
         </Button>
-      </div>
+      </ActionRow>
     </form>
   );
 }

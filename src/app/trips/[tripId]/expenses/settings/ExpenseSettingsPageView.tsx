@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ActionRow } from "@/components/ui/action-row";
 import {
   ExpenseSettingsCategory,
   ExpenseUnitModel,
@@ -178,13 +179,18 @@ export function ExpenseSettingsPageView({
         </ul>
       </main>
 
-      <footer className="flex gap-2 border-t px-4 py-3">
-        <Button type="submit" disabled={isSubmitting}>
-          {COPY.saveButton}
-        </Button>
-        <Button type="button" variant="outline" onClick={onCancel}>
-          {COPY.cancelButton}
-        </Button>
+      <footer className="border-t px-4 py-3">
+        <ActionRow
+          primary={
+            <Button type="submit" disabled={isSubmitting}>
+              {COPY.saveButton}
+            </Button>
+          }
+        >
+          <Button type="button" variant="outline" onClick={onCancel}>
+            {COPY.cancelButton}
+          </Button>
+        </ActionRow>
       </footer>
     </form>
   );

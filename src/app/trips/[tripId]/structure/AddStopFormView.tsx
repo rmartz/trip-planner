@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ActionRow } from "@/components/ui/action-row";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TRIP_STRUCTURE_COPY } from "./copy";
@@ -107,14 +108,17 @@ export function AddStopFormView({
         {dateError && <p className="text-sm text-destructive">{dateError}</p>}
       </div>
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting}>
-          {TRIP_STRUCTURE_COPY.submitAddStop}
-        </Button>
+      <ActionRow
+        primary={
+          <Button type="submit" disabled={isSubmitting}>
+            {TRIP_STRUCTURE_COPY.submitAddStop}
+          </Button>
+        }
+      >
         <Button type="button" variant="outline" onClick={onCancel}>
           {TRIP_STRUCTURE_COPY.cancelEdit}
         </Button>
-      </div>
+      </ActionRow>
     </form>
   );
 }
