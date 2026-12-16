@@ -34,7 +34,8 @@ setup (`components.json` has `cssVariables: true`).
   avoids Tailwind's built-in `teal-*` palette names, which #791's lint rule
   flags.
 - **Radius:** `--radius` is 6px. `rounded-lg` (6px) is for cards and buttons,
-  `rounded-md` (4px) for inputs and menu items, `rounded-full` for pills.
+  `rounded-md` (4px) for menu items and, once #789 lands, inputs;
+  `rounded-full` for pills.
 
 The Storybook story **Theme / Retro Map** (`src/app/theme.stories.tsx`) shows
 every colour token and text on each surface.
@@ -44,8 +45,8 @@ every colour token and text on each surface.
 Against paper: ink 13.1:1, ink 3 6.4:1, teal 5.6:1, rust 5.8:1, warning text on
 warning fill 7.3:1. The `border` line colour is only 2.1:1, so form-field
 borders use `input` (ink 4, 3.2:1 on paper) to meet the 3:1 non-text minimum;
-fields keep a paper fill for that reason. Ink 4 is for decoration and borders, never body
-text. Focus outlines use the full `ring` colour (5.6:1), not a translucent one.
+#789 gives fields a paper fill for that reason. Ink 4 is for decoration and
+borders, never body text. Focus outlines use the full `ring` colour (5.6:1), not a translucent one.
 
 ## Light-only
 
