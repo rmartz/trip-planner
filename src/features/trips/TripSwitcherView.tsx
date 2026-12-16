@@ -35,17 +35,16 @@ export function TripSwitcherView({
   trips,
 }: TripSwitcherViewProps) {
   // Newest first, so current and upcoming trips sit above long-past ones.
-  const sortedTrips = (
-    trips.some((trip) => trip.tripId === currentTrip.tripId)
-      ? [...trips]
-      : [currentTrip, ...trips]
-  ).sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
+  const sortedTrips = [
+    currentTrip,
+    ...trips.filter((trip) => trip.tripId !== currentTrip.tripId),
+  ].sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={TRIP_SWITCHER_COPY.triggerLabel(currentTrip.name)}
-        className="flex max-w-full items-center gap-1 rounded-md px-1 text-sm font-semibold leading-tight outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400 aria-expanded:bg-zinc-100 dark:hover:bg-zinc-800 dark:aria-expanded:bg-zinc-800"
+        className="flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-sm font-semibold leading-tight outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400 aria-expanded:bg-zinc-100 dark:hover:bg-zinc-800 dark:aria-expanded:bg-zinc-800"
       >
         <span className="truncate">{currentTrip.name}</span>
         <ChevronDownIcon aria-hidden className="size-3.5 shrink-0" />
