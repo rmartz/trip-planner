@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { VoteRow } from "@/components/ui/VoteRow";
-import { ACTIVITY_PIN_MENU_COPY, ActivityPinMenu } from "@/features/activities";
+import { ActivityPinMenu } from "@/features/activities";
 import type { ActivityPin } from "@/lib/types/activity";
 import type { InterestVote } from "@/lib/types/interest-vote";
 import { ACTIVITIES_TRIP_PAGE_COPY } from "./ActivitiesTripPageView.copy";
@@ -42,9 +42,9 @@ export interface ActivityProposalCardViewProps {
   proposal: ActivityProposal;
   isPlanner: boolean;
   onVote: (proposalId: string, vote: InterestVote) => void;
-  voteFailed: boolean;
-  pinPending: boolean;
-  pinFailed: boolean;
+  voteFailed?: boolean;
+  pinPending?: boolean;
+  pinFailed?: boolean;
   /** Shows an edit button when given and the viewer can edit. */
   onEdit?: (proposalId: string) => void;
   /** Shows the pin menu when given. */
@@ -101,8 +101,8 @@ function PlannerByNameInset({ voterNames }: PlannerByNameInsetProps) {
 function pinTagText(pin: ActivityPin): string | undefined {
   if (!pin.pinned) return undefined;
   return pin.slot !== undefined
-    ? ACTIVITY_PIN_MENU_COPY.pinnedToSlotTag(pin.slot)
-    : ACTIVITY_PIN_MENU_COPY.pinnedTag;
+    ? COPY.pinnedToSlotTag(pin.slot)
+    : COPY.pinnedTag;
 }
 
 /** One proposal on the activities page: details, votes, and Planner tools. */
@@ -111,10 +111,10 @@ export function ActivityProposalCardView({
   onEdit,
   onPinChange,
   onVote,
-  pinFailed,
-  pinPending,
+  pinFailed = false,
+  pinPending = false,
   proposal,
-  voteFailed,
+  voteFailed = false,
 }: ActivityProposalCardViewProps) {
   const pinTag = pinTagText(proposal.pin);
 

@@ -57,7 +57,7 @@ describe("ActivitiesTripPageView pins", () => {
       proposals: [makeProposal({ pin: { pinned: true } })],
     });
     expect(screen.getByTestId("activity-pin-tag").textContent).toBe(
-      ACTIVITY_PIN_MENU_COPY.pinnedTag,
+      ACTIVITIES_TRIP_PAGE_COPY.pinnedTag,
     );
   });
 
@@ -68,7 +68,7 @@ describe("ActivitiesTripPageView pins", () => {
       ],
     });
     expect(screen.getByTestId("activity-pin-tag").textContent).toBe(
-      ACTIVITY_PIN_MENU_COPY.pinnedToSlotTag(TimeOfDaySlot.Evening),
+      ACTIVITIES_TRIP_PAGE_COPY.pinnedToSlotTag(TimeOfDaySlot.Evening),
     );
   });
 

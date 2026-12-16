@@ -1,3 +1,6 @@
+import { slotLabel } from "@/lib/activity-labels";
+import type { TimeOfDaySlot } from "@/lib/types/activity";
+
 export const ACTIVITIES_TRIP_PAGE_COPY = {
   byNameSubheader: "by name:",
   editButton: "Edit",
@@ -10,6 +13,8 @@ export const ACTIVITIES_TRIP_PAGE_COPY = {
   noCategoryLabel: "N",
   pageTitle: "Activities",
   pinErrorText: "Couldn't change this pin. Please try again.",
+  pinnedTag: "Pinned",
+  pinnedToSlotTag: (slot: TimeOfDaySlot) => `Pinned · ${slotLabel(slot)}`,
   proposeButton: "Propose an activity",
   proposedByPrefix: "Proposed by",
   proposedConfirmation: (name: string) =>

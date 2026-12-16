@@ -12,20 +12,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { type ActivityPin, TimeOfDaySlot } from "@/lib/types/activity";
+import { TIME_OF_DAY_SLOTS_IN_DAY_ORDER } from "@/lib/activity-labels";
+import type { ActivityPin, TimeOfDaySlot } from "@/lib/types/activity";
 import { ACTIVITY_PIN_MENU_COPY as COPY } from "./ActivityPinMenu.copy";
 
-/** Slots in the order they fall in a day. */
-const DAY_ORDER_SLOTS = [
-  TimeOfDaySlot.EarlyMorning,
-  TimeOfDaySlot.Morning,
-  TimeOfDaySlot.Afternoon,
-  TimeOfDaySlot.Evening,
-  TimeOfDaySlot.LateEvening,
-] as const;
-
 const SLOT_BY_VALUE = new Map<string, TimeOfDaySlot>(
-  DAY_ORDER_SLOTS.map((slot) => [slot, slot]),
+  TIME_OF_DAY_SLOTS_IN_DAY_ORDER.map((slot) => [slot, slot]),
 );
 
 const UNPINNED_VALUE = "unpinned";
@@ -82,7 +74,7 @@ export function ActivityPinMenu({
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuLabel>{COPY.slotGroupLabel}</DropdownMenuLabel>
-            {DAY_ORDER_SLOTS.map((slot) => (
+            {TIME_OF_DAY_SLOTS_IN_DAY_ORDER.map((slot) => (
               <DropdownMenuRadioItem key={slot} value={slot}>
                 {COPY.slotOption(slot)}
               </DropdownMenuRadioItem>

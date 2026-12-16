@@ -67,14 +67,8 @@ edit replaces the proposal: optional fields it leaves out are removed.
 
 ## Pins
 
-A Planner pins an activity with
-`PUT /api/trips/{tripId}/stops/{stopId}/activities/{activityId}/pin`, body
-`{ pinned: false }`, `{ pinned: true }` or `{ pinned: true, slot }`
-(`ActivityPin` in `src/lib/types/activity.ts`). `setActivityPin` refuses
-Guests with a 403. Pinning writes `pinned` and `pinnedSlot` on the activity; a
-pin without a slot, or an unpin, deletes `pinnedSlot`. Proposal edits leave
-pins alone. The activities page shows a pin tag to everyone and the pin menu
-(`ActivityPinMenu`) to Planners. Pinned activities lead the schedule builder.
+Pins live on the activity, not the poll; see
+[Activity Pins and Schedule](activity-schedule.md).
 
 ## Access
 

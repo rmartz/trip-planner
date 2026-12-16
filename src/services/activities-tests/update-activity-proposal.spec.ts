@@ -90,9 +90,10 @@ describe("updateActivityProposal", () => {
 
     await update("uid-planner", TripRole.Planner);
 
-    const ballotWrites = fake.transaction.set.mock.calls.filter(([ref]) =>
-      ref.path.includes("/ballots/"),
-    );
+    const ballotWrites = [
+      ...fake.transaction.set.mock.calls,
+      ...fake.transaction.update.mock.calls,
+    ].filter(([ref]) => ref.path.includes("/ballots/"));
     expect(ballotWrites).toEqual([]);
   });
 

@@ -14,7 +14,8 @@ import {
   MAX_PROPOSAL_DESCRIPTION_LENGTH,
   MAX_PROPOSAL_NAME_LENGTH,
 } from "@/lib/activities/proposal-input";
-import { TimeOfDaySlot, TimeOfDaySlotType } from "@/lib/types/activity";
+import { TIME_OF_DAY_SLOTS_IN_DAY_ORDER } from "@/lib/activity-labels";
+import { type TimeOfDaySlot, TimeOfDaySlotType } from "@/lib/types/activity";
 import type { ActivityProposalInput } from "@/lib/types/activity";
 
 export type { ActivityProposalInput };
@@ -37,14 +38,6 @@ function numberField(value: number | undefined): string {
 function scrollIntoView(element: HTMLElement | null) {
   element?.scrollIntoView({ block: "nearest" });
 }
-
-const TIME_OF_DAY_SLOTS = [
-  TimeOfDaySlot.EarlyMorning,
-  TimeOfDaySlot.Morning,
-  TimeOfDaySlot.Afternoon,
-  TimeOfDaySlot.Evening,
-  TimeOfDaySlot.LateEvening,
-];
 
 export function ProposeActivityFormView({
   onSubmit,
@@ -187,7 +180,7 @@ export function ProposeActivityFormView({
           </label>
         </div>
         <div className="flex flex-wrap gap-2 mt-1">
-          {TIME_OF_DAY_SLOTS.map((slot) => (
+          {TIME_OF_DAY_SLOTS_IN_DAY_ORDER.map((slot) => (
             <label key={slot} className="flex items-center gap-1.5 text-sm">
               <input
                 type="checkbox"
