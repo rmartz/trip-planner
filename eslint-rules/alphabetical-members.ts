@@ -17,7 +17,7 @@ function keyName(member: Member): string | undefined {
 }
 
 function compare(a: string, b: string): number {
-  return a.localeCompare(b, "en");
+  return a.localeCompare(b, "en", { numeric: true });
 }
 
 /** True for an object literal that is (part of) an `as const` expression. */
@@ -60,8 +60,8 @@ function hasStringValue(member: TSESTree.TSEnumMember): boolean {
  * included). Enums with any implicit, numeric or computed member are skipped:
  * there order sets the values. The sort is offered as an editor suggestion, not
  * an auto-fix, because order can still be meaningful at runtime
- * (`Object.values`, `Object.entries`); where it is, disable the rule on that
- * line with a reason.
+ * (`Object.values`, `Object.entries`); where it is, wrap the object in an
+ * `eslint-disable` / `eslint-enable` block with a reason.
  */
 export const alphabeticalMembers = createRule({
   name: "alphabetical-members",

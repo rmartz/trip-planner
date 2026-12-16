@@ -5,6 +5,8 @@ ruleTester.run("alphabetical-members", alphabeticalMembers, {
   valid: [
     'enum Role { Guest = "guest", Host = "host" }',
     "const COPY = { body: 'b', title: 't' } as const;",
+    // Integer keys sort numerically, matching JavaScript's iteration order.
+    "const SIZES = { 9: 'nine', 10: 'ten' } as const;",
     "const COPY = { nested: { a: 1, b: 2 }, title: 't' } as const;",
     // Not `as const`: order is free.
     "const options = { title: 't', body: 'b' };",
@@ -20,6 +22,7 @@ ruleTester.run("alphabetical-members", alphabeticalMembers, {
   invalid: [
     {
       code: 'enum Role { Host = "host", Guest = "guest" }',
+      output: null,
       errors: [
         {
           messageId: "unsorted",
@@ -35,6 +38,7 @@ ruleTester.run("alphabetical-members", alphabeticalMembers, {
     },
     {
       code: "const COPY = { title: 't', body: (n: number) => `${n}` } as const;",
+      output: null,
       errors: [
         {
           messageId: "unsorted",
@@ -51,6 +55,7 @@ ruleTester.run("alphabetical-members", alphabeticalMembers, {
     },
     {
       code: "const COPY = { a: { d: 1, c: 2 } } as const;",
+      output: null,
       errors: [
         {
           messageId: "unsorted",
@@ -67,6 +72,7 @@ ruleTester.run("alphabetical-members", alphabeticalMembers, {
     {
       // A comment between members: reported, with no suggestion.
       code: "const COPY = {\n  // the heading\n  title: 't',\n  body: 'b',\n} as const;",
+      output: null,
       errors: [{ messageId: "unsorted", suggestions: [] }],
     },
   ],

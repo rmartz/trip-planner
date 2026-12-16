@@ -4,6 +4,8 @@ Executable helpers in `scripts/` and the zero-dependency CI validators that guar
 the repo's conventions. Return here from the
 [documentation index](../index.md).
 
+- [apply-lint-suggestions](apply-lint-suggestions.md) — apply one ESLint
+  rule's editor suggestions in bulk.
 - [check-package-pins](check-package-pins.md) — enforce full
   `major.minor.patch` dependency pins in `package.json`.
 - [dependabot-audit](dependabot-audit.md) — classify every Dependabot PR's
