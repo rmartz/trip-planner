@@ -5,11 +5,55 @@ import boundaries from "eslint-plugin-boundaries";
 import reactHooks from "eslint-plugin-react-hooks";
 import storybook from "eslint-plugin-storybook";
 
+import { localPlugin } from "./eslint-rules/index.ts";
+
 // Allowed dependency direction for the layering policy below (a layer may import
 // the listed lower layers). Keeps the seven near-identical policies readable.
 const canImport = (...types) => ({
   to: { element: { types: { anyOf: types } } },
 });
+
+// `no-restricted-syntax` selectors that statically enforce AGENTS.md
+// conventions. ESLint does not merge this rule's array across config objects
+// (the last matching config wins), so the `*.test.*` block below re-includes
+// these alongside its own selector.
+const noRestrictedSyntax = [
+  {
+    // Inline `import("…").Type` grabbing a named type — use a module-level
+    // `import type { … }`. Qualifier-only, so bare `typeof import("…")`
+    // (module-type queries, e.g. vi.importActual) stay allowed.
+    selector: "TSImportType[qualifier]",
+    message:
+      'No function-style imports: use a module-level `import type { … } from "…"` instead of inline `import("…").Type`.',
+  },
+  {
+    selector: "CallExpression[callee.type='ArrowFunctionExpression']",
+    message:
+      "No IIFEs: extract a named helper or compute the value with a plain expression.",
+  },
+  {
+    selector: "CallExpression[callee.type='FunctionExpression']",
+    message:
+      "No IIFEs: extract a named helper or compute the value with a plain expression.",
+  },
+  {
+    selector: "CallExpression[callee.property.name='then']",
+    message: "Use async/await, not a .then() chain.",
+  },
+  {
+    selector: "CallExpression[callee.name='test']",
+    message: "Use describe/it from Vitest, not test().",
+  },
+  {
+    selector: "CallExpression[callee.object.name='test']",
+    message: "Use describe/it from Vitest, not test.each/test.skip/etc.",
+  },
+  {
+    selector: "CallExpression[callee.property.name='toBeInTheDocument']",
+    message:
+      "Do not use .toBeInTheDocument(); assert .toBeDefined() or check .textContent.",
+  },
+];
 
 export default tseslint.config(
   {
@@ -27,7 +71,12 @@ export default tseslint.config(
   },
   js.configs.recommended,
   {
-    files: ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "*.{ts,tsx}"],
+    files: [
+      "eslint-rules/**/*.ts",
+      "src/**/*.{ts,tsx}",
+      "scripts/**/*.ts",
+      "*.{ts,tsx}",
+    ],
     extends: [
       ...tseslint.configs.strictTypeChecked,
       ...tseslint.configs.stylisticTypeChecked,
@@ -59,44 +108,7 @@ export default tseslint.config(
         },
       ],
       "@typescript-eslint/no-import-type-side-effects": "error",
-      "no-restricted-syntax": [
-        "error",
-        {
-          // Inline `import("…").Type` grabbing a named type — use a module-level
-          // `import type { … }`. Qualifier-only, so bare `typeof import("…")`
-          // (module-type queries, e.g. vi.importActual) stay allowed.
-          selector: "TSImportType[qualifier]",
-          message:
-            'No function-style imports: use a module-level `import type { … } from "…"` instead of inline `import("…").Type`.',
-        },
-        {
-          selector: "CallExpression[callee.type='ArrowFunctionExpression']",
-          message:
-            "No IIFEs: extract a named helper or compute the value with a plain expression.",
-        },
-        {
-          selector: "CallExpression[callee.type='FunctionExpression']",
-          message:
-            "No IIFEs: extract a named helper or compute the value with a plain expression.",
-        },
-        {
-          selector: "CallExpression[callee.property.name='then']",
-          message: "Use async/await, not a .then() chain.",
-        },
-        {
-          selector: "CallExpression[callee.name='test']",
-          message: "Use describe/it from Vitest, not test().",
-        },
-        {
-          selector: "CallExpression[callee.object.name='test']",
-          message: "Use describe/it from Vitest, not test.each/test.skip/etc.",
-        },
-        {
-          selector: "CallExpression[callee.property.name='toBeInTheDocument']",
-          message:
-            "Do not use .toBeInTheDocument(); assert .toBeDefined() or check .textContent.",
-        },
-      ],
+      "no-restricted-syntax": ["error", ...noRestrictedSyntax],
     },
   },
   {
@@ -286,6 +298,108 @@ export default tseslint.config(
       "max-lines": [
         "error",
         { max: 600, skipBlankLines: false, skipComments: false },
+      ],
+    },
+  },
+  // This repository's own rules (eslint-rules/, registered as `local/*`). Each
+  // one turns a piece of recurring review feedback into a lint error: see
+  // "Preventing Recurrence" in AGENTS.md before adding prose for a pattern a
+  // rule could catch instead.
+  {
+    files: ["eslint-rules/**/*.ts", "src/**/*.{ts,tsx}", "scripts/**/*.ts"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/component-props-interface": "error",
+      "local/no-immediate-return": "error",
+    },
+  },
+  {
+    files: ["src/**/copy.ts", "src/**/*.copy.ts"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/copy-file-exports": "error",
+    },
+  },
+  {
+    files: ["src/**/*.spec.{ts,tsx}"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/require-rtl-cleanup": "error",
+    },
+  },
+  // "Named exports, not default exports." Next.js special files, Redux slices
+  // and the story `export default meta` (blocks below) are the exceptions.
+  {
+    files: ["eslint-rules/**/*.ts", "src/**/*.{ts,tsx}", "scripts/**/*.ts"],
+    rules: {
+      "no-restricted-exports": [
+        "error",
+        {
+          restrictDefaultExports: {
+            defaultFrom: true,
+            direct: true,
+            named: true,
+            namedFrom: true,
+            namespaceFrom: true,
+          },
+        },
+      ],
+    },
+  },
+  {
+    // Next.js requires a default export from its special route files, and a
+    // Redux slice file keeps its reducer as the default export.
+    files: [
+      "src/app/**/{default,error,global-error,layout,loading,not-found,page,template}.tsx",
+      "src/**/*-slice.ts",
+    ],
+    rules: {
+      "no-restricted-exports": "off",
+    },
+  },
+  {
+    // Stories render from mock fixtures alone: no Firebase, data services,
+    // hooks, stores, query client or router (type imports are fine). Their only
+    // default export is the required `export default meta`.
+    files: ["src/**/*.stories.tsx"],
+    rules: {
+      "no-restricted-exports": "off",
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex:
+                "^(firebase|firebase-admin|@tanstack/react-query|react-redux|next/navigation)(/.*)?$|^@/(services|hooks|store)(/.*)?$",
+              allowTypeImports: true,
+              message:
+                "Stories use mock fixtures only: no Firebase, data services, hooks, stores, query client or router.",
+            },
+          ],
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        ...noRestrictedSyntax,
+        {
+          selector: "ExportDefaultDeclaration > :not(Identifier[name='meta'])",
+          message:
+            "A story file's only default export is `export default meta`.",
+        },
+      ],
+    },
+  },
+  {
+    // "Use the `.spec.ts` / `.spec.tsx` extension (not `.test.ts`)."
+    files: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...noRestrictedSyntax,
+        {
+          selector: "Program",
+          message: "Name test files `*.spec.ts(x)`, not `*.test.ts(x)`.",
+        },
       ],
     },
   },
