@@ -14,7 +14,6 @@ export const TRIP_STRUCTURE_COPY = {
   nameLabel: "Name",
   pageTitle: "Plan structure",
   removeLeg: "Remove",
-  saveStop: "Save",
   startDateLabel: "Start date",
   stopLabel: (n: number) => "STOP " + String(n),
   submitAddStop: "Add stop",
