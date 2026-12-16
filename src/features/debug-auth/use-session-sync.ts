@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { isAuthPage } from "@/lib/auth/auth-pages";
 import { isEligibleTestUid } from "@/lib/debug-auth/test-profiles";
 import { getClientAuth } from "@/lib/firebase/client";
-import { getSessionUid, waitForPendingSession } from "@/services/auth";
+import { waitForPendingSession } from "@/services/auth";
+import { getSessionUid } from "./session-check";
 import {
   isSwitchPending,
   signOutClient,
@@ -24,7 +25,8 @@ export const SESSION_SYNC_RELOAD_KEY = "session-sync-reloaded";
  * window regains focus or the tab is shown. On a mismatch the tab follows the
  * session: the last user picked anywhere on the host wins, as it already does
  * between tabs of one browser, and that includes signing out. A uid that isn't
- * a test user can't be followed, so then it signs out too. Following only ever
+ * a test user can't be followed, so then it signs out too, or stays signed
+ * out if it already is. Following only ever
  * changes this tab's client sign-in, never the shared session. A session that
  * couldn't be checked changes nothing.
  * It switches at most once in a row, so a session that never settles can't
@@ -68,13 +70,18 @@ export function useSessionSync(
         const afterSwitch = switchedForSyncRef.current;
         switchedForSyncRef.current = false;
         if (sessionUid === clientUid) return;
+        const followable =
+          sessionUid !== undefined && isEligibleTestUid(sessionUid);
+        // A signed-out tab can't follow a user who isn't a test user, and
+        // signing it out again would change nothing.
+        if (!followable && clientUid === undefined) return;
         if (afterSwitch) {
           console.error("The session still didn't match after a switch.");
           return;
         }
         sessionStorage.setItem(SESSION_SYNC_RELOAD_KEY, "1");
         following = true;
-        if (sessionUid !== undefined && isEligibleTestUid(sessionUid)) {
+        if (followable) {
           await followTo(sessionUid);
         } else {
           await signOutClient();

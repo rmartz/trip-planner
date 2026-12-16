@@ -14,9 +14,9 @@ import { TEST_CAST } from "@/lib/debug-auth/test-profiles";
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 vi.mock("@/lib/firebase/client", () => ({ getClientAuth: vi.fn() }));
 vi.mock("@/services/auth", () => ({
-  getSessionUid: vi.fn(),
   waitForPendingSession: vi.fn().mockResolvedValue(undefined),
 }));
+vi.mock("./session-check", () => ({ getSessionUid: vi.fn() }));
 vi.mock("./switch-user", () => ({
   isSwitchPending: vi.fn().mockReturnValue(false),
   signOutClient: vi.fn(),
@@ -25,7 +25,7 @@ vi.mock("./switch-user", () => ({
 
 import { usePathname } from "next/navigation";
 import { getClientAuth } from "@/lib/firebase/client";
-import { getSessionUid } from "@/services/auth";
+import { getSessionUid } from "./session-check";
 import { isSwitchPending, signOutClient } from "./switch-user";
 import { SESSION_SYNC_RELOAD_KEY, useSessionSync } from "./use-session-sync";
 
@@ -210,6 +210,16 @@ describe("useSessionSync: when the session and the tab disagree", () => {
     await waitFor(() => {
       expect(vi.mocked(signOutClient)).toHaveBeenCalledOnce();
     });
+  });
+
+  it("leaves a signed-out tab alone when the session's user isn't a test user", async () => {
+    setClientUid(undefined);
+    vi.mocked(getSessionUid).mockResolvedValue("real-user-uid");
+    renderSync();
+    await flushChecks();
+    window.dispatchEvent(new Event("focus"));
+    await flushChecks();
+    expect(reload).not.toHaveBeenCalled();
   });
 
   it("reloads after signing out", async () => {

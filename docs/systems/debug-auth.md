@@ -63,7 +63,8 @@ Following never writes the session, so the last user picked anywhere on the host
 wins, as it already does between tabs of one browser. That includes signing
 out: once the session has ended, the tab signs its client out too, so a sign-out
 anywhere on the host sticks. A uid that isn't a test user can't be followed, so
-the tab signs its client out and leaves that session alone. A session that
+the tab signs its client out and leaves that session alone; a tab that is
+already signed out stays as it is. A session that
 couldn't be checked (`GET /api/auth/session` answers 503) changes nothing. The
 check skips the sign-in, sign-up and password-reset pages, whose flows create
 the session themselves, and waits for a switch or sign-in still in progress. The
