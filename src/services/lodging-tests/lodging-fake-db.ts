@@ -34,7 +34,7 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
   const tripUpdates: DocData[] = [];
 
   function lodgingDocRef(id: string) {
-    const ref = {
+    return {
       id,
       get: () =>
         Promise.resolve({
@@ -59,7 +59,6 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
         return Promise.resolve();
       },
     };
-    return ref;
   }
 
   function snapshotOf(ids: string[], read: (id: string) => DocData) {
