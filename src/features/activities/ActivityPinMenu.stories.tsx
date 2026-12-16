@@ -26,5 +26,5 @@ export const PinnedToSlot: Story = {
 };
 
 export const Saving: Story = {
-  args: { disabled: true },
+  args: { isSaving: true },
 };

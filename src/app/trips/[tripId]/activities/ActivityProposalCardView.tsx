@@ -131,7 +131,7 @@ export function ActivityProposalCardView({
               <ActivityPinMenu
                 activityName={proposal.name}
                 pin={proposal.pin}
-                disabled={pinPending}
+                isSaving={pinPending}
                 onChange={(pin) => {
                   onPinChange(proposal.proposalId, pin);
                 }}

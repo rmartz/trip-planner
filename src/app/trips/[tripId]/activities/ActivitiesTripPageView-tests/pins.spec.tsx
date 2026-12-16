@@ -89,11 +89,11 @@ describe("ActivitiesTripPageView pins", () => {
     expect(onPinChange).toHaveBeenCalledWith("prop-1", { pinned: true });
   });
 
-  it("disables the menu while the activity's pin saves", () => {
+  it("marks the menu busy while the activity's pin saves", () => {
     renderView({ pendingPinIds: ["prop-1"] });
     expect(
-      screen.getByRole("button", { name: MENU_NAME }).hasAttribute("disabled"),
-    ).toBe(true);
+      screen.getByRole("button", { name: MENU_NAME }).getAttribute("aria-busy"),
+    ).toBe("true");
   });
 
   it("shows an error on an activity whose pin failed", () => {

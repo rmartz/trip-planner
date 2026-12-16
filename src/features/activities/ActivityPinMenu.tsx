@@ -20,6 +20,10 @@ const SLOT_BY_VALUE = new Map<string, TimeOfDaySlot>(
   TIME_OF_DAY_SLOTS_IN_DAY_ORDER.map((slot) => [slot, slot]),
 );
 
+/** Explicit highlight until the theme defines --accent (#696). */
+const ITEM_CLASS =
+  "data-highlighted:bg-zinc-100 dark:data-highlighted:bg-zinc-800";
+
 const UNPINNED_VALUE = "unpinned";
 const ANY_TIME_VALUE = "any-time";
 
@@ -38,20 +42,21 @@ export interface ActivityPinMenuProps {
   activityName: string;
   pin: ActivityPin;
   onChange: (pin: ActivityPin) => void;
-  disabled?: boolean;
+  /** A pin is saving: the choices are disabled, the trigger stays focusable. */
+  isSaving?: boolean;
 }
 
 /** A Planner's menu to pin an activity, optionally to a time-of-day slot. */
 export function ActivityPinMenu({
   activityName,
-  disabled = false,
+  isSaving = false,
   onChange,
   pin,
 }: ActivityPinMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        disabled={disabled}
+        aria-busy={isSaving}
         aria-label={COPY.menuLabel(activityName)}
         render={<Button type="button" variant="outline" size="sm" />}
       >
@@ -69,10 +74,20 @@ export function ActivityPinMenu({
             onChange(valueToPin(value));
           }}
         >
-          <DropdownMenuRadioItem value={UNPINNED_VALUE} closeOnClick={true}>
+          <DropdownMenuRadioItem
+            value={UNPINNED_VALUE}
+            closeOnClick={true}
+            disabled={isSaving}
+            className={ITEM_CLASS}
+          >
             {COPY.unpinnedOption}
           </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value={ANY_TIME_VALUE} closeOnClick={true}>
+          <DropdownMenuRadioItem
+            value={ANY_TIME_VALUE}
+            closeOnClick={true}
+            disabled={isSaving}
+            className={ITEM_CLASS}
+          >
             {COPY.anyTimeOption}
           </DropdownMenuRadioItem>
           <DropdownMenuSeparator />
@@ -83,6 +98,8 @@ export function ActivityPinMenu({
                 key={slot}
                 value={slot}
                 closeOnClick={true}
+                disabled={isSaving}
+                className={ITEM_CLASS}
               >
                 {COPY.slotOption(slot)}
               </DropdownMenuRadioItem>

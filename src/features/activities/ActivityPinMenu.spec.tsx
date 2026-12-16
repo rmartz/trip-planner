@@ -123,13 +123,29 @@ describe("ActivityPinMenu", () => {
     });
   });
 
-  it("disables the trigger while a pin is saving", () => {
+  it("disables the choices while a pin is saving", async () => {
     render(
       <ActivityPinMenu
         activityName="Kayak tour"
         pin={{ pinned: false }}
         onChange={vi.fn()}
-        disabled={true}
+        isSaving={true}
+      />,
+    );
+    openMenu();
+    const items = await screen.findAllByRole("menuitemradio");
+    expect(
+      items.every((item) => item.getAttribute("aria-disabled") === "true"),
+    ).toBe(true);
+  });
+
+  it("keeps the trigger focusable while a pin is saving", () => {
+    render(
+      <ActivityPinMenu
+        activityName="Kayak tour"
+        pin={{ pinned: false }}
+        onChange={vi.fn()}
+        isSaving={true}
       />,
     );
     expect(
@@ -138,6 +154,6 @@ describe("ActivityPinMenu", () => {
           name: ACTIVITY_PIN_MENU_COPY.menuLabel("Kayak tour"),
         })
         .hasAttribute("disabled"),
-    ).toBe(true);
+    ).toBe(false);
   });
 });
