@@ -8,15 +8,26 @@ import { createRule } from "./create-rule.ts";
  * the word "Save" ("Save changes"). Template literals are tested as their whole
  * text, with each `${…}` as a NUL placeholder, so widening this one pattern
  * (for example to /\bsave\b/i, the word anywhere) widens the whole rule.
+ * Status text that happens to start with the word ("Save failed") is rejected
+ * too; "Saving…", "Saved" and "Couldn't save…" are not.
  */
 const SAVE_WORDING = /^\s*save\b/i;
 
-function isKey(node: TSESTree.Literal): boolean {
-  return (
-    node.parent.type === AST_NODE_TYPES.Property &&
-    node.parent.key === node &&
-    !node.parent.computed
-  );
+/** A string that names something (a key, a type, a module) rather than copy. */
+function isNotCopy(node: TSESTree.Literal): boolean {
+  const { parent } = node;
+  switch (parent.type) {
+    case AST_NODE_TYPES.Property:
+    case AST_NODE_TYPES.TSPropertySignature:
+      return parent.key === node && !parent.computed;
+    case AST_NODE_TYPES.ImportDeclaration:
+    case AST_NODE_TYPES.ExportAllDeclaration:
+    case AST_NODE_TYPES.ExportNamedDeclaration:
+    case AST_NODE_TYPES.TSLiteralType:
+      return true;
+    default:
+      return false;
+  }
 }
 
 /**
@@ -41,7 +52,7 @@ export const noSaveWording = createRule({
       Literal(node) {
         if (
           typeof node.value === "string" &&
-          !isKey(node) &&
+          !isNotCopy(node) &&
           SAVE_WORDING.test(node.value)
         )
           context.report({ node, messageId: "save" });

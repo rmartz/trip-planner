@@ -14,6 +14,11 @@ ruleTester.run("no-save-wording", noSaveWording, {
     "export const A_COPY = { count: (n: number) => `${String(n)} saved` } as const;",
     // An expression leads the text, so it doesn't start with "Save".
     "export const A_COPY = { label: (n: string) => `${n} Save` } as const;",
+    // Type-level strings and module names aren't copy either.
+    "type Action = 'save' | 'cancel';",
+    "interface ActionCopy { 'save': string }",
+    "export const A_COPY = { cancel: 'Cancel' } satisfies Partial<Record<'save' | 'cancel', string>>;",
+    "import { x } from './save-button';",
   ],
   invalid: [
     {
@@ -34,6 +39,11 @@ ruleTester.run("no-save-wording", noSaveWording, {
     },
     {
       code: "export const A_COPY = { submit: (n: number) => `Save ${String(n)} items` } as const;",
+      errors: [{ messageId: "save" }],
+    },
+    {
+      // Deliberately strict: status text that starts with the word is rejected.
+      code: "export const A_COPY = { error: 'Save failed. Try again.' } as const;",
       errors: [{ messageId: "save" }],
     },
   ],
