@@ -13,8 +13,8 @@ export const TRANSPORT_STATUS_CARD_COPY = {
   flyingOrOtherLabel: "Making my own way (flying, train…)",
   needTransportationLabel: "Need a ride",
   noStatus: "Not answered yet",
-  offeringSummary: (seats: number) =>
-    `Driving · ${String(seats)} seat${seats === 1 ? "" : "s"} to offer`,
+  offeringSummary: (seats: number, spare: number) =>
+    `Driving · ${String(seats)} seat${seats === 1 ? "" : "s"} · ${String(spare)} spare`,
   ridingWithLabel: (driverName: string) => `Riding with ${driverName}`,
   routeLabel: "Route (optional)",
   routePlaceholder: "e.g. I-90 from Spokane",

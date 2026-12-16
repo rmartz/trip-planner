@@ -73,7 +73,8 @@ surfaces as 500.
 
 - `GET /api/trips/{tripId}/transport` (any member) returns the requester's own
   entries plus the drivers who offered them a seat (while they need a ride) or
-  whose car they ride in, with each driver's free seats. A driver's
+  whose car they ride in, with each driver's free seats (and, while the
+  requester offers seats, their own free seats). A driver's
   `offeredToUids` is trimmed to the requester, so members don't see who else
   was offered a seat.
 - `GET …/transport/summaries` (Planners only) returns both directions'
@@ -99,3 +100,9 @@ rider back to needing a ride.
 (`TransportStatusCardView`), the seat-offer picker under a direction while
 offering seats, the Planner overview for Planners, and the seat offers a
 member has (for guests always; for Planners once they have one).
+
+"Spare" seats are offered seats no rider has claimed: a driver's card reads
+"Driving · 3 seats · 2 spare", and an offer shows "2 spare seats". Leaving a
+car asks for confirmation first (`LeaveSeatConfirmView`, with "Keep my seat"
+as the safe choice), because leaving removes the driver's offer as a decline
+does, so the rider needs a new offer to rejoin.

@@ -100,6 +100,23 @@ describe("getTransportForMember", () => {
     expect(seatsLeftByEntryId).toEqual({ "uid-driver_there": 2 });
   });
 
+  it("gives a driver their own spare seats, net of their riders", async () => {
+    useFakeDb({
+      "uid-driver_there": DRIVER,
+      "uid-other_there": {
+        direction: "there",
+        ridingWithUid: "uid-driver",
+        status: TransportationStatus.RidingWith,
+        uid: "uid-other",
+      },
+    });
+    const { seatsLeftByEntryId } = await getTransportForMember(
+      "uid-driver",
+      "trip-1",
+    );
+    expect(seatsLeftByEntryId).toEqual({ "uid-driver_there": 2 });
+  });
+
   it("rejects someone who isn't on the trip", async () => {
     useFakeDb({});
     await expect(

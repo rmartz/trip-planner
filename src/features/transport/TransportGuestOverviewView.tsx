@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { TransportDirection } from "@/lib/types/transportation";
+import { LeaveSeatConfirmView } from "./LeaveSeatConfirmView";
 import { TRANSPORT_GUEST_OVERVIEW_COPY } from "./TransportGuestOverviewView.copy";
 
 const COPY = TRANSPORT_GUEST_OVERVIEW_COPY;
@@ -29,17 +31,27 @@ export interface TransportGuestOverviewViewProps {
 }
 
 interface SeatOfferCardProps {
+  confirmingLeave: boolean;
   direction: TransportDirection;
   offer: TransportSeatOffer;
+  onCancelLeave: () => void;
   onClaimSeat: (direction: TransportDirection, driverUid: string) => void;
   onDeclineSeat: (direction: TransportDirection, driverUid: string) => void;
+  onStartLeave: () => void;
+}
+
+function seatOfferKey(direction: TransportDirection, driverUid: string) {
+  return `${direction}/${driverUid}`;
 }
 
 function SeatOfferCard({
+  confirmingLeave,
   direction,
   offer,
+  onCancelLeave,
   onClaimSeat,
   onDeclineSeat,
+  onStartLeave,
 }: SeatOfferCardProps) {
   const isRiding = offer.status === "riding";
   return (
@@ -77,12 +89,26 @@ function SeatOfferCard({
               : COPY.declineAriaLabel(offer.driverName)
           }
           onClick={() => {
-            onDeclineSeat(direction, offer.driverUid);
+            if (isRiding) {
+              onStartLeave();
+            } else {
+              onDeclineSeat(direction, offer.driverUid);
+            }
           }}
         >
           {isRiding ? COPY.leaveButton : COPY.declineButton}
         </Button>
       </div>
+      {confirmingLeave && (
+        <LeaveSeatConfirmView
+          driverName={offer.driverName}
+          onCancel={onCancelLeave}
+          onConfirm={() => {
+            onCancelLeave();
+            onDeclineSeat(direction, offer.driverUid);
+          }}
+        />
+      )}
     </li>
   );
 }
@@ -92,6 +118,19 @@ export function TransportGuestOverviewView({
   onClaimSeat,
   onDeclineSeat,
 }: TransportGuestOverviewViewProps) {
+  const [confirmingKey, setConfirmingKey] = useState<string | undefined>();
+  // A confirmation only makes sense while the member still rides in that
+  // car; drop it if a save or refetch changed the offer.
+  const confirmingStillRiding = directions.some(({ direction, offers }) =>
+    offers.some(
+      (offer) =>
+        seatOfferKey(direction, offer.driverUid) === confirmingKey &&
+        offer.status === "riding",
+    ),
+  );
+  if (confirmingKey !== undefined && !confirmingStillRiding) {
+    setConfirmingKey(undefined);
+  }
   return (
     <div className="flex flex-col gap-4 p-4">
       <header className="flex flex-col gap-0.5">
@@ -116,10 +155,20 @@ export function TransportGuestOverviewView({
               {offers.map((offer) => (
                 <SeatOfferCard
                   key={offer.driverUid}
+                  confirmingLeave={
+                    confirmingStillRiding &&
+                    confirmingKey === seatOfferKey(direction, offer.driverUid)
+                  }
                   direction={direction}
                   offer={offer}
+                  onCancelLeave={() => {
+                    setConfirmingKey(undefined);
+                  }}
                   onClaimSeat={onClaimSeat}
                   onDeclineSeat={onDeclineSeat}
+                  onStartLeave={() => {
+                    setConfirmingKey(seatOfferKey(direction, offer.driverUid));
+                  }}
                 />
               ))}
             </ul>

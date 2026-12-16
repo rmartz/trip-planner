@@ -62,7 +62,11 @@ export async function recomputeTransportGapCount(
 
 export interface MemberTransport {
   entries: TransportationEntry[];
-  /** Free seats per visible driver entry, keyed by entry id. */
+  /**
+   * Free (spare) seats per seat-offering entry the member can see, keyed by
+   * entry id: the visible drivers', plus the member's own while they offer
+   * seats.
+   */
   seatsLeftByEntryId: Record<string, number>;
 }
 
@@ -98,7 +102,12 @@ export async function getTransportForMember(
       })),
     ],
     seatsLeftByEntryId: Object.fromEntries(
-      visibleDrivers.map((driver) => [
+      [
+        ...own.filter(
+          (entry) => entry.status === TransportationStatus.DrivingWithSeats,
+        ),
+        ...visibleDrivers,
+      ].map((driver) => [
         driver.entryId,
         Math.max(
           0,

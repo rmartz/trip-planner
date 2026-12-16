@@ -35,11 +35,14 @@ export interface TransportStatusCardViewProps {
   routeName?: string;
   /** Seats offered, when `currentStatus` is `DrivingWithSeats`. */
   seatCount?: number;
+  /** Offered seats no rider has claimed yet; defaults to `seatCount`. */
+  spareSeatCount?: number;
 }
 
 function describeStatus(
   status: TransportationStatus | undefined,
   seatCount: number | undefined,
+  spareSeatCount: number | undefined,
   ridingWithName: string | undefined,
 ): string {
   if (status === undefined) return COPY.noStatus;
@@ -47,7 +50,10 @@ function describeStatus(
     return COPY.ridingWithLabel(ridingWithName ?? "");
   }
   if (status === TransportationStatus.DrivingWithSeats) {
-    return COPY.offeringSummary(seatCount ?? 0);
+    return COPY.offeringSummary(
+      seatCount ?? 0,
+      spareSeatCount ?? seatCount ?? 0,
+    );
   }
   return OPTION_LABELS[status];
 }
@@ -65,6 +71,7 @@ export function TransportStatusCardView({
   ridingWithName,
   routeName,
   seatCount,
+  spareSeatCount,
 }: TransportStatusCardViewProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftStatus, setDraftStatus] = useState<SelfTransportStatus>();
@@ -208,7 +215,12 @@ export function TransportStatusCardView({
             {COPY.statusPrefix}
           </span>
           <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium dark:bg-zinc-800">
-            {describeStatus(currentStatus, seatCount, ridingWithName)}
+            {describeStatus(
+              currentStatus,
+              seatCount,
+              spareSeatCount,
+              ridingWithName,
+            )}
           </span>
           <Button
             type="button"

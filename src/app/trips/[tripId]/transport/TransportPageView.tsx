@@ -21,6 +21,8 @@ export interface TransportPageDirection {
   driverPicker?: ReactNode;
   entry?: TransportationEntry;
   ridingWithName?: string;
+  /** The member's unclaimed seats, while they offer seats. */
+  spareSeatCount?: number;
 }
 
 export interface TransportPageViewProps {
@@ -61,7 +63,13 @@ export function TransportPageView({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-4 px-4 pt-4">
         {directions.map(
-          ({ direction, driverPicker, entry, ridingWithName }) => (
+          ({
+            direction,
+            driverPicker,
+            entry,
+            ridingWithName,
+            spareSeatCount,
+          }) => (
             <div key={direction} className="flex flex-col gap-3">
               <TransportStatusCardView
                 currentStatus={entry?.status}
@@ -70,6 +78,7 @@ export function TransportPageView({
                 ridingWithName={ridingWithName}
                 routeName={entry?.routeName}
                 seatCount={entry?.seatCount}
+                spareSeatCount={spareSeatCount}
               />
               {driverPicker !== undefined && (
                 <section className="rounded-lg border border-zinc-200 dark:border-zinc-800">

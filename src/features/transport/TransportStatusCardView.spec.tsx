@@ -194,12 +194,21 @@ describe("TransportStatusCardView summary", () => {
     expect(screen.getByText(COPY.needTransportationLabel)).toBeDefined();
   });
 
-  it("summarizes offered seats", () => {
+  it("summarizes offered seats with the spare ones", () => {
+    renderCard({
+      currentStatus: TransportationStatus.DrivingWithSeats,
+      seatCount: 3,
+      spareSeatCount: 2,
+    });
+    expect(screen.getByText(COPY.offeringSummary(3, 2))).toBeDefined();
+  });
+
+  it("counts every offered seat as spare until the riders are known", () => {
     renderCard({
       currentStatus: TransportationStatus.DrivingWithSeats,
       seatCount: 3,
     });
-    expect(screen.getByText(COPY.offeringSummary(3))).toBeDefined();
+    expect(screen.getByText(COPY.offeringSummary(3, 3))).toBeDefined();
   });
 
   it("names the driver a member rides with", () => {

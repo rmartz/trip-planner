@@ -7,6 +7,7 @@ import {
   type TransportSeatOffer,
 } from "./TransportGuestOverviewView";
 import { TRANSPORT_GUEST_OVERVIEW_COPY as COPY } from "./TransportGuestOverviewView.copy";
+import { LEAVE_SEAT_CONFIRM_COPY as LEAVE_COPY } from "./LeaveSeatConfirmView.copy";
 
 afterEach(cleanup);
 
@@ -36,8 +37,8 @@ function renderView(overrides: Partial<TransportGuestOverviewViewProps> = {}) {
     onDeclineSeat: vi.fn(),
     ...overrides,
   };
-  render(<TransportGuestOverviewView {...props} />);
-  return props;
+  const { rerender } = render(<TransportGuestOverviewView {...props} />);
+  return { ...props, rerender };
 }
 
 describe("TransportGuestOverviewView", () => {
@@ -77,7 +78,7 @@ describe("TransportGuestOverviewView", () => {
     expect(screen.getByText("Marco")).toBeDefined();
   });
 
-  it("shows the seats left on a pending offer", () => {
+  it("shows the spare seats on a pending offer", () => {
     renderView({
       directions: [makeDirection({ offers: [makeOffer({ seatsLeft: 2 })] })],
     });
@@ -139,7 +140,7 @@ describe("TransportGuestOverviewView", () => {
     ).toBeNull();
   });
 
-  it("leaves a ridden car through the decline callback", () => {
+  it("asks for confirmation before leaving a ridden car", () => {
     const { onDeclineSeat } = renderView({
       directions: [
         makeDirection({ offers: [makeOffer({ status: "riding" })] }),
@@ -147,6 +148,99 @@ describe("TransportGuestOverviewView", () => {
     });
     fireEvent.click(
       screen.getByRole("button", { name: COPY.leaveAriaLabel("Marco") }),
+    );
+    expect(onDeclineSeat).not.toHaveBeenCalled();
+  });
+
+  it("shows the leave confirmation when Leave is clicked", () => {
+    renderView({
+      directions: [
+        makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+      ],
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.leaveAriaLabel("Marco") }),
+    );
+    expect(
+      screen.getByRole("alertdialog", { name: LEAVE_COPY.title("Marco") }),
+    ).toBeDefined();
+  });
+
+  it("leaves a ridden car once confirmed", () => {
+    const { onDeclineSeat } = renderView({
+      directions: [
+        makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+      ],
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.leaveAriaLabel("Marco") }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: LEAVE_COPY.confirmButton }),
+    );
+    expect(onDeclineSeat).toHaveBeenCalledWith("there", "driver-1");
+  });
+
+  it("closes the confirmation when it is dismissed", () => {
+    renderView({
+      directions: [
+        makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+      ],
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.leaveAriaLabel("Marco") }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: LEAVE_COPY.cancelButton }),
+    );
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("keeps the seat when the confirmation is dismissed", () => {
+    const { onDeclineSeat } = renderView({
+      directions: [
+        makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+      ],
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.leaveAriaLabel("Marco") }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: LEAVE_COPY.cancelButton }),
+    );
+    expect(onDeclineSeat).not.toHaveBeenCalled();
+  });
+
+  it("drops the confirmation when the ride ends elsewhere", () => {
+    const { rerender, ...props } = renderView({
+      directions: [
+        makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+      ],
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.leaveAriaLabel("Marco") }),
+    );
+    rerender(
+      <TransportGuestOverviewView
+        {...props}
+        directions={[makeDirection({ offers: [] })]}
+      />,
+    );
+    rerender(
+      <TransportGuestOverviewView
+        {...props}
+        directions={[
+          makeDirection({ offers: [makeOffer({ status: "riding" })] }),
+        ]}
+      />,
+    );
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("declines a pending offer without confirmation", () => {
+    const { onDeclineSeat } = renderView();
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.declineAriaLabel("Marco") }),
     );
     expect(onDeclineSeat).toHaveBeenCalledWith("there", "driver-1");
   });

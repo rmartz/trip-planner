@@ -119,6 +119,7 @@ export const OfferingSeatsWithPicker: Story = {
           status: TransportationStatus.DrivingWithSeats,
           uid: "me",
         },
+        spareSeatCount: 2,
       },
       { direction: "home" },
     ],

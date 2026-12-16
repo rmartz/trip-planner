@@ -18,5 +18,5 @@ export const TRANSPORT_GUEST_OVERVIEW_COPY = {
     routeName === "" ? driverName : `${driverName} · ${routeName}`,
   ridingLabel: "You're riding with this driver",
   seatsLeft: (n: number) =>
-    n === 0 ? "Car is full" : `${String(n)} seat${n === 1 ? "" : "s"} left`,
+    n === 0 ? "Car is full" : `${String(n)} spare seat${n === 1 ? "" : "s"}`,
 } as const;

@@ -101,6 +101,10 @@ export default function TransportPage({ params }: TransportPageProps) {
                 entry?.ridingWithUid !== undefined
                   ? namesByUid.get(entry.ridingWithUid)
                   : undefined,
+              spareSeatCount:
+                entry !== undefined
+                  ? transportQuery.data.seatsLeftByEntryId[entry.entryId]
+                  : undefined,
             };
           })}
           guestDirections={makeGuestDirectionSummaries(

@@ -7,6 +7,7 @@ import type {
 import { TRANSPORT_GUEST_OVERVIEW_COPY } from "@/features/transport/TransportGuestOverviewView.copy";
 import { TRANSPORT_PLANNER_OVERVIEW_COPY } from "@/features/transport/TransportPlannerOverviewView.copy";
 import { TRANSPORT_STATUS_CARD_COPY } from "@/features/transport/TransportStatusCardView.copy";
+import { TransportationStatus } from "@/lib/types/transportation";
 import { TRANSPORT_PAGE_COPY } from "./copy";
 import {
   TransportPageView,
@@ -154,6 +155,29 @@ describe("TransportPageView", () => {
     });
     expect(
       screen.getByText(TRANSPORT_PAGE_COPY.driverPickerHeading),
+    ).toBeDefined();
+  });
+
+  it("shows a driver's spare seats on their status card", () => {
+    renderView({
+      directions: [
+        {
+          direction: "there",
+          entry: {
+            direction: "there",
+            entryId: "me_there",
+            routeName: "Coast road",
+            seatCount: 3,
+            status: TransportationStatus.DrivingWithSeats,
+            uid: "me",
+          },
+          spareSeatCount: 1,
+        },
+        { direction: "home" },
+      ],
+    });
+    expect(
+      screen.getByText(TRANSPORT_STATUS_CARD_COPY.offeringSummary(3, 1)),
     ).toBeDefined();
   });
 

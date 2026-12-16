@@ -36,6 +36,7 @@ export const OfferingSeats: Story = {
     currentStatus: TransportationStatus.DrivingWithSeats,
     routeName: "I-90 from Spokane",
     seatCount: 3,
+    spareSeatCount: 2,
   },
 };
 
