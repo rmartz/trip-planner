@@ -4,7 +4,7 @@ title: Lodging Status, Offers and Gap Count
 description: How members set their own lodging status, how hosts offer beds and guests accept, decline or cancel a stay, and how demand, supply and the trip's lodging gap count are computed.
 resource: src/services/lodging-status.ts
 tags: [lodging, trips, members, notifications]
-timestamp: 2026-12-15
+timestamp: 2026-12-16
 ---
 
 # Lodging Status, Offers and Gap Count

@@ -294,10 +294,10 @@ describe("setMemberSortedOwnLodging — gap count", () => {
     expect(vi.mocked(recomputeLodgingGapCount)).toHaveBeenCalledOnce();
   });
 
-  it("recomputes the trip's lodging gap after un-marking", async () => {
+  it("recomputes the trip's lodging gap after deleting the entry", async () => {
     vi.clearAllMocks();
     vi.mocked(getLegMemberRole).mockResolvedValue(TripRole.Planner);
-    const { mockDb } = makeMockDb();
+    const { mockDb, lodgingDocDelete } = makeMockDb();
     vi.mocked(getAdminFirestore).mockReturnValue(
       mockDb as unknown as ReturnType<typeof getAdminFirestore>,
     );
@@ -310,6 +310,9 @@ describe("setMemberSortedOwnLodging — gap count", () => {
       false,
     );
 
-    expect(vi.mocked(recomputeLodgingGapCount)).toHaveBeenCalledOnce();
+    const [deleteOrder] = lodgingDocDelete.mock.invocationCallOrder;
+    const [recomputeOrder] = vi.mocked(recomputeLodgingGapCount).mock
+      .invocationCallOrder;
+    expect(deleteOrder).toBeLessThan(recomputeOrder ?? 0);
   });
 });

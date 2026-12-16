@@ -7,9 +7,10 @@ timestamp: 2026-06-18
 
 # Change Log
 
-- **2026-12-16** — [Lodging Status, Offers and Gap Count](systems/lodging.md): un-marking a non-account
-  member's "sorted own lodging" now returns them to "no reply" instead of
-  `NeedLodging`, matching transport. (#707)
+- **2026-12-16** —
+  [Lodging Status, Offers and Gap Count](systems/lodging.md): un-marking a
+  non-account member's "sorted own lodging" now returns them to "no reply"
+  instead of `NeedLodging`, matching transport. (#707)
 - **2026-12-15** — [Debug Auth](systems/debug-auth.md) now says the menu
   follows a session that another browser context switched to a different user, and
   [Local Firebase Emulators](systems/local-emulators.md) points at the shared
