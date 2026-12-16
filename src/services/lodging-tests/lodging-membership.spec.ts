@@ -75,7 +75,9 @@ describe("removeMemberLodging — a member who needed a place leaves", () => {
     expect(tripUpdates).toEqual([{ gapCount: 1 }]);
   });
 
-  it("leaves the gap alone when they had no lodging to clear", async () => {
+  // The pass after the removal finds nothing left, but still has to store the
+  // gap in case the first pass's recompute failed.
+  it("recomputes the gap even when there's nothing left to clear", async () => {
     const { tripRef, tripUpdates } = useFakeDb({
       "uid-other": {
         status: LodgingStatus.NeedLodging,
@@ -83,7 +85,7 @@ describe("removeMemberLodging — a member who needed a place leaves", () => {
       },
     });
     await removeMemberLodging(tripRef, "uid-gone");
-    expect(tripUpdates).toEqual([]);
+    expect(tripUpdates).toEqual([{ gapCount: 1 }]);
   });
 });
 
