@@ -123,7 +123,7 @@ project-root/
 
 1. Import your repository in the [Vercel dashboard](https://vercel.com/new)
 2. Add all environment variables from `.env.example`
-3. Deploy — Vercel handles production deployments on merge to `main`. Preview deployments are **gated**: a preview is built (by `.github/workflows/preview-deploy.yml`, a caller of the shared [`rmartz/vercel-preview-ci`](https://github.com/rmartz/vercel-preview-ci) workflow) only for a PR with a functional title type (`feat`, `fix`, `perf`, `revert`) or the `preview` label; `no preview` opts out. `vercel.json`'s `git.deploymentEnabled` turns off Vercel's own preview builds
+3. Deploy — Vercel handles production deployments on merge to `main`. Preview deployments are **opt-in**: a preview is built (by `.github/workflows/preview-deploy.yml`, a caller of the shared [`rmartz/vercel-preview-ci`](https://github.com/rmartz/vercel-preview-ci) workflow) only for a PR that carries the `preview` label, and redeployed on each push while it does; `no preview` and `do not merge` opt out (see the Git Conventions in [AGENTS.md](AGENTS.md)). `vercel.json`'s `git.deploymentEnabled` turns off Vercel's own preview builds
 
 ### Environment Configuration
 

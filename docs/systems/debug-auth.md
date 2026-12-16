@@ -4,15 +4,16 @@ title: Debug Auth (Test Users)
 description: The "Viewing as…" menu that signs in as any test user in one click on PR previews and against the local emulators, how it works, and what keeps it out of production.
 resource: src/app/api/debug/impersonate/route.ts
 tags: [auth, firebase, debug, staging, preview, emulators, security]
-timestamp: 2026-12-14
+timestamp: 2026-12-15
 ---
 
 # Debug Auth (Test Users)
 
 Planners and guests see and do different things, so testing means being several
-people. On PR previews and against the [local emulators](local-emulators.md),
-every page has a **Viewing as…** menu in the bottom-right corner. It shows who is
-signed in, and picking another test user signs in as them and reloads the page.
+people. On PR previews (opt-in: only PRs labelled `preview` deploy one) and
+against the [local emulators](local-emulators.md), every page has a **Viewing
+as…** menu in the bottom-right corner. It shows who is signed in, and picking
+another test user signs in as them and reloads the page.
 It works signed out too: on the sign-in page it continues to the page you were
 after.
 
