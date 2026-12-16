@@ -82,6 +82,20 @@ describe("updateActivityProposal", () => {
     vi.clearAllMocks();
   });
 
+  it("leaves every ballot alone when a Planner edits someone else's proposal", async () => {
+    const fake = stubStore({
+      [ACTIVITY_PATH]: storedActivity,
+      [POLL_PATH]: storedPoll,
+    });
+
+    await update("uid-planner", TripRole.Planner);
+
+    const ballotWrites = fake.transaction.set.mock.calls.filter(([ref]) =>
+      ref.path.includes("/ballots/"),
+    );
+    expect(ballotWrites).toEqual([]);
+  });
+
   it("lets the proposer replace the proposal fields", async () => {
     const fake = stubStore({
       [ACTIVITY_PATH]: storedActivity,

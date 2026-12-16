@@ -4,11 +4,13 @@ import {
   activityToFirebase,
   firebaseToActivity,
 } from "@/lib/firebase/schema/activity";
+import { activityPollId } from "@/lib/polls/activity-poll";
 import type { Activity, ActivityProposalInput } from "@/lib/types/activity";
+import { InterestVote } from "@/lib/types/interest-vote";
 import type { PollOption } from "@/lib/types/poll";
 import { TripRole } from "@/lib/types/trip";
 import { MalformedActivityError, NotFoundError } from "./errors";
-import { prepareActivityPollOptionUpsert } from "./polls";
+import { mergeBallotVotes, prepareActivityPollOptionUpsert } from "./polls";
 
 export class ActivityEditForbiddenError extends Error {
   constructor() {
@@ -81,8 +83,9 @@ function activityPollOption(activityId: string, label: string): PollOption {
 }
 
 /**
- * Creates an activity proposal on a stop and adds it as an option to the
- * stop's activity poll in one transaction, so every proposal can be voted on.
+ * Creates an activity proposal on a stop, adds it as an option to the stop's
+ * activity poll and records the proposer's Yes vote, all in one transaction, so
+ * every proposal can be voted on and starts with its proposer's support.
  * Returns the new activity id.
  */
 export async function createActivityProposal(
@@ -108,6 +111,12 @@ export async function createActivityProposal(
       createdAt: FieldValue.serverTimestamp(),
     });
     upsertOption(activityPollOption(activityRef.id, input.name));
+    mergeBallotVotes(db, transaction, {
+      tripId,
+      pollId: activityPollId(stopId),
+      uid,
+      votes: { [activityRef.id]: InterestVote.Yes },
+    });
   });
 
   return activityRef.id;
