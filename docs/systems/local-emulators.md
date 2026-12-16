@@ -152,6 +152,10 @@ Each running copy needs its own emulators, port and host:
   UTC sees them, run both the seed and the server in UTC (`TZ=UTC pnpm emulators:seed`,
   `TZ=UTC pnpm dev`) and use a browser in a US timezone. With both on the same
   local timezone, an off-by-one-day bug stays hidden.
+- **Notifications:** the bell is in the home page header (`/notifications`),
+  not on trip pages. A notification names the stop but not the trip, so on a
+  copy of the sample trip, check which trip a notification opens before acting
+  there.
 
 ## Switching users
 
