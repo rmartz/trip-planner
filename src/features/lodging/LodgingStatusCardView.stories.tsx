@@ -65,7 +65,9 @@ export const SaveFailed: Story = {
       canvas.getByLabelText(LODGING_STATUS_CARD_COPY.needLodgingLabel),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: LODGING_STATUS_CARD_COPY.save }),
+      canvas.getByRole("button", {
+        name: LODGING_STATUS_CARD_COPY.updateLodging,
+      }),
     );
   },
 };

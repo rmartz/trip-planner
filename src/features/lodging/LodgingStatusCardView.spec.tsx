@@ -53,7 +53,7 @@ describe("LodgingStatusCardView", () => {
   it("saves a chosen status", async () => {
     const { onSave } = renderCard();
     fireEvent.click(screen.getByLabelText(COPY.securedPrivateLabel));
-    fireEvent.click(screen.getByRole("button", { name: COPY.save }));
+    fireEvent.click(screen.getByRole("button", { name: COPY.updateLodging }));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith({
         status: LodgingStatus.SecuredPrivate,
@@ -67,7 +67,7 @@ describe("LodgingStatusCardView", () => {
     fireEvent.change(screen.getByLabelText(COPY.guestCountLabel), {
       target: { value: "3" },
     });
-    fireEvent.click(screen.getByRole("button", { name: COPY.save }));
+    fireEvent.click(screen.getByRole("button", { name: COPY.updateLodging }));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith({
         guestCount: 3,
@@ -79,7 +79,7 @@ describe("LodgingStatusCardView", () => {
   it("blocks hosting without a bed count", () => {
     renderCard();
     fireEvent.click(screen.getByLabelText(COPY.securedCapacityLabel));
-    const save = screen.getByRole("button", { name: COPY.save });
+    const save = screen.getByRole("button", { name: COPY.updateLodging });
     expect((save as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -117,7 +117,7 @@ describe("LodgingStatusCardView", () => {
         Promise.reject(new Error("You already have 2 guests sharing with you")),
     });
     fireEvent.click(screen.getByLabelText(COPY.needLodgingLabel));
-    fireEvent.click(screen.getByRole("button", { name: COPY.save }));
+    fireEvent.click(screen.getByRole("button", { name: COPY.updateLodging }));
     await waitFor(() => {
       expect(screen.getByRole("alert").textContent).toBe(
         "You already have 2 guests sharing with you",

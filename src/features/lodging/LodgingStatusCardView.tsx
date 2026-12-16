@@ -168,7 +168,7 @@ export function LodgingStatusCardView({
           )}
           <div className="flex gap-2">
             <Button type="submit" size="sm" disabled={!canSave}>
-              {isSaving ? COPY.saving : COPY.save}
+              {isSaving ? COPY.saving : COPY.updateLodging}
             </Button>
             {currentStatus !== undefined && (
               <Button
