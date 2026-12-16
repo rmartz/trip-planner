@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { OwnLodgingStatusInput } from "@/lib/trips/lodging";
 import { LODGING_ACTIONS_COPY } from "./use-lodging-actions.copy";
+import { lodgingInviteesQueryKey } from "./use-lodging-invitees";
 import { lodgingOverviewQueryKey } from "./use-lodging-overview";
 
 async function sendJson(url: string, method: string, body: unknown) {
@@ -38,7 +39,7 @@ export function useLodgingActions(tripId: string) {
         queryKey: lodgingOverviewQueryKey(tripId, stopId),
       }),
       queryClient.invalidateQueries({
-        queryKey: ["lodging-invitees", tripId, stopId],
+        queryKey: lodgingInviteesQueryKey(tripId, stopId),
       }),
       queryClient.invalidateQueries({ queryKey: ["trip", tripId] }),
     ]);

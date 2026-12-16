@@ -6,6 +6,7 @@ import {
   type OwnLodgingStatusInput,
 } from "@/lib/trips/lodging";
 import { NotFoundError, ValidationError } from "./errors";
+import { readInvitedUids, readPendingInviteUids } from "./lodging-invitations";
 import {
   LODGING_NOTIFICATION_TITLES,
   notifyLodgingChange,
@@ -23,13 +24,6 @@ async function getStopLodging(uid: string, tripId: string, stopId: string) {
     throw new NotFoundError("Stop not found");
   }
   return { lodgingRef: stopRef.collection("lodging"), stopRef, tripRef };
-}
-
-function readInvitedUids(data: FirebaseFirestore.DocumentData | undefined) {
-  const invitedUids = data?.["invitedUids"] as unknown;
-  return Array.isArray(invitedUids)
-    ? invitedUids.filter((id): id is string => typeof id === "string")
-    : [];
 }
 
 function validateGuestCount(guestCount: number | undefined): number {
@@ -87,18 +81,16 @@ export async function setOwnLodgingStatus(
         own?.["status"] === LodgingStatus.SharingWith
           ? (own["sharingWithUid"] as string | undefined)
           : undefined;
-      // An invitation is still pending only while the invitee needs a place,
-      // as in the host's guest picker. Reads go before the writes below, as
-      // transactions require.
-      const inviteeDocs =
+      // Reads go before the writes below, as transactions require.
+      const pendingInviteUids =
         wasHosting && !isHosting
-          ? await Promise.all(
-              readInvitedUids(own).map((id) => tx.get(lodgingRef.doc(id))),
+          ? await readPendingInviteUids(
+              tx,
+              tripRef,
+              lodgingRef,
+              readInvitedUids(own),
             )
           : [];
-      const pendingInviteUids = inviteeDocs
-        .filter((doc) => doc.data()?.["status"] === LodgingStatus.NeedLodging)
-        .map((doc) => doc.id);
       tx.set(lodgingRef.doc(uid), {
         status: input.status,
         updatedAt: FieldValue.serverTimestamp(),

@@ -236,6 +236,31 @@ describe("LodgingStatusCardView", () => {
       expect(onSave).not.toHaveBeenCalled();
     });
 
+    it("returns the form to hosting when the host keeps hosting", () => {
+      stopHosting({ guestNames: ["Taylor"] });
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: STOP_HOSTING_CONFIRM_COPY.cancelButton,
+        }),
+      );
+      const hosting = screen.getByRole<HTMLInputElement>("radio", {
+        name: new RegExp(COPY.securedCapacityLabel),
+      });
+      expect(hosting.checked).toBe(true);
+    });
+
+    it("puts focus back on the form when the host keeps hosting", () => {
+      stopHosting({ guestNames: ["Taylor"] });
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: STOP_HOSTING_CONFIRM_COPY.cancelButton,
+        }),
+      );
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: COPY.updateLodging }),
+      );
+    });
+
     it("doesn't ask when a host only changes their beds", async () => {
       const { onSave } = renderCard({
         currentStatus: LodgingStatus.SecuredCapacity,

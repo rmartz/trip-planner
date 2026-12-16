@@ -163,11 +163,11 @@ describe("LodgingPage", () => {
       expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
     });
 
-    it("falls back to every invitation until that list loads", () => {
+    it("falls back to every invitation to a member until that list loads", () => {
       setup("uid-guest", [HOSTING], TripRole.Guest, undefined, {
         "lodging-invitees": { isPending: true, isSuccess: false },
       });
-      expect(lastViewProps()["invitedNames"]).toEqual(["Sam", "uid-stale"]);
+      expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
     });
 
     it("leaves out invitees already staying with the host", () => {

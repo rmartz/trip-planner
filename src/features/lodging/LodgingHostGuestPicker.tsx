@@ -3,7 +3,10 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { tripMembersQueryOptions } from "@/features/trips";
-import { lodgingInviteesQueryOptions } from "./lodging-invitees-query";
+import {
+  lodgingInviteesQueryKey,
+  lodgingInviteesQueryOptions,
+} from "./use-lodging-invitees";
 import { LodgingHostGuestPickerView } from "./LodgingHostGuestPickerView";
 import { lodgingOverviewQueryKey } from "./use-lodging-overview";
 
@@ -54,7 +57,7 @@ export function LodgingHostGuestPicker({
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["lodging-invitees", tripId, stopId],
+          queryKey: lodgingInviteesQueryKey(tripId, stopId),
         }),
         queryClient.invalidateQueries({
           queryKey: ["lodging", tripId, stopId],

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +14,8 @@ import {
 } from "@/lib/trips/lodging";
 import type { Stop } from "@/lib/types/trip";
 import { LODGING_STATUS_CARD_COPY } from "./LodgingStatusCardView.copy";
-import { describeStatus, OPTION_LABELS } from "./lodging-status-labels";
+import { OPTION_LABELS } from "./lodging-status-labels";
+import { LodgingStatusSummaryView } from "./LodgingStatusSummaryView";
 import { StopHostingConfirmView } from "./StopHostingConfirmView";
 
 const COPY = LODGING_STATUS_CARD_COPY;
@@ -60,10 +62,9 @@ export function LodgingStatusCardView({
   const [saveError, setSaveError] = useState<string>();
   // The save waiting on the host to confirm they're stopping hosting.
   const [pendingStop, setPendingStop] = useState<OwnLodgingStatusInput>();
+  const submitRef = useRef<HTMLButtonElement>(null);
 
   const showForm = currentStatus === undefined || isEditing;
-  const showGuests =
-    currentStatus === LodgingStatus.SecuredCapacity && guestNames.length > 0;
   const parsedGuestCount = Number(draftGuestCount);
   const isHosting = draftStatus === LodgingStatus.SecuredCapacity;
   const canSave =
@@ -172,7 +173,13 @@ export function LodgingStatusCardView({
               guestNames={guestNames}
               invitedNames={invitedNames}
               onCancel={() => {
-                setPendingStop(undefined);
+                // Back to hosting, as the button says, with focus where the
+                // host left off once the form is unlocked.
+                flushSync(() => {
+                  setPendingStop(undefined);
+                  setDraftStatus(LodgingStatus.SecuredCapacity);
+                });
+                submitRef.current?.focus();
               }}
               onConfirm={() => {
                 setPendingStop(undefined);
@@ -186,7 +193,7 @@ export function LodgingStatusCardView({
             </p>
           )}
           <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={!canSave}>
+            <Button ref={submitRef} type="submit" size="sm" disabled={!canSave}>
               {isSaving ? COPY.saving : COPY.updateLodging}
             </Button>
             {currentStatus !== undefined && (
@@ -204,35 +211,14 @@ export function LodgingStatusCardView({
           </div>
         </form>
       ) : (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-zinc-500 dark:text-zinc-400">
-              {COPY.statusPrefix}
-            </span>
-            <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium dark:bg-zinc-800">
-              {describeStatus(
-                currentStatus,
-                guestCount,
-                spareBedCount,
-                sharingWithName,
-              )}
-            </span>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="ml-auto"
-              onClick={startEditing}
-            >
-              {COPY.edit}
-            </Button>
-          </div>
-          {showGuests && (
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              {COPY.guestsStaying(guestNames)}
-            </p>
-          )}
-        </div>
+        <LodgingStatusSummaryView
+          currentStatus={currentStatus}
+          guestCount={guestCount}
+          guestNames={guestNames}
+          onEdit={startEditing}
+          sharingWithName={sharingWithName}
+          spareBedCount={spareBedCount}
+        />
       )}
     </section>
   );

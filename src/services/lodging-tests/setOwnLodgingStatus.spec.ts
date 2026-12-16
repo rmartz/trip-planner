@@ -27,8 +27,11 @@ const STAMP = fakeFieldValue.serverTimestamp();
 function useFakeDb(seed: Partial<LodgingFakeDbSeed> = {}) {
   const fake = makeLodgingFakeDb({
     members: {
-      "uid-host": { role: TripRole.Guest },
+      "uid-elsewhere": { role: TripRole.Guest },
       "uid-guest": { role: TripRole.Guest },
+      "uid-host": { role: TripRole.Guest },
+      "uid-invitee": { role: TripRole.Guest },
+      "uid-own-place": { role: TripRole.Guest },
     },
     ...seed,
   });
@@ -214,7 +217,7 @@ describe("setOwnLodgingStatus", () => {
     );
   });
 
-  it("doesn't tell invitees who no longer need a place", async () => {
+  it("doesn't tell invitees who no longer need a place or left the trip", async () => {
     vi.mocked(notifyLodgingChange).mockClear();
     useFakeDb({
       lodging: {
@@ -229,6 +232,7 @@ describe("setOwnLodgingStatus", () => {
             "uid-elsewhere",
             "uid-own-place",
             "uid-no-record",
+            "uid-removed",
             "uid-invitee",
           ],
           status: LodgingStatus.SecuredCapacity,
@@ -240,6 +244,11 @@ describe("setOwnLodgingStatus", () => {
         },
         "uid-own-place": {
           status: LodgingStatus.SecuredPrivate,
+          updatedAt: STAMP,
+        },
+        // Still needs a place but is no longer on the trip.
+        "uid-removed": {
+          status: LodgingStatus.NeedLodging,
           updatedAt: STAMP,
         },
       },

@@ -20,10 +20,15 @@ async function fetchLodgingInvitees(
   return (await response.json()) as LodgingInviteesResponse;
 }
 
+/** The cache key of a host's invitees at a stop, for queries and invalidation. */
+export function lodgingInviteesQueryKey(tripId: string, stopId: string) {
+  return ["lodging-invitees", tripId, stopId] as const;
+}
+
 /** A host's invitable members and pending invitations at a stop. */
 export function lodgingInviteesQueryOptions(tripId: string, stopId: string) {
   return {
     queryFn: () => fetchLodgingInvitees(tripId, stopId),
-    queryKey: ["lodging-invitees", tripId, stopId],
+    queryKey: lodgingInviteesQueryKey(tripId, stopId),
   } as const;
 }
