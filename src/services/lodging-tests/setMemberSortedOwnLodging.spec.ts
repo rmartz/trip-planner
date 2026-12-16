@@ -17,8 +17,10 @@ import { recomputeLodgingGapCount } from "../lodging-overview";
 
 function makeMockDb({ stopExists = true }: { stopExists?: boolean } = {}) {
   const lodgingDocSet = vi.fn();
+  const lodgingDocDelete = vi.fn();
 
   const lodgingDoc = {
+    delete: lodgingDocDelete,
     set: lodgingDocSet,
   };
 
@@ -55,7 +57,7 @@ function makeMockDb({ stopExists = true }: { stopExists?: boolean } = {}) {
     collection: vi.fn(() => tripsCollection),
   };
 
-  return { mockDb, lodgingDocSet };
+  return { mockDb, lodgingDocDelete, lodgingDocSet };
 }
 
 function makeValidationMockDb({
@@ -148,14 +150,14 @@ describe("setMemberSortedOwnLodging", () => {
     );
   });
 
-  it("sets lodging status to NeedLodging when sortedOwn is false", async () => {
+  it("deletes the lodging entry when sortedOwn is false", async () => {
     vi.mocked(getLegMemberRole).mockResolvedValue(TripRole.Planner);
 
-    const { mockDb, lodgingDocSet } = makeMockDb();
+    const { mockDb, lodgingDocDelete } = makeMockDb();
     vi.mocked(getAdminFirestore).mockReturnValue(
       mockDb as unknown as ReturnType<typeof getAdminFirestore>,
     );
-    lodgingDocSet.mockResolvedValue(undefined);
+    lodgingDocDelete.mockResolvedValue(undefined);
 
     await setMemberSortedOwnLodging(
       "planner-uid",
@@ -165,11 +167,26 @@ describe("setMemberSortedOwnLodging", () => {
       false,
     );
 
-    expect(lodgingDocSet).toHaveBeenCalledOnce();
-    const [data] = lodgingDocSet.mock.calls[0]!;
-    expect((data as { status: LodgingStatus }).status).toBe(
-      LodgingStatus.NeedLodging,
+    expect(lodgingDocDelete).toHaveBeenCalledOnce();
+  });
+
+  it("does not write a status when sortedOwn is false", async () => {
+    vi.mocked(getLegMemberRole).mockResolvedValue(TripRole.Planner);
+
+    const { mockDb, lodgingDocSet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
     );
+
+    await setMemberSortedOwnLodging(
+      "planner-uid",
+      "trip-1",
+      "stop-1",
+      "member-1",
+      false,
+    );
+
+    expect(lodgingDocSet).not.toHaveBeenCalled();
   });
 });
 
@@ -275,5 +292,27 @@ describe("setMemberSortedOwnLodging — gap count", () => {
     );
 
     expect(vi.mocked(recomputeLodgingGapCount)).toHaveBeenCalledOnce();
+  });
+
+  it("recomputes the trip's lodging gap after deleting the entry", async () => {
+    vi.clearAllMocks();
+    vi.mocked(getLegMemberRole).mockResolvedValue(TripRole.Planner);
+    const { mockDb, lodgingDocDelete } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+
+    await setMemberSortedOwnLodging(
+      "planner-uid",
+      "trip-1",
+      "stop-1",
+      "member-1",
+      false,
+    );
+
+    const [deleteOrder] = lodgingDocDelete.mock.invocationCallOrder;
+    const [recomputeOrder] = vi.mocked(recomputeLodgingGapCount).mock
+      .invocationCallOrder;
+    expect(deleteOrder).toBeLessThan(recomputeOrder ?? 0);
   });
 });
