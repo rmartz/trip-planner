@@ -1,8 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { AppShell } from "@/features/nav";
-import { useTrip } from "@/features/trips";
+import { TripShell, useTrip } from "@/features/trips";
 import { TripOverviewPageView } from "./TripOverviewPageView";
 
 export default function TripOverviewPage() {
@@ -12,13 +11,10 @@ export default function TripOverviewPage() {
 
   const { data: trip, isLoading, isError } = useTrip(tripId);
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: trip?.name ?? "",
-        onBack: () => {
-          router.back();
-        },
+    <TripShell
+      tripId={tripId}
+      onBack={() => {
+        router.back();
       }}
     >
       <TripOverviewPageView
@@ -28,6 +24,6 @@ export default function TripOverviewPage() {
         lodgingGapCount={trip?.gapCount}
         transportGapCount={trip?.transportGapCount}
       />
-    </AppShell>
+    </TripShell>
   );
 }

@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { AppShell } from "@/features/nav";
-import { useTrip, useTripMembers } from "@/features/trips";
+import { TripShell, useTripMembers } from "@/features/trips";
 import {
   useExpenseSettings,
   useUpdateExpenseSettings,
@@ -40,7 +39,6 @@ export default function ExpenseSettingsPage() {
   const router = useRouter();
   const tripId = params.tripId;
 
-  const { data: trip } = useTrip(tripId);
   const { data: members, isLoading: isMembersLoading } = useTripMembers(tripId);
   const { data: settings, isLoading, isError } = useExpenseSettings(tripId);
   const { mutateAsync: updateSettings, isPending: isSubmitting } =
@@ -73,13 +71,11 @@ export default function ExpenseSettingsPage() {
   const isPageLoading = isLoading || isMembersLoading;
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: trip?.name ?? COPY.pageTitle,
-        onBack: () => {
-          router.push(`/trips/${tripId}/expenses`);
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={COPY.pageTitle}
+      onBack={() => {
+        router.push(`/trips/${tripId}/expenses`);
       }}
     >
       {isPageLoading && (
@@ -130,6 +126,6 @@ export default function ExpenseSettingsPage() {
       {saveError !== null && (
         <p className="p-4 text-sm text-red-500">{saveError}</p>
       )}
-    </AppShell>
+    </TripShell>
   );
 }

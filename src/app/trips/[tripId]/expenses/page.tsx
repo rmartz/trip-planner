@@ -1,8 +1,12 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { AppShell } from "@/features/nav";
-import { useTrip, useTripMembers, useTripStop } from "@/features/trips";
+import {
+  TripShell,
+  useTrip,
+  useTripMembers,
+  useTripStop,
+} from "@/features/trips";
 import { useExpenses } from "@/hooks/use-expenses";
 import { ExpenseLinkedEntityType } from "@/lib/types/expense";
 import {
@@ -18,11 +22,7 @@ export default function ExpensesPage() {
   const router = useRouter();
   const tripId = params.tripId;
 
-  const {
-    data: trip,
-    isLoading: tripLoading,
-    isError: tripError,
-  } = useTrip(tripId);
+  const { isLoading: tripLoading, isError: tripError } = useTrip(tripId);
   const {
     data: expenses,
     isLoading: expensesLoading,
@@ -90,13 +90,11 @@ export default function ExpensesPage() {
   }
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: trip?.name ?? EXPENSES_LIST_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.push(`/trips/${tripId}`);
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={EXPENSES_LIST_PAGE_COPY.pageTitle}
+      onBack={() => {
+        router.push(`/trips/${tripId}`);
       }}
     >
       <ExpensesListPageView
@@ -119,6 +117,6 @@ export default function ExpensesPage() {
           router.push(`/trips/${tripId}/expenses/new`);
         }}
       />
-    </AppShell>
+    </TripShell>
   );
 }

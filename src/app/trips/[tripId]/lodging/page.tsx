@@ -12,8 +12,11 @@ import {
   useLodgingOverview,
 } from "@/features/lodging";
 import { useAuth } from "@/hooks/use-auth";
-import { AppShell } from "@/features/nav";
-import { tripMembersQueryOptions, useTripStop } from "@/features/trips";
+import {
+  tripMembersQueryOptions,
+  TripShell,
+  useTripStop,
+} from "@/features/trips";
 import { LodgingStatus } from "@/lib/types/lodging";
 import { TripRole } from "@/lib/types/trip";
 import { LODGING_PAGE_COPY } from "./copy";
@@ -79,13 +82,11 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   }
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: LODGING_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.back();
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={LODGING_PAGE_COPY.pageTitle}
+      onBack={() => {
+        router.back();
       }}
     >
       {isLoading ? (
@@ -151,6 +152,6 @@ export default function LodgingPage({ params }: LodgingPageProps) {
           stop={stop}
         />
       )}
-    </AppShell>
+    </TripShell>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { AppShell } from "@/features/nav";
 import { useStops } from "@/hooks/use-stops";
 import { ScheduleBuilder } from "../../ScheduleBuilder";
 import { SCHEDULE_BUILDER_PAGE_COPY } from "../../ScheduleBuilderPage.copy";
+import { TripShell } from "@/features/trips";
 
 export default function ScheduleBuilderPage() {
   const params = useParams<{ tripId: string; stopId: string }>();
@@ -16,13 +16,11 @@ export default function ScheduleBuilderPage() {
   const stop = data?.stops.find((s) => s.stopId === stopId);
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: SCHEDULE_BUILDER_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.push(`/trips/${tripId}/schedule`);
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={SCHEDULE_BUILDER_PAGE_COPY.pageTitle}
+      onBack={() => {
+        router.push(`/trips/${tripId}/schedule`);
       }}
     >
       <ScheduleBuilder
@@ -30,6 +28,6 @@ export default function ScheduleBuilderPage() {
         stopId={stopId}
         stopName={stop?.name ?? SCHEDULE_BUILDER_PAGE_COPY.unknownStop}
       />
-    </AppShell>
+    </TripShell>
   );
 }

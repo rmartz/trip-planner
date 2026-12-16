@@ -1,20 +1,17 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { AppShell } from "@/features/nav";
 import {
   ScreenDestinationsTripView,
   useTripDestinations,
 } from "@/features/destinations";
-import { useTrip } from "@/features/trips";
+import { TripShell } from "@/features/trips";
 import { DESTINATIONS_TRIP_PAGE_COPY } from "./DestinationsTripPageView.copy";
 
 export default function DestinationsTripPage() {
   const params = useParams<{ tripId: string }>();
   const router = useRouter();
   const tripId = params.tripId;
-
-  const { data: trip } = useTrip(tripId);
 
   const {
     data: destinations,
@@ -23,13 +20,11 @@ export default function DestinationsTripPage() {
   } = useTripDestinations(tripId);
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: trip?.name ?? DESTINATIONS_TRIP_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.push(`/trips/${tripId}`);
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={DESTINATIONS_TRIP_PAGE_COPY.pageTitle}
+      onBack={() => {
+        router.push(`/trips/${tripId}`);
       }}
     >
       <ScreenDestinationsTripView
@@ -44,6 +39,6 @@ export default function DestinationsTripPage() {
           router.push(`/destinations`);
         }}
       />
-    </AppShell>
+    </TripShell>
   );
 }

@@ -12,8 +12,7 @@ import { useUpdateStop } from "@/hooks/use-update-stop";
 import { useReorderStops } from "@/hooks/use-reorder-stops";
 import { TripStructurePageView } from "./TripStructurePageView";
 import { AddStopFormView } from "./AddStopFormView";
-import { RemoveLegConfirmModalView } from "@/features/trips";
-import { AppShell } from "@/features/nav";
+import { RemoveLegConfirmModalView, TripShell } from "@/features/trips";
 import { TRIP_STRUCTURE_COPY } from "./copy";
 
 interface TripStructurePageProps {
@@ -74,13 +73,11 @@ export default function TripStructurePage({ params }: TripStructurePageProps) {
   }, [removeLegState, tripId, refetchLegs]);
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: TRIP_STRUCTURE_COPY.pageTitle,
-        onBack: () => {
-          router.back();
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={TRIP_STRUCTURE_COPY.pageTitle}
+      onBack={() => {
+        router.back();
       }}
     >
       <div>
@@ -165,6 +162,6 @@ export default function TripStructurePage({ params }: TripStructurePageProps) {
           }}
         />
       </div>
-    </AppShell>
+    </TripShell>
   );
 }

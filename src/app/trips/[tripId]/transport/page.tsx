@@ -4,7 +4,6 @@ import { use, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { AppShell } from "@/features/nav";
 import {
   makeGuestDirectionSummaries,
   makePlannerDirectionSummaries,
@@ -13,7 +12,11 @@ import {
   useTransportActions,
   useTransportOverview,
 } from "@/features/transport";
-import { tripMembersQueryOptions, useTripStop } from "@/features/trips";
+import {
+  TripShell,
+  tripMembersQueryOptions,
+  useTripStop,
+} from "@/features/trips";
 import {
   TRANSPORT_DIRECTIONS,
   TransportationStatus,
@@ -59,13 +62,11 @@ export default function TransportPage({ params }: TransportPageProps) {
   }
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: TRANSPORT_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.back();
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={TRANSPORT_PAGE_COPY.pageTitle}
+      onBack={() => {
+        router.back();
       }}
     >
       {stopsFailed ||
@@ -131,6 +132,6 @@ export default function TransportPage({ params }: TransportPageProps) {
           }
         />
       )}
-    </AppShell>
+    </TripShell>
   );
 }

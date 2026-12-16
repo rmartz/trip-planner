@@ -1,9 +1,8 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { AppShell } from "@/features/nav";
 import { useStops } from "@/hooks/use-stops";
-import { useTrip } from "@/features/trips";
+import { TripShell, useTrip } from "@/features/trips";
 import { TripRole } from "@/lib/types/trip";
 import {
   RsvpPageView,
@@ -38,11 +37,7 @@ export default function RsvpPage() {
   const router = useRouter();
   const tripId = params.tripId;
 
-  const {
-    data: trip,
-    isLoading: isTripLoading,
-    isError: isTripError,
-  } = useTrip(tripId);
+  const { isLoading: isTripLoading, isError: isTripError } = useTrip(tripId);
   const {
     data: stopsData,
     isLoading: isStopsLoading,
@@ -59,13 +54,11 @@ export default function RsvpPage() {
   const viewerRole = stopsData?.role ?? TripRole.Guest;
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: trip?.name ?? RSVP_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.push(`/trips/${tripId}`);
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={RSVP_PAGE_COPY.pageTitle}
+      onBack={() => {
+        router.push(`/trips/${tripId}`);
       }}
     >
       <RsvpPageView
@@ -80,6 +73,6 @@ export default function RsvpPage() {
           // RSVP decline mutations are out of scope for this scaffold (#55).
         }}
       />
-    </AppShell>
+    </TripShell>
   );
 }

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { Trip } from "@/lib/types/trip";
 import { getTripPhase } from "@/lib/trips/phase";
-import { formatDateRange } from "@/lib/trips/format";
 import { PhasePill } from "@/features/trips";
 import { TRIP_OVERVIEW_PAGE_COPY } from "./TripOverviewPageView.copy";
 
@@ -104,57 +103,43 @@ export function TripOverviewPageView({
         </p>
       )}
       {!isLoading && !isError && trip !== undefined && (
-        <>
-          <header
-            data-testid="trip-overview-header"
-            className="flex flex-col gap-2 border-b border-zinc-200 px-4 py-5 dark:border-zinc-800 sm:px-6 lg:px-8"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                {trip.name}
-              </h1>
-              <PhasePill phase={getTripPhase(trip)} />
-            </div>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              {formatDateRange(trip.startDate, trip.endDate)}
-            </p>
-          </header>
-
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
               {TRIP_OVERVIEW_PAGE_COPY.sectionsHeading}
             </h2>
-            <nav
-              data-testid="trip-overview-sections"
-              className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              {SECTION_LINKS.map((section) => (
-                <Link
-                  key={section.id}
-                  href={section.href(trip.tripId)}
-                  className="flex items-center justify-between rounded-lg border border-zinc-200 px-4 py-4 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
-                >
-                  <span className="flex flex-col gap-0.5">
-                    <span>{section.label}</span>
-                    {section.id === "lodging" && lodgingSubline && (
-                      <span className="text-xs font-normal text-amber-600 dark:text-amber-400">
-                        {lodgingSubline}
-                      </span>
-                    )}
-                    {section.id === "transport" && transportSubline && (
-                      <span className="text-xs font-normal text-amber-600 dark:text-amber-400">
-                        {transportSubline}
-                      </span>
-                    )}
-                  </span>
-                  <span aria-hidden="true" className="text-zinc-400">
-                    →
-                  </span>
-                </Link>
-              ))}
-            </nav>
-          </main>
-        </>
+            <PhasePill phase={getTripPhase(trip)} />
+          </div>
+          <nav
+            data-testid="trip-overview-sections"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {SECTION_LINKS.map((section) => (
+              <Link
+                key={section.id}
+                href={section.href(trip.tripId)}
+                className="flex items-center justify-between rounded-lg border border-zinc-200 px-4 py-4 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+              >
+                <span className="flex flex-col gap-0.5">
+                  <span>{section.label}</span>
+                  {section.id === "lodging" && lodgingSubline && (
+                    <span className="text-xs font-normal text-amber-600 dark:text-amber-400">
+                      {lodgingSubline}
+                    </span>
+                  )}
+                  {section.id === "transport" && transportSubline && (
+                    <span className="text-xs font-normal text-amber-600 dark:text-amber-400">
+                      {transportSubline}
+                    </span>
+                  )}
+                </span>
+                <span aria-hidden="true" className="text-zinc-400">
+                  →
+                </span>
+              </Link>
+            ))}
+          </nav>
+        </main>
       )}
     </div>
   );

@@ -10,9 +10,8 @@ import {
   useProposeActivity,
   useUpdateActivity,
 } from "@/features/activities";
-import { AppShell } from "@/features/nav";
 import { useCastVote, usePolls } from "@/features/polls";
-import { useTrip, useTripMembers } from "@/features/trips";
+import { TripShell, useTrip, useTripMembers } from "@/features/trips";
 import { useAuth } from "@/hooks/use-auth";
 import { useStops } from "@/hooks/use-stops";
 import { findActivityPollOption } from "@/lib/polls/activity-poll";
@@ -108,13 +107,11 @@ export default function ActivitiesTripPage() {
   };
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: trip.data?.name ?? COPY.pageTitle,
-        onBack: () => {
-          router.push(`/trips/${tripId}`);
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={COPY.pageTitle}
+      onBack={() => {
+        router.push(`/trips/${tripId}`);
       }}
     >
       <ActivitiesTripPageView
@@ -186,6 +183,6 @@ export default function ActivitiesTripPage() {
           />
         </SheetContent>
       </Sheet>
-    </AppShell>
+    </TripShell>
   );
 }

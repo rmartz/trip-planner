@@ -4,9 +4,9 @@ import { useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArchivePageView } from "./ArchivePageView";
-import { AppShell } from "@/features/nav";
 import type { Leg } from "@/lib/types/trip";
 import { ARCHIVE_PAGE_COPY } from "./ArchivePageView.copy";
+import { TripShell } from "@/features/trips";
 
 async function fetchArchivedLegs(tripId: string): Promise<Leg[]> {
   const res = await fetch(`/api/trips/${tripId}/legs/archived`);
@@ -50,13 +50,11 @@ export default function ArchivePage() {
   );
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: ARCHIVE_PAGE_COPY.heading,
-        onBack: () => {
-          router.back();
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={ARCHIVE_PAGE_COPY.heading}
+      onBack={() => {
+        router.back();
       }}
     >
       <ArchivePageView
@@ -64,6 +62,6 @@ export default function ArchivePage() {
         onRestore={(legId) => void handleRestore(legId)}
         onDeleteForever={(legId) => void handleDeleteForever(legId)}
       />
-    </AppShell>
+    </TripShell>
   );
 }
