@@ -21,11 +21,11 @@ export const metadata: Metadata = {
     "Plan group trips together — shared itineraries, lodging, expenses, and RSVPs in one place.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
+interface RootLayoutProps {
   children: React.ReactNode;
-}>) {
+}
+
+export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
     <html
       lang="en"

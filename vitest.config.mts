@@ -16,7 +16,7 @@ export default defineConfig({
         test: {
           name: "node",
           environment: "node",
-          include: ["src/**/*.spec.ts"],
+          include: ["src/**/*.spec.ts", "eslint-rules/**/*.spec.ts"],
           exclude: ["src/hooks/**/*.spec.ts"],
         },
         resolve: {
