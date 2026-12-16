@@ -12,5 +12,11 @@ export interface LodgingRecord {
   guestCount?: number;
   invitedUids?: string[];
   sharingWithUid?: string;
+  /**
+   * A host's beds not yet taken by guests (their spare beds). Computed on
+   * read for the hosts a member sees as offers and for a hosting member's own
+   * record; never stored.
+   */
+  freeBedCount?: number;
   updatedAt: Date;
 }

@@ -1,7 +1,8 @@
 export const LODGING_GUEST_OVERVIEW_COPY = {
   acceptOfferAriaLabel: (host: string) => `Accept offer from ${host}`,
   acceptOfferButton: "Accept offer",
-  bedsLabel: (n: number) => `${String(n)} bed${n === 1 ? "" : "s"}`,
+  cancelStayAriaLabel: (host: string) => `Cancel your stay with ${host}`,
+  cancelStayButton: "Cancel my stay",
   declineOfferAriaLabel: (host: string) => `Decline offer from ${host}`,
   declineOfferButton: "Decline",
   emptyOffersText: "No lodging offers visible for this stop yet.",
@@ -12,4 +13,6 @@ export const LODGING_GUEST_OVERVIEW_COPY = {
   offerStatusDeclined: "Declined",
   offerStatusPending: "Pending",
   sortedOwnLodgingLabel: "I've sorted my own lodging for this stop",
+  spareBedsLabel: (n: number) =>
+    n === 0 ? "Full" : `${String(n)} spare bed${n === 1 ? "" : "s"}`,
 } as const;

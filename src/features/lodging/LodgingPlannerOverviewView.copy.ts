@@ -1,6 +1,5 @@
 export const LODGING_PLANNER_OVERVIEW_COPY = {
   balancedPill: "balanced",
-  bedsLabel: (n: number) => `${String(n)} bed${n === 1 ? "" : "s"}`,
   demandCardTitle: "Demand",
   gapPill: (gap: number) => `gap: ${String(gap)} beds`,
   heading: "Lodging",
@@ -10,6 +9,7 @@ export const LODGING_PLANNER_OVERVIEW_COPY = {
   nonAccountMembersTitle: "Non-account members",
   publicVisibility: "public",
   sortedOwnLodgingLabel: "Sorted own lodging",
+  spareBedsLabel: (n: number) => `${String(n)} spare bed${n === 1 ? "" : "s"}`,
   statusHaveOwn: "Have own",
   statusNeedLodging: "Need place",
   statusNoReply: "No reply",

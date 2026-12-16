@@ -5,6 +5,7 @@ import type { LodgingStatus } from "@/lib/types/lodging";
 import type { LodgingRecord } from "@/lib/types/lodging";
 
 interface LodgingRecordJson {
+  freeBedCount?: number;
   guestCount?: number;
   invitedUids?: string[];
   sharingWithUid?: string;

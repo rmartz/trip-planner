@@ -5,12 +5,17 @@ import { NotFoundError, PlannerOnlyError } from "../errors";
 
 vi.mock("@/lib/firebase/admin", () => ({ getAdminFirestore: vi.fn() }));
 vi.mock("../legs", () => ({ getLegMemberRole: vi.fn() }));
+vi.mock("../lodging-overview", async (importActual) => ({
+  ...(await importActual<typeof import("../lodging-overview")>()),
+  recomputeLodgingGapCount: vi.fn(),
+}));
 
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { getLegMemberRole } from "../legs";
 import { setMemberSortedOwnLodging } from "../lodging";
+import { recomputeLodgingGapCount } from "../lodging-overview";
 
-function makeMockDb() {
+function makeMockDb({ stopExists = true }: { stopExists?: boolean } = {}) {
   const lodgingDocSet = vi.fn();
 
   const lodgingDoc = {
@@ -23,6 +28,7 @@ function makeMockDb() {
 
   const stopDoc = {
     collection: vi.fn(() => lodgingCollection),
+    get: vi.fn().mockResolvedValue({ exists: stopExists }),
   };
 
   const stopsCollection = {
@@ -72,6 +78,7 @@ function makeValidationMockDb({
 
   const stopDoc = {
     collection: vi.fn(() => lodgingCollection),
+    get: vi.fn().mockResolvedValue({ exists: true }),
   };
 
   const stopsCollection = {
@@ -210,6 +217,25 @@ describe("setMemberSortedOwnLodging — non-account member validation", () => {
     expect(lodgingDocSet).not.toHaveBeenCalled();
   });
 
+  it("throws NotFoundError without writing when the stop does not exist", async () => {
+    const { mockDb, lodgingDocSet } = makeMockDb({ stopExists: false });
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+
+    await expect(
+      setMemberSortedOwnLodging(
+        "planner-uid",
+        "trip-1",
+        "stop-missing",
+        "member-na-1",
+        true,
+      ),
+    ).rejects.toThrow(NotFoundError);
+
+    expect(lodgingDocSet).not.toHaveBeenCalled();
+  });
+
   it("succeeds and writes when memberId is a valid non-account member", async () => {
     const { mockDb, lodgingDocSet } = makeValidationMockDb({
       nonAccountMemberExists: true,
@@ -229,5 +255,25 @@ describe("setMemberSortedOwnLodging — non-account member validation", () => {
     ).resolves.toBeUndefined();
 
     expect(lodgingDocSet).toHaveBeenCalledOnce();
+  });
+});
+
+describe("setMemberSortedOwnLodging — gap count", () => {
+  it("recomputes the trip's lodging gap after writing", async () => {
+    vi.mocked(getLegMemberRole).mockResolvedValue(TripRole.Planner);
+    const { mockDb } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+
+    await setMemberSortedOwnLodging(
+      "planner-uid",
+      "trip-1",
+      "stop-1",
+      "member-1",
+      true,
+    );
+
+    expect(vi.mocked(recomputeLodgingGapCount)).toHaveBeenCalledOnce();
   });
 });

@@ -15,6 +15,7 @@ export interface LodgingHostGuestPickerViewProps {
   isSubmitting: boolean;
   onSave: () => void;
   onToggleGuest: (uid: string) => void;
+  saveFailed?: boolean;
   selectedUids: ReadonlySet<string>;
 }
 
@@ -23,6 +24,7 @@ export function LodgingHostGuestPickerView({
   isSubmitting,
   onSave,
   onToggleGuest,
+  saveFailed = false,
   selectedUids,
 }: LodgingHostGuestPickerViewProps) {
   return (
@@ -53,6 +55,12 @@ export function LodgingHostGuestPickerView({
             </li>
           ))}
         </ul>
+      )}
+
+      {saveFailed && (
+        <p role="alert" className="text-sm text-destructive">
+          {COPY.saveFailed}
+        </p>
       )}
 
       <Button type="button" disabled={isSubmitting} onClick={onSave}>

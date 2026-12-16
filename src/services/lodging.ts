@@ -4,8 +4,13 @@ import { firebaseToLodging } from "@/lib/firebase/schema/lodging";
 import { LodgingStatus } from "@/lib/types/lodging";
 import type { LodgingRecord } from "@/lib/types/lodging";
 import { TripRole } from "@/lib/types/trip";
+import { countAcceptedGuests } from "@/lib/trips/lodging";
 import { NotFoundError, PlannerOnlyError } from "./errors";
 import { getLegMemberRole } from "./legs";
+import {
+  getTripRefForMember,
+  recomputeLodgingGapCount,
+} from "./lodging-overview";
 import { writeNotificationsForLodgingOffer } from "./notify-offer";
 
 export interface LodgingInviteeCandidates {
@@ -36,11 +41,12 @@ export async function setMemberSortedOwnLodging(
     throw new NotFoundError("Member not found in non-account members");
   }
 
-  const lodgingRef = tripRef
-    .collection("stops")
-    .doc(stopId)
-    .collection("lodging")
-    .doc(memberId);
+  const stopRef = tripRef.collection("stops").doc(stopId);
+  const stopDoc = await stopRef.get();
+  if (!stopDoc.exists) {
+    throw new NotFoundError("Stop not found");
+  }
+  const lodgingRef = stopRef.collection("lodging").doc(memberId);
 
   if (sortedOwn) {
     await lodgingRef.set(
@@ -59,6 +65,7 @@ export async function setMemberSortedOwnLodging(
       { merge: true },
     );
   }
+  await recomputeLodgingGapCount(tripRef, stopRef);
 }
 
 export async function getLodgingForStop(
@@ -82,6 +89,34 @@ export async function getLodgingForStop(
 
   const ownRecord = firebaseToLodging(uid, stopId, ownDoc.data() ?? {});
 
+  if (
+    ownRecord.status === LodgingStatus.SharingWith &&
+    ownRecord.sharingWithUid !== undefined
+  ) {
+    const hostDoc = await lodgingRef.doc(ownRecord.sharingWithUid).get();
+    return hostDoc.exists
+      ? [ownRecord, firebaseToLodging(hostDoc.id, stopId, hostDoc.data() ?? {})]
+      : [ownRecord];
+  }
+
+  if (ownRecord.status === LodgingStatus.SecuredCapacity) {
+    const guestsSnapshot = await lodgingRef
+      .where("status", "==", LodgingStatus.SharingWith)
+      .get();
+    const guests = guestsSnapshot.docs.map((doc) =>
+      firebaseToLodging(doc.id, stopId, doc.data()),
+    );
+    return [
+      {
+        ...ownRecord,
+        freeBedCount: Math.max(
+          0,
+          (ownRecord.guestCount ?? 0) - countAcceptedGuests(uid, guests),
+        ),
+      },
+    ];
+  }
+
   if (ownRecord.status !== LodgingStatus.NeedLodging) {
     return [ownRecord];
   }
@@ -90,10 +125,27 @@ export async function getLodgingForStop(
     .where("status", "==", LodgingStatus.SecuredCapacity)
     .where("invitedUids", "array-contains", uid)
     .get();
+  if (invitedSnapshot.docs.length === 0) {
+    return [ownRecord];
+  }
 
-  const invitedRecords = invitedSnapshot.docs.map((doc) =>
+  const guestsSnapshot = await lodgingRef
+    .where("status", "==", LodgingStatus.SharingWith)
+    .get();
+  const guests = guestsSnapshot.docs.map((doc) =>
     firebaseToLodging(doc.id, stopId, doc.data()),
   );
+
+  const invitedRecords = invitedSnapshot.docs.map((doc) => {
+    const host = firebaseToLodging(doc.id, stopId, doc.data());
+    return {
+      ...host,
+      freeBedCount: Math.max(
+        0,
+        (host.guestCount ?? 0) - countAcceptedGuests(host.uid, guests),
+      ),
+    };
+  });
 
   return [ownRecord, ...invitedRecords];
 }
@@ -166,18 +218,6 @@ export async function setLodgingInvitees(
   }
 }
 
-async function getTripRefForMember(uid: string, tripId: string) {
-  const db = getAdminFirestore();
-  const tripRef = db.collection("trips").doc(tripId);
-  const memberDoc = await tripRef.collection("members").doc(uid).get();
-
-  if (!memberDoc.exists) {
-    throw new NotFoundError("Trip not found");
-  }
-
-  return tripRef;
-}
-
 async function getEligibleInviteeUids(
   hostUid: string,
   tripRef: FirebaseFirestore.DocumentReference,
@@ -198,10 +238,6 @@ async function getEligibleInviteeUids(
   return new Set(
     membersSnapshot.docs
       .filter((doc) => doc.id !== hostUid)
-      .filter(
-        (doc) =>
-          (doc.data()["role"] as string | undefined) !== TripRole.Planner,
-      )
       .filter(
         (doc) => lodgingStatusByUid.get(doc.id) === LodgingStatus.NeedLodging,
       )

@@ -9,6 +9,11 @@ timestamp: 2026-06-18
 
 - **2026-12-15** — Added the
   [apply-lint-suggestions](scripts/apply-lint-suggestions.md) Script page.
+- **2026-12-14** — Added the
+  [Lodging Status, Offers and Gap Count](systems/lodging.md) System page
+  (#679): guest self-entry, host offers, accept/decline and their
+  notifications, free beds, Planner demand and supply, and the lodging gap
+  count.
 - **2026-12-14** — Noted in
   [memberUids Fan-Out Invariant](systems/member-uids-fan-out.md) that polls and
   activities don't carry `memberUids`. [Trip Polls and Activity

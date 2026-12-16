@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Stop } from "@/lib/types/trip";
+import { CancelStayConfirmView } from "./CancelStayConfirmView";
 import { LODGING_GUEST_OVERVIEW_COPY } from "./LodgingGuestOverviewView.copy";
 
 const COPY = LODGING_GUEST_OVERVIEW_COPY;
@@ -13,6 +15,7 @@ export enum LodgingGuestOfferStatus {
 }
 
 export interface LodgingGuestOffer {
+  /** The host's free beds; 0 means the offer is full. */
   bedCount?: number;
   hostName: string;
   offerId: string;
@@ -54,13 +57,24 @@ function offerStatusPill(status: LodgingGuestOfferStatus): {
 }
 
 interface OfferRowProps {
+  confirmingDecline: boolean;
   offer: LodgingGuestOffer;
   onAccept: () => void;
+  onCancelDecline: () => void;
+  onConfirmDecline: () => void;
   onDecline: () => void;
 }
 
-function OfferRow({ offer, onAccept, onDecline }: OfferRowProps) {
+function OfferRow({
+  confirmingDecline,
+  offer,
+  onAccept,
+  onCancelDecline,
+  onConfirmDecline,
+  onDecline,
+}: OfferRowProps) {
   const pill = offerStatusPill(offer.status);
+  const isAccepted = offer.status === LodgingGuestOfferStatus.Accepted;
   return (
     <li
       data-testid="lodging-guest-offer-row"
@@ -76,22 +90,21 @@ function OfferRow({ offer, onAccept, onDecline }: OfferRowProps) {
       </div>
       <p className="text-sm text-zinc-500 dark:text-zinc-400">
         {offer.offerLabel}
-        {offer.bedCount !== undefined && ` · ${COPY.bedsLabel(offer.bedCount)}`}
+        {offer.bedCount !== undefined &&
+          ` · ${COPY.spareBedsLabel(offer.bedCount)}`}
       </p>
       <div className="flex gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant={
-            offer.status === LodgingGuestOfferStatus.Accepted
-              ? "default"
-              : "outline"
-          }
-          aria-label={COPY.acceptOfferAriaLabel(offer.hostName)}
-          onClick={onAccept}
-        >
-          {COPY.acceptOfferButton}
-        </Button>
+        {!isAccepted && offer.bedCount !== 0 && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-label={COPY.acceptOfferAriaLabel(offer.hostName)}
+            onClick={onAccept}
+          >
+            {COPY.acceptOfferButton}
+          </Button>
+        )}
         <Button
           type="button"
           size="sm"
@@ -100,25 +113,40 @@ function OfferRow({ offer, onAccept, onDecline }: OfferRowProps) {
               ? "default"
               : "outline"
           }
-          aria-label={COPY.declineOfferAriaLabel(offer.hostName)}
+          aria-label={
+            isAccepted
+              ? COPY.cancelStayAriaLabel(offer.hostName)
+              : COPY.declineOfferAriaLabel(offer.hostName)
+          }
           onClick={onDecline}
         >
-          {COPY.declineOfferButton}
+          {isAccepted ? COPY.cancelStayButton : COPY.declineOfferButton}
         </Button>
       </div>
+      {confirmingDecline && (
+        <CancelStayConfirmView
+          hostName={offer.hostName}
+          onCancel={onCancelDecline}
+          onConfirm={onConfirmDecline}
+        />
+      )}
     </li>
   );
 }
 
 interface StopSectionProps {
+  confirmingOfferId: string | undefined;
   onAcceptOffer: (stopId: string, offerId: string) => void;
+  onConfirmingOfferChange: (offerId: string | undefined) => void;
   onDeclineOffer: (stopId: string, offerId: string) => void;
   onToggleSortedOwn: (stopId: string, sortedOwn: boolean) => void;
   summary: LodgingGuestStopSummary;
 }
 
 function StopSection({
+  confirmingOfferId,
   onAcceptOffer,
+  onConfirmingOfferChange,
   onDeclineOffer,
   onToggleSortedOwn,
   summary,
@@ -143,11 +171,25 @@ function StopSection({
           {offers.map((offer) => (
             <OfferRow
               key={offer.offerId}
+              confirmingDecline={
+                confirmingOfferId === `${stop.stopId}/${offer.offerId}`
+              }
               offer={offer}
               onAccept={() => {
                 onAcceptOffer(stop.stopId, offer.offerId);
               }}
+              onCancelDecline={() => {
+                onConfirmingOfferChange(undefined);
+              }}
+              onConfirmDecline={() => {
+                onConfirmingOfferChange(undefined);
+                onDeclineOffer(stop.stopId, offer.offerId);
+              }}
               onDecline={() => {
+                if (offer.status === LodgingGuestOfferStatus.Accepted) {
+                  onConfirmingOfferChange(`${stop.stopId}/${offer.offerId}`);
+                  return;
+                }
                 onDeclineOffer(stop.stopId, offer.offerId);
               }}
             />
@@ -175,6 +217,21 @@ export function LodgingGuestOverviewView({
   onToggleSortedOwn,
   stops,
 }: LodgingGuestOverviewViewProps) {
+  const [confirmingOfferId, setConfirmingOfferId] = useState<
+    string | undefined
+  >();
+  // A confirmation only makes sense while its offer is still accepted; drop
+  // it if a save or refetch changed the offer, so it can't reappear later.
+  const confirmingStillAccepted = stops.some(({ offers, stop }) =>
+    offers.some(
+      (offer) =>
+        `${stop.stopId}/${offer.offerId}` === confirmingOfferId &&
+        offer.status === LodgingGuestOfferStatus.Accepted,
+    ),
+  );
+  if (confirmingOfferId !== undefined && !confirmingStillAccepted) {
+    setConfirmingOfferId(undefined);
+  }
   return (
     <div className="flex flex-col gap-4 p-4">
       <header className="flex flex-col gap-0.5">
@@ -197,7 +254,11 @@ export function LodgingGuestOverviewView({
             <StopSection
               key={summary.stop.stopId}
               summary={summary}
+              confirmingOfferId={
+                confirmingStillAccepted ? confirmingOfferId : undefined
+              }
               onAcceptOffer={onAcceptOffer}
+              onConfirmingOfferChange={setConfirmingOfferId}
               onDeclineOffer={onDeclineOffer}
               onToggleSortedOwn={onToggleSortedOwn}
             />

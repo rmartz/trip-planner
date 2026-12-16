@@ -36,6 +36,7 @@ describe("getLodgingForStop", () => {
   const stopGet = vi.fn();
   const ownDocGet = vi.fn();
   const invitedQueryGet = vi.fn();
+  const guestsQueryGet = vi.fn();
   const firstWhere = vi.fn();
   const secondWhere = vi.fn();
   const tripCollection = vi.fn();
@@ -49,7 +50,10 @@ describe("getLodgingForStop", () => {
       mockDb as unknown as ReturnType<typeof getAdminFirestore>,
     );
 
-    firstWhere.mockReturnValue({ where: secondWhere });
+    // The invited-hosts query chains a second where(); the guests-sharing
+    // query (for free beds) reads straight after the first.
+    firstWhere.mockReturnValue({ get: guestsQueryGet, where: secondWhere });
+    guestsQueryGet.mockResolvedValue({ docs: [] });
     secondWhere.mockReturnValue({ get: invitedQueryGet });
 
     const lodgingCollection = {
@@ -150,5 +154,109 @@ describe("getLodgingForStop", () => {
       "array-contains",
       "uid-viewer",
     );
+  });
+
+  it("gives each inviting host's free beds, net of guests already sharing", async () => {
+    memberGet.mockResolvedValue({ exists: true });
+    stopGet.mockResolvedValue({ exists: true });
+    ownDocGet.mockResolvedValue({ exists: true, data: () => ({}) });
+    vi.mocked(firebaseToLodging)
+      .mockReturnValueOnce(
+        makeRecord({ uid: "uid-viewer", status: LodgingStatus.NeedLodging }),
+      )
+      // The guests sharing at the stop are converted before the hosts.
+      .mockReturnValueOnce(
+        makeRecord({
+          sharingWithUid: "uid-host",
+          status: LodgingStatus.SharingWith,
+          uid: "uid-a",
+        }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({
+          sharingWithUid: "uid-other",
+          status: LodgingStatus.SharingWith,
+          uid: "uid-b",
+        }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({
+          guestCount: 3,
+          status: LodgingStatus.SecuredCapacity,
+          uid: "uid-host",
+        }),
+      );
+    invitedQueryGet.mockResolvedValue({
+      docs: [{ id: "uid-host", data: () => ({}) }],
+    } satisfies MockQuerySnapshot);
+    guestsQueryGet.mockResolvedValue({
+      docs: [
+        { id: "uid-a", data: () => ({ sharingWithUid: "uid-host" }) },
+        { id: "uid-b", data: () => ({ sharingWithUid: "uid-other" }) },
+      ],
+    } satisfies MockQuerySnapshot);
+
+    const records = await getLodgingForStop("uid-viewer", "trip-1", "stop-1");
+
+    expect(records[1]?.freeBedCount).toBe(2);
+  });
+
+  it("gives a hosting viewer their own spare beds, net of their guests", async () => {
+    memberGet.mockResolvedValue({ exists: true });
+    stopGet.mockResolvedValue({ exists: true });
+    ownDocGet.mockResolvedValue({ exists: true, data: () => ({}) });
+    vi.mocked(firebaseToLodging)
+      .mockReturnValueOnce(
+        makeRecord({ guestCount: 4, status: LodgingStatus.SecuredCapacity }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({
+          sharingWithUid: "uid-viewer",
+          status: LodgingStatus.SharingWith,
+          uid: "uid-a",
+        }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({
+          sharingWithUid: "uid-other",
+          status: LodgingStatus.SharingWith,
+          uid: "uid-b",
+        }),
+      );
+    guestsQueryGet.mockResolvedValue({
+      docs: [
+        { id: "uid-a", data: () => ({}) },
+        { id: "uid-b", data: () => ({}) },
+      ],
+    } satisfies MockQuerySnapshot);
+
+    const records = await getLodgingForStop("uid-viewer", "trip-1", "stop-1");
+
+    expect(records[0]?.freeBedCount).toBe(3);
+  });
+
+  it("returns own record and the host's record when sharing with a host", async () => {
+    memberGet.mockResolvedValue({ exists: true });
+    stopGet.mockResolvedValue({ exists: true });
+    ownDocGet.mockResolvedValue({
+      exists: true,
+      id: "uid-host",
+      data: () => ({}),
+    });
+    vi.mocked(firebaseToLodging)
+      .mockReturnValueOnce(
+        makeRecord({
+          uid: "uid-viewer",
+          status: LodgingStatus.SharingWith,
+          sharingWithUid: "uid-host",
+        }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({ uid: "uid-host", status: LodgingStatus.SecuredCapacity }),
+      );
+
+    const records = await getLodgingForStop("uid-viewer", "trip-1", "stop-1");
+
+    expect(records.map((r) => r.uid)).toEqual(["uid-viewer", "uid-host"]);
   });
 });
