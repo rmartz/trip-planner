@@ -18,7 +18,7 @@ function DestinationCandidateCard({
       </div>
       <div className="flex flex-1 flex-col gap-0.5">
         <p className="font-semibold">{tripDestination.name}</p>
-        <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="type-meta">
           {`attached → ${tripDestination.stopName}`}
         </p>
       </div>

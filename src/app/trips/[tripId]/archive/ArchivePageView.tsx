@@ -19,7 +19,7 @@ export function ArchivePageView({
     <div className="flex flex-col min-h-screen">
       <header className="flex flex-col gap-0.5 border-b px-4 py-3">
         <h1 className="text-lg font-semibold">{ARCHIVE_PAGE_COPY.heading}</h1>
-        <p className="font-mono text-xs text-muted-foreground">
+        <p className="type-meta">
           {ARCHIVE_PAGE_COPY.subtext}
         </p>
       </header>

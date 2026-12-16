@@ -57,7 +57,7 @@ export function VoteRow(props: VoteRowProps) {
   const { counts, value } = props;
   return (
     <div className="flex flex-col gap-1">
-      <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="type-meta">
         {VOTE_ROW_COPY.aggregateCounts(counts.yes, counts.maybe, counts.no)}
       </p>
       {!props.hideButtons && (

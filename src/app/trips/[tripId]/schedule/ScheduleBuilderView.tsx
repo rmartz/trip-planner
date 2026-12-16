@@ -179,7 +179,7 @@ export function ScheduleBuilderView({
             {isPublished ? COPY.publishedBadge : COPY.draftBadge}
           </span>
         </div>
-        <p className="font-mono text-xs text-muted-foreground">
+        <p className="type-meta">
           {COPY.headingSubtext}
         </p>
         <p className="text-sm font-medium">{stopName}</p>

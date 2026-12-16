@@ -152,7 +152,7 @@ export function ExpenseSettingsPageView({
     >
       <header className="flex flex-col gap-0.5 border-b px-4 py-3">
         <h1 className="text-lg font-semibold">{COPY.pageHeading}</h1>
-        <p className="font-mono text-xs text-muted-foreground">
+        <p className="type-meta">
           {COPY.headingSubtext}
         </p>
       </header>

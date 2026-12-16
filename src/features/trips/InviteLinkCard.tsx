@@ -31,7 +31,7 @@ export function InviteLinkCard({
 
   return (
     <div className="rounded-lg border border-dashed p-4 space-y-3">
-      <p className="text-xs font-mono text-muted-foreground uppercase tracking-wide">
+      <p className="type-section-heading">
         {INVITE_LINK_CARD_COPY.label}
       </p>
       <code className="block rounded bg-muted px-3 py-2 text-sm break-all">

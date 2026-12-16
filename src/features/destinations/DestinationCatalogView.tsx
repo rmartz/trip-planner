@@ -51,7 +51,7 @@ function DestinationCard({
           {destination.name}
         </Button>
         {destination.seasonality && (
-          <p className="font-mono text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-muted-foreground">
             {destination.seasonality}
           </p>
         )}

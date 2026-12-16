@@ -64,7 +64,7 @@ export function InvitePageView({
       <div className="w-16 h-16 rounded-xl bg-muted" aria-hidden="true" />
 
       <div className="text-center space-y-1">
-        <p className="text-sm font-mono text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {INVITE_PAGE_COPY.invitedBy}
         </p>
         <h1 className="text-3xl font-bold">{trip.name}</h1>

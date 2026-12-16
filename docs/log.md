@@ -7,6 +7,8 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-16** — [Retro Map Theme](systems/retro-map-theme.md) now covers
+  the type scale: one sans font and the `type-*` role utilities (#788).
 - **2026-12-16** — Added the [Retro Map Theme](systems/retro-map-theme.md)
   System page (#787, #792): the colour tokens in `globals.css`, their contrast
   rules, and the light-only rendering.

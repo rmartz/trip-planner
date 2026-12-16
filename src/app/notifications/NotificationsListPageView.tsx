@@ -91,7 +91,7 @@ function NotificationRow({ notification, now, onClick }: NotificationRowProps) {
               </span>
             )}
           </span>
-          <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="type-meta">
             {formatRelativeTime(notification.occurredAt, now)}
           </span>
         </div>
