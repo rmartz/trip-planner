@@ -141,6 +141,18 @@ describe("computeTransportSummary — supply and gap", () => {
     ).toBe(2);
   });
 
+  it("counts every rider in a driver's car, as seat claims do", () => {
+    const rider = makeEntry({
+      ridingWithUid: "uid-d",
+      status: TransportationStatus.RidingWith,
+      uid: "uid-gone",
+    });
+    expect(
+      computeTransportSummary("there", ["uid-d"], [DRIVER, rider]).drivers[0]
+        ?.riderCount,
+    ).toBe(1);
+  });
+
   it("never reports a negative gap", () => {
     expect(
       computeTransportSummary(

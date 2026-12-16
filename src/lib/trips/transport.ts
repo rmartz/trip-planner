@@ -58,8 +58,10 @@ export function countRiders(
 
 /**
  * Demand and supply for one direction. `memberIds` is everyone on the trip
- * (account and non-account); entries of people no longer on the trip are
- * ignored, and members without an entry count as "no reply".
+ * (account and non-account); members without an entry count as "no reply",
+ * and demand ignores entries of people no longer on the trip. A driver's
+ * riders are counted over every entry for the direction, as the seat
+ * transactions and members' free-seat figures count them, so the three agree.
  */
 export function computeTransportSummary(
   direction: TransportDirection,
@@ -67,9 +69,8 @@ export function computeTransportSummary(
   entries: TransportationEntry[],
 ): TransportDirectionSummary {
   const members = new Set(memberIds);
-  const current = entries.filter(
-    (entry) => entry.direction === direction && members.has(entry.uid),
-  );
+  const inDirection = entries.filter((entry) => entry.direction === direction);
+  const current = inDirection.filter((entry) => members.has(entry.uid));
   const countStatus = (...statuses: TransportationStatus[]) =>
     current.filter((entry) => statuses.includes(entry.status)).length;
 
@@ -88,7 +89,7 @@ export function computeTransportSummary(
     .filter((entry) => entry.status === TransportationStatus.DrivingWithSeats)
     .map((entry) => ({
       offeredCount: entry.offeredToUids?.length ?? 0,
-      riderCount: countRiders(entry.uid, current),
+      riderCount: countRiders(entry.uid, inDirection),
       routeName: entry.routeName,
       seatCount: entry.seatCount ?? 0,
       uid: entry.uid,
