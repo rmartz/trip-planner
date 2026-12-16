@@ -18,7 +18,9 @@ ruleTester.run("no-save-wording", noSaveWording, {
     "type Action = 'save' | 'cancel';",
     "interface ActionCopy { 'save': string }",
     "export const A_COPY = { cancel: 'Cancel' } satisfies Partial<Record<'save' | 'cancel', string>>;",
-    "import { x } from './save-button';",
+    "import { x } from 'save-button';",
+    "export { x } from 'save-button';",
+    "export * from 'save-button';",
   ],
   invalid: [
     {
