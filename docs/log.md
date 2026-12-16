@@ -7,6 +7,8 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-15** — Added the
+  [apply-lint-suggestions](scripts/apply-lint-suggestions.md) Script page.
 - **2026-12-14** — Added the
   [Lodging Status, Offers and Gap Count](systems/lodging.md) System page
   (#679): guest self-entry, host offers, accept/decline and their

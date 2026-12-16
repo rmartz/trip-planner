@@ -41,8 +41,8 @@ export async function fetchStopLodging(
 
 export function stopLodgingQueryOptions(tripId: string, stopId: string) {
   return {
-    queryKey: ["lodging", tripId, stopId],
     queryFn: () => fetchStopLodging(tripId, stopId),
+    queryKey: ["lodging", tripId, stopId],
   } as const;
 }
 

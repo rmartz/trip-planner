@@ -1,6 +1,6 @@
 export const TRANSPORT_GUEST_OVERVIEW_COPY = {
-  claimSeatButton: "Claim a seat",
   claimSeatAriaLabel: (driverName: string) => `Claim a seat from ${driverName}`,
+  claimSeatButton: "Claim a seat",
   emptyOffersText: "No seat offers visible for this leg yet.",
   heading: "Your transport",
   headingSubtext: "Seat offers visible to you for each leg",

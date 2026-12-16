@@ -56,8 +56,8 @@ async function fetchTripMembers(tripId: string): Promise<TripMemberOption[]> {
 
 export function tripMembersQueryOptions(tripId: string) {
   return {
-    queryKey: ["trip-members", tripId],
     queryFn: () => fetchTripMembers(tripId),
+    queryKey: ["trip-members", tripId],
   } as const;
 }
 

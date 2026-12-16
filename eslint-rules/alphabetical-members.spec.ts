@@ -1,0 +1,79 @@
+import { alphabeticalMembers } from "./alphabetical-members.ts";
+import { ruleTester } from "./rule-tester.ts";
+
+ruleTester.run("alphabetical-members", alphabeticalMembers, {
+  valid: [
+    'enum Role { Guest = "guest", Host = "host" }',
+    "const COPY = { body: 'b', title: 't' } as const;",
+    // Integer keys sort numerically, matching JavaScript's iteration order.
+    "const SIZES = { 9: 'nine', 10: 'ten' } as const;",
+    "const COPY = { nested: { a: 1, b: 2 }, title: 't' } as const;",
+    // Not `as const`: order is free.
+    "const options = { title: 't', body: 'b' };",
+    // A spread makes order meaningful.
+    "const base = { a: 1 }; const COPY = { z: 1, ...base, b: 2 } as const;",
+    // Implicit numeric values: order sets the values.
+    "enum Level { Low, Medium, High }",
+    // A member derived from another: order sets the values.
+    "enum Derived { B = 1, A = B + 1 }",
+    // One numeric member is enough to leave the enum alone.
+    'enum Mixed { Z = "z", A = 0 }',
+  ],
+  invalid: [
+    {
+      code: 'enum Role { Host = "host", Guest = "guest" }',
+      output: null,
+      errors: [
+        {
+          messageId: "unsorted",
+          data: { name: "Guest", previous: "Host" },
+          suggestions: [
+            {
+              messageId: "sort",
+              output: 'enum Role { Guest = "guest", Host = "host" }',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: "const COPY = { title: 't', body: (n: number) => `${n}` } as const;",
+      output: null,
+      errors: [
+        {
+          messageId: "unsorted",
+          data: { name: "body", previous: "title" },
+          suggestions: [
+            {
+              messageId: "sort",
+              output:
+                "const COPY = { body: (n: number) => `${n}`, title: 't' } as const;",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: "const COPY = { a: { d: 1, c: 2 } } as const;",
+      output: null,
+      errors: [
+        {
+          messageId: "unsorted",
+          data: { name: "c", previous: "d" },
+          suggestions: [
+            {
+              messageId: "sort",
+              output: "const COPY = { a: { c: 2, d: 1 } } as const;",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // A comment between members: reported, with no suggestion.
+      code: "const COPY = {\n  // the heading\n  title: 't',\n  body: 'b',\n} as const;",
+      output: null,
+      errors: [{ messageId: "unsorted", suggestions: [] }],
+    },
+  ],
+});

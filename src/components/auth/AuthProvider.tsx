@@ -64,10 +64,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
     };
 
-    const unsubscribe = onAuthStateChanged(getClientAuth(), (firebaseUser) => {
+    return onAuthStateChanged(getClientAuth(), (firebaseUser) => {
       void handleAuthChange(firebaseUser, ++callId);
     });
-    return unsubscribe;
   }, [queryClient]);
 
   return (
