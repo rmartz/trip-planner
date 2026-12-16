@@ -48,8 +48,8 @@ function validateGuestCount(guestCount: number | undefined): number {
 
 /**
  * Sets the member's own lodging status for the stop. Hosting needs a guest
- * count; leaving hosting sends the host's guests back to needing a place and
- * notifies them. Runs in a transaction so a guest accepting at the same moment
+ * count; leaving hosting sends the host's guests back to needing a place,
+ * withdraws their pending invitations, and notifies both. Runs in a transaction so a guest accepting at the same moment
  * can't be left staying with someone who no longer hosts.
  */
 export async function setOwnLodgingStatus(
@@ -66,7 +66,7 @@ export async function setOwnLodgingStatus(
   const isHosting = input.status === LodgingStatus.SecuredCapacity;
   const guestCount = isHosting ? validateGuestCount(input.guestCount) : 0;
 
-  const { formerHostUid, releasedGuestUids } =
+  const { formerHostUid, releasedGuestUids, withdrawnInviteUids } =
     await getAdminFirestore().runTransaction(async (tx) => {
       const [ownDoc, guests] = await Promise.all([
         tx.get(lodgingRef.doc(uid)),
@@ -102,9 +102,16 @@ export async function setOwnLodgingStatus(
           });
         }
       }
+      const guestUids = guests.docs.map((g) => g.id);
       return {
         formerHostUid: previousHostUid,
-        releasedGuestUids: isHosting ? [] : guests.docs.map((g) => g.id),
+        releasedGuestUids: isHosting ? [] : guestUids,
+        // Invited members who hadn't accepted lose their invitation when the
+        // host stops hosting, so they're told too.
+        withdrawnInviteUids:
+          wasHosting && !isHosting
+            ? readInvitedUids(own).filter((id) => !guestUids.includes(id))
+            : [],
       };
     });
   await recomputeLodgingGapCount(tripRef, stopRef);
@@ -114,6 +121,13 @@ export async function setOwnLodgingStatus(
     uid,
     releasedGuestUids,
     LODGING_NOTIFICATION_TITLES.hostStopped,
+  );
+  await notifyLodgingChange(
+    tripId,
+    stopRef,
+    uid,
+    withdrawnInviteUids,
+    LODGING_NOTIFICATION_TITLES.hostWithdrewInvite,
   );
   await notifyLodgingChange(
     tripId,

@@ -181,6 +181,60 @@ describe("setOwnLodgingStatus", () => {
     });
   });
 
+  it("tells the members a host invited, but who hadn't accepted, that the invitation was withdrawn", async () => {
+    vi.mocked(notifyLodgingChange).mockClear();
+    useFakeDb({
+      lodging: {
+        "uid-guest": {
+          sharingWithUid: "uid-host",
+          status: LodgingStatus.SharingWith,
+          updatedAt: STAMP,
+        },
+        "uid-host": {
+          guestCount: 2,
+          invitedUids: ["uid-guest", "uid-invitee"],
+          status: LodgingStatus.SecuredCapacity,
+          updatedAt: STAMP,
+        },
+      },
+    });
+    await setOwnLodgingStatus("uid-host", "trip-1", "stop-1", {
+      status: LodgingStatus.NeedLodging,
+    });
+    expect(vi.mocked(notifyLodgingChange)).toHaveBeenCalledWith(
+      "trip-1",
+      expect.anything(),
+      "uid-host",
+      ["uid-invitee"],
+      LODGING_NOTIFICATION_TITLES.hostWithdrewInvite,
+    );
+  });
+
+  it("withdraws no invitations when a host only changes their beds", async () => {
+    vi.mocked(notifyLodgingChange).mockClear();
+    useFakeDb({
+      lodging: {
+        "uid-host": {
+          guestCount: 2,
+          invitedUids: ["uid-invitee"],
+          status: LodgingStatus.SecuredCapacity,
+          updatedAt: STAMP,
+        },
+      },
+    });
+    await setOwnLodgingStatus("uid-host", "trip-1", "stop-1", {
+      guestCount: 3,
+      status: LodgingStatus.SecuredCapacity,
+    });
+    expect(vi.mocked(notifyLodgingChange)).toHaveBeenCalledWith(
+      "trip-1",
+      expect.anything(),
+      "uid-host",
+      [],
+      LODGING_NOTIFICATION_TITLES.hostWithdrewInvite,
+    );
+  });
+
   it("tells the host when a staying guest changes their own status", async () => {
     vi.mocked(notifyLodgingChange).mockClear();
     useFakeDb({
