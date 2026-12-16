@@ -43,4 +43,11 @@ describe("GET /api/auth/session", () => {
     const response = await GET();
     expect(await response.json()).toEqual({});
   });
+
+  it("answers 503 when the session couldn't be checked", async () => {
+    mockSessionCookie("cookie-value");
+    vi.mocked(verifySessionUid).mockRejectedValue(new Error("network"));
+    const response = await GET();
+    expect(response.status).toBe(503);
+  });
 });

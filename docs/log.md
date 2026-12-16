@@ -7,7 +7,7 @@ timestamp: 2026-06-18
 
 # Change Log
 
-- **2026-12-16** — [Debug Auth](systems/debug-auth.md) now says the menu
+- **2026-12-15** — [Debug Auth](systems/debug-auth.md) now says the menu
   follows a session that another browser context switched to a different user, and
   [Local Firebase Emulators](systems/local-emulators.md) points at the shared
   session-cookie check in `src/lib/auth/session-cookie.ts`. (#773)

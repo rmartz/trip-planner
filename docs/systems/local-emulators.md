@@ -4,7 +4,7 @@ title: Local Firebase Emulators
 description: How the app runs fully locally against the Firebase Emulator Suite (Auth, Firestore, Realtime Database), how emulator mode is gated out of production, and the seeded sample trip.
 resource: src/lib/firebase/emulator.ts
 tags: [firebase, emulators, local-development, seed, auth]
-timestamp: 2026-12-16
+timestamp: 2026-12-15
 ---
 
 # Local Firebase Emulators

@@ -11,14 +11,22 @@ const SESSION_DURATION_MS = 60 * 60 * 24 * 5 * 1000; // 5 days
 /**
  * Reports which user the session cookie belongs to (`uid` is omitted when there
  * is no valid session), so a tab can detect that its signed-in user and the
- * server's session have diverged.
+ * server's session have diverged. Answers 503 when the cookie couldn't be
+ * checked, so a failed check is never mistaken for a missing session.
  */
 export async function GET() {
   const cookieStore = await cookies();
-  const uid = await verifySessionUid(
-    cookieStore.get(SESSION_COOKIE_NAME)?.value,
-  );
-  return NextResponse.json({ uid });
+  try {
+    const uid = await verifySessionUid(
+      cookieStore.get(SESSION_COOKIE_NAME)?.value,
+    );
+    return NextResponse.json({ uid });
+  } catch {
+    return NextResponse.json(
+      { error: "Session could not be checked" },
+      { status: 503 },
+    );
+  }
 }
 
 export async function POST(request: Request) {

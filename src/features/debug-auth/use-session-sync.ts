@@ -6,7 +6,11 @@ import { isAuthPage } from "@/lib/auth/auth-pages";
 import { isEligibleTestUid } from "@/lib/debug-auth/test-profiles";
 import { getClientAuth } from "@/lib/firebase/client";
 import { getSessionUid, waitForPendingSession } from "@/services/auth";
-import { signOutCompletely } from "./switch-user";
+import {
+  isSwitchPending,
+  signOutCompletely,
+  waitForPendingSwitch,
+} from "./switch-user";
 
 export const SESSION_SYNC_RELOAD_KEY = "session-sync-reloaded";
 
@@ -19,8 +23,9 @@ export const SESSION_SYNC_RELOAD_KEY = "session-sync-reloaded";
  * Checks once auth has resolved, on every route change, and whenever the
  * window regains focus or the tab is shown. On a mismatch the tab follows the
  * session: the last user picked anywhere on the host wins, as it already does
- * between tabs of one browser. With no session, it signs the tab's own user in
- * again. A uid that isn't a test user can't be followed, so then it signs out.
+ * between tabs of one browser, and that includes signing out. A uid that isn't
+ * a test user can't be followed, so then it signs out too. A session that
+ * couldn't be checked changes nothing.
  * It switches at most once in a row, so a session that never settles can't
  * loop.
  */
@@ -48,18 +53,25 @@ export function useSessionSync(
       const afterSwitch = switchedForSyncRef.current;
       switchedForSyncRef.current = false;
       try {
-        await waitForPendingSession();
-        const sessionUid = await getSessionUid();
+        await Promise.all([waitForPendingSession(), waitForPendingSwitch()]);
         const clientUid = getClientAuth().currentUser?.uid;
+        const sessionUid = await getSessionUid();
+        // A switch that started while the session was being read makes the
+        // answer stale; that switch settles the tab itself.
+        if (
+          isSwitchPending() ||
+          getClientAuth().currentUser?.uid !== clientUid
+        ) {
+          return;
+        }
         if (sessionUid === clientUid) return;
         if (afterSwitch) {
           console.error("The session still didn't match after a switch.");
           return;
         }
         sessionStorage.setItem(SESSION_SYNC_RELOAD_KEY, "1");
-        const target = sessionUid ?? clientUid;
-        if (target !== undefined && isEligibleTestUid(target)) {
-          await switchTo(target);
+        if (sessionUid !== undefined && isEligibleTestUid(sessionUid)) {
+          await switchTo(sessionUid);
         } else {
           await signOutCompletely();
           window.location.reload();

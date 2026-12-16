@@ -8,7 +8,7 @@ import {
   vi,
 } from "vitest";
 import { StrictMode } from "react";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { TEST_CAST } from "@/lib/debug-auth/test-profiles";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
@@ -17,12 +17,16 @@ vi.mock("@/services/auth", () => ({
   getSessionUid: vi.fn(),
   waitForPendingSession: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock("./switch-user", () => ({ signOutCompletely: vi.fn() }));
+vi.mock("./switch-user", () => ({
+  isSwitchPending: vi.fn().mockReturnValue(false),
+  signOutCompletely: vi.fn(),
+  waitForPendingSwitch: vi.fn().mockResolvedValue(undefined),
+}));
 
 import { usePathname } from "next/navigation";
 import { getClientAuth } from "@/lib/firebase/client";
 import { getSessionUid } from "@/services/auth";
-import { signOutCompletely } from "./switch-user";
+import { isSwitchPending, signOutCompletely } from "./switch-user";
 import { SESSION_SYNC_RELOAD_KEY, useSessionSync } from "./use-session-sync";
 
 const { alex, morgan } = TEST_CAST;
@@ -40,6 +44,14 @@ function setClientUid(uid: string | undefined) {
   } as unknown as ReturnType<typeof getClientAuth>);
 }
 
+// Lets a check get past its first await, so a check that shouldn't run has
+// had every chance to.
+async function flushChecks() {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
 function renderSync(authResolved = true) {
   return renderHook(() => {
     useSessionSync(authResolved, switchTo);
@@ -53,6 +65,7 @@ beforeEach(() => {
   setPathname("/notifications");
   setClientUid(alex.uid);
   vi.mocked(getSessionUid).mockResolvedValue(alex.uid);
+  vi.mocked(isSwitchPending).mockReturnValue(false);
 });
 
 afterEach(() => {
@@ -62,8 +75,9 @@ afterEach(() => {
 });
 
 describe("useSessionSync: when it checks", () => {
-  it("does not check before auth has resolved", () => {
+  it("does not check before auth has resolved", async () => {
     renderSync(false);
+    await flushChecks();
     expect(vi.mocked(getSessionUid)).not.toHaveBeenCalled();
   });
 
@@ -122,9 +136,10 @@ describe("useSessionSync: when it checks", () => {
 
   it.each(["/sign-in", "/sign-up", "/forgot-password"])(
     "leaves %s to its own sign-in flow",
-    (pathname) => {
+    async (pathname) => {
       setPathname(pathname);
       renderSync();
+      await flushChecks();
       expect(vi.mocked(getSessionUid)).not.toHaveBeenCalled();
     },
   );
@@ -156,12 +171,41 @@ describe("useSessionSync: when the session and the tab disagree", () => {
     });
   });
 
-  it("signs the tab's own user in again when there is no session", async () => {
+  it("signs the tab out when the session has ended", async () => {
     vi.mocked(getSessionUid).mockResolvedValue(undefined);
     renderSync();
     await waitFor(() => {
-      expect(switchTo).toHaveBeenCalledWith(alex.uid);
+      expect(vi.mocked(signOutCompletely)).toHaveBeenCalledOnce();
     });
+  });
+
+  it("does not sign the tab's own user back in when the session has ended", async () => {
+    vi.mocked(getSessionUid).mockResolvedValue(undefined);
+    renderSync();
+    await waitFor(() => {
+      expect(vi.mocked(signOutCompletely)).toHaveBeenCalled();
+    });
+    expect(switchTo).not.toHaveBeenCalled();
+  });
+
+  it("does not switch when the session can't be checked", async () => {
+    vi.mocked(getSessionUid).mockRejectedValue(new Error("503"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    renderSync();
+    await waitFor(() => {
+      expect(vi.mocked(console.error)).toHaveBeenCalled();
+    });
+    expect(switchTo).not.toHaveBeenCalled();
+  });
+
+  it("does not sign out when the session can't be checked", async () => {
+    vi.mocked(getSessionUid).mockRejectedValue(new Error("503"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    renderSync();
+    await waitFor(() => {
+      expect(vi.mocked(console.error)).toHaveBeenCalled();
+    });
+    expect(vi.mocked(signOutCompletely)).not.toHaveBeenCalled();
   });
 
   it("signs out when the session's user isn't a test user", async () => {
@@ -232,5 +276,27 @@ describe("useSessionSync: right after its own switch", () => {
     await waitFor(() => {
       expect(switchTo).toHaveBeenCalledWith(morgan.uid);
     });
+  });
+});
+
+describe("useSessionSync: when a switch overlaps the check", () => {
+  it("does not undo a menu switch that starts while the session is read", async () => {
+    vi.mocked(getSessionUid).mockImplementation(() => {
+      vi.mocked(isSwitchPending).mockReturnValue(true);
+      return Promise.resolve(morgan.uid);
+    });
+    renderSync();
+    await flushChecks();
+    expect(switchTo).not.toHaveBeenCalled();
+  });
+
+  it("does not act on a session read before the tab's user changed", async () => {
+    vi.mocked(getSessionUid).mockImplementation(() => {
+      setClientUid(morgan.uid);
+      return Promise.resolve(alex.uid);
+    });
+    renderSync();
+    await flushChecks();
+    expect(switchTo).not.toHaveBeenCalled();
   });
 });

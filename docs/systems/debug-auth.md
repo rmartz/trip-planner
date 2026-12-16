@@ -4,7 +4,7 @@ title: Debug Auth (Test Users)
 description: The "Viewing as…" menu that signs in as any test user in one click on PR previews and against the local emulators, how it works, and what keeps it out of production.
 resource: src/app/api/debug/impersonate/route.ts
 tags: [auth, firebase, debug, staging, preview, emulators, security]
-timestamp: 2026-12-16
+timestamp: 2026-12-15
 ---
 
 # Debug Auth (Test Users)
@@ -60,12 +60,15 @@ whose session it is when auth resolves, on every route change, and whenever the
 window regains focus or the tab is shown. If the session belongs to another test
 user, the tab follows it: it switches to that user the same way the menu does
 and reloads. The last user picked anywhere on the host wins, as it already does
-between tabs of one browser. With no session, it signs the tab's own user in
-again. A uid that isn't a test user can't be followed, so then it signs out. It
-skips the sign-in, sign-up and password-reset pages, whose flows create the
-session themselves, and waits for a session a sign-in is still creating. A
-`session-sync-reloaded` flag in `sessionStorage` lets it switch only once in a
-row. The check lives in the menu, so builds without the menu don't run it.
+between tabs of one browser. That includes signing out: once the session has
+ended, the tab signs out too, so a sign-out anywhere on the host sticks. A uid
+that isn't a test user can't be followed, so then it signs out as well, and a
+session that couldn't be checked (`GET /api/auth/session` answers 503) changes
+nothing. It skips the sign-in, sign-up and password-reset pages, whose flows
+create the session themselves, and waits for a switch or sign-in still in
+progress. A `session-sync-reloaded` flag in `sessionStorage` lets it switch
+only once in a row. The check lives in the menu, so builds without the menu
+don't run it.
 
 Going back and forth between two contexts on one host therefore switches the
 tab you return to over to whoever was picked last. Separate host names remain

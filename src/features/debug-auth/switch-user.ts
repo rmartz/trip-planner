@@ -7,12 +7,36 @@ import { getNextPath } from "@/lib/next-path";
 import { createSession, deleteSession } from "@/services/auth";
 import { DEBUG_USER_MENU_COPY } from "./DebugUserMenuView.copy";
 
+// The switch this tab is making right now. Between the client sign-in and the
+// new session cookie the two disagree, so a session check waits for it.
+let pendingSwitch: Promise<void> | undefined;
+
 /**
  * Signs in as a test user for real: a custom token, then the session cookie,
  * exactly as an OAuth sign-in does. If the session can't be created, signs out
  * completely so the browser isn't left as two users at once.
  */
 export async function signInAsTestUser(uid: string): Promise<void> {
+  const switching = switchSignIn(uid);
+  pendingSwitch = switching;
+  try {
+    await switching;
+  } finally {
+    if (pendingSwitch === switching) pendingSwitch = undefined;
+  }
+}
+
+/** Whether this tab is in the middle of a switch. */
+export function isSwitchPending(): boolean {
+  return pendingSwitch !== undefined;
+}
+
+/** Settles once any switch this tab is making has finished. */
+export async function waitForPendingSwitch(): Promise<void> {
+  await pendingSwitch?.catch(() => undefined);
+}
+
+async function switchSignIn(uid: string): Promise<void> {
   const response = await fetch("/api/debug/impersonate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

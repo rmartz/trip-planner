@@ -21,13 +21,25 @@ function forwardWithUser(request: NextRequest, uid: string | undefined) {
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
+// A session that can't be checked is treated as no session: the visitor is
+// sent to sign in rather than served as an unverified user.
+async function getVerifiedUid(
+  request: NextRequest,
+): Promise<string | undefined> {
+  try {
+    return await verifySessionUid(
+      request.cookies.get(SESSION_COOKIE_NAME)?.value,
+    );
+  } catch {
+    return undefined;
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublicPage = PUBLIC_PAGES.includes(pathname);
 
-  const uid = await verifySessionUid(
-    request.cookies.get(SESSION_COOKIE_NAME)?.value,
-  );
+  const uid = await getVerifiedUid(request);
 
   if (isAuthPage(pathname)) {
     if (uid) return NextResponse.redirect(new URL("/", request.url));

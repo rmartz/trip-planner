@@ -24,9 +24,24 @@ describe("verifySessionUid", () => {
     expect(verifySessionCookie).toHaveBeenCalledWith("cookie-value", true);
   });
 
-  it("returns undefined when the cookie fails verification", async () => {
-    verifySessionCookie.mockRejectedValue(new Error("revoked"));
+  it.each([
+    "auth/argument-error",
+    "auth/session-cookie-expired",
+    "auth/session-cookie-revoked",
+    "auth/user-disabled",
+    "auth/user-not-found",
+  ])("returns undefined when the cookie is invalid (%s)", async (code) => {
+    verifySessionCookie.mockRejectedValue(
+      Object.assign(new Error(code), { code }),
+    );
     expect(await verifySessionUid("cookie-value")).toBeUndefined();
+  });
+
+  it("rejects when the cookie couldn't be checked", async () => {
+    verifySessionCookie.mockRejectedValue(
+      Object.assign(new Error("network"), { code: "app/network-error" }),
+    );
+    await expect(verifySessionUid("cookie-value")).rejects.toThrow("network");
   });
 
   it("returns undefined without calling Firebase when there is no cookie", async () => {
