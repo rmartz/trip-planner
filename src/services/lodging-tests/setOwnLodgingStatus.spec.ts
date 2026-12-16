@@ -196,6 +196,47 @@ describe("setOwnLodgingStatus", () => {
           status: LodgingStatus.SecuredCapacity,
           updatedAt: STAMP,
         },
+        "uid-invitee": {
+          status: LodgingStatus.NeedLodging,
+          updatedAt: STAMP,
+        },
+      },
+    });
+    await setOwnLodgingStatus("uid-host", "trip-1", "stop-1", {
+      status: LodgingStatus.NeedLodging,
+    });
+    expect(vi.mocked(notifyLodgingChange)).toHaveBeenCalledWith(
+      "trip-1",
+      expect.anything(),
+      "uid-host",
+      ["uid-invitee"],
+      LODGING_NOTIFICATION_TITLES.hostWithdrewInvite,
+    );
+  });
+
+  it("doesn't tell invitees who no longer need a place", async () => {
+    vi.mocked(notifyLodgingChange).mockClear();
+    useFakeDb({
+      lodging: {
+        "uid-elsewhere": {
+          sharingWithUid: "uid-other-host",
+          status: LodgingStatus.SharingWith,
+          updatedAt: STAMP,
+        },
+        "uid-host": {
+          guestCount: 2,
+          invitedUids: ["uid-elsewhere", "uid-own-place", "uid-invitee"],
+          status: LodgingStatus.SecuredCapacity,
+          updatedAt: STAMP,
+        },
+        "uid-invitee": {
+          status: LodgingStatus.NeedLodging,
+          updatedAt: STAMP,
+        },
+        "uid-own-place": {
+          status: LodgingStatus.SecuredPrivate,
+          updatedAt: STAMP,
+        },
       },
     });
     await setOwnLodgingStatus("uid-host", "trip-1", "stop-1", {

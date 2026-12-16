@@ -20,10 +20,10 @@ export interface LodgingPageViewProps {
   /** Who is staying with the member, while they are hosting. */
   guestNames?: string[];
   guestSummary: LodgingGuestStopSummary;
-  /** Members the host invited who haven't accepted yet. */
-  invitedNames?: string[];
   /** The host's guest picker, shown while the member is hosting. */
   hostPicker?: ReactNode;
+  /** The host's pending invitations: invitees who still need a place. */
+  invitedNames?: string[];
   onRespondToOffer: (hostUid: string, accept: boolean) => void;
   onSaveOwnStatus: (input: OwnLodgingStatusInput) => Promise<void>;
   onToggleMemberSortedOwn: (memberId: string, sorted: boolean) => void;

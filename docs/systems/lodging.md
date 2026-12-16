@@ -39,9 +39,10 @@ requests (400); other errors surface as 500.
   status (`setOwnLodgingStatus`). Hosting needs a whole-number `guestCount`
   from 1 to 20, and can't be less than the guests already staying. A host who
   stops hosting sends their guests back to `NeedLodging` and notifies them,
-  and withdraws invitations not yet accepted, telling those members too. The
-  status card asks the host to confirm first, naming both groups, whenever
-  either is non-empty. A guest who changes their own status has left their
+  and withdraws their pending invitations, telling those members too. An
+  invitation is pending while the invitee still needs a place, the same rule
+  the host picker uses. The status card asks the host to confirm first, naming
+  both groups, whenever either is non-empty. A guest who changes their own status has left their
   host, who is notified.
 - `PUT …/lodging/invitees` lets a host invite account members who need
   lodging, Planners included (the host picker). Newly invited members get a

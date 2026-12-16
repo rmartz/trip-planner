@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import {
   LodgingHostGuestPicker,
+  lodgingInviteesQueryOptions,
   makeGuestStopSummary,
   makePlannerStopSummary,
   stopLodgingQueryOptions,
@@ -56,6 +57,11 @@ export default function LodgingPage({ params }: LodgingPageProps) {
 
   const records = lodgingQuery.data ?? [];
   const own = records.find((record) => record.uid === user?.uid);
+  const inviteesQuery = useQuery({
+    ...lodgingInviteesQueryOptions(tripId, stopId ?? ""),
+    enabled:
+      stopId !== undefined && own?.status === LodgingStatus.SecuredCapacity,
+  });
   const members = (membersQuery.data ?? []).map((member) => ({
     name: member.nonAccountName ?? member.displayName ?? member.uid,
     nonAccount: member.nonAccountName !== undefined,
@@ -64,15 +70,14 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   const namesByUid = new Map(
     members.map((member) => [member.uid, member.name]),
   );
-  const guestUids = records
+  const guestNames = records
     .filter((record) => record.sharingWithUid === user?.uid)
-    .map((record) => record.uid);
-  const guestNames = guestUids.map((uid) => namesByUid.get(uid) ?? uid);
-  // Invited members who haven't accepted yet; the host's warning names them
-  // before stopping hosting withdraws their invitations.
-  const invitedNames = (own?.invitedUids ?? [])
-    .filter((uid) => !guestUids.includes(uid))
-    .map((uid) => namesByUid.get(uid) ?? uid);
+    .map((record) => namesByUid.get(record.uid) ?? record.uid);
+  // The host's pending invitations, as the guest picker shows them; the
+  // host's warning names them before stopping hosting withdraws them.
+  const invitedNames = (inviteesQuery.data?.invitedUids ?? []).map(
+    (uid) => namesByUid.get(uid) ?? uid,
+  );
 
   async function run(action: (stopId: string) => Promise<void>) {
     if (stopId === undefined || actionPending.current) return;
@@ -111,7 +116,6 @@ export default function LodgingPage({ params }: LodgingPageProps) {
           currentStatus={own?.status}
           guestCount={own?.guestCount}
           guestNames={guestNames}
-          invitedNames={invitedNames}
           guestSummary={makeGuestStopSummary(
             stop,
             records,
@@ -123,6 +127,7 @@ export default function LodgingPage({ params }: LodgingPageProps) {
               <LodgingHostGuestPicker stopId={stop.stopId} tripId={tripId} />
             ) : undefined
           }
+          invitedNames={invitedNames}
           onRespondToOffer={(hostUid, accept) => {
             void run((id) => actions.respondToOffer(id, hostUid, accept));
           }}

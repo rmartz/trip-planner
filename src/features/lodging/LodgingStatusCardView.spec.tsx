@@ -190,6 +190,27 @@ describe("LodgingStatusCardView", () => {
       expect(onSave).not.toHaveBeenCalled();
     });
 
+    it("covers guests and pending invites in one warning", () => {
+      stopHosting({ guestNames: ["Taylor"], invitedNames: ["Morgan"] });
+      expect(screen.getAllByRole("alertdialog").length).toBe(1);
+      expect(
+        screen.getByText(STOP_HOSTING_CONFIRM_COPY.guestsReleased(["Taylor"])),
+      ).toBeDefined();
+      expect(
+        screen.getByText(
+          STOP_HOSTING_CONFIRM_COPY.invitesWithdrawn(["Morgan"]),
+        ),
+      ).toBeDefined();
+    });
+
+    it("locks the choice while the host confirms", () => {
+      stopHosting({ invitedNames: ["Morgan"] });
+      expect(
+        screen.getByLabelText<HTMLInputElement>(COPY.securedPrivateLabel)
+          .disabled,
+      ).toBe(true);
+    });
+
     it("saves once the host confirms", async () => {
       const { onSave } = stopHosting({ invitedNames: ["Morgan"] });
       fireEvent.click(

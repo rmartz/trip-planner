@@ -49,7 +49,7 @@ function validateGuestCount(guestCount: number | undefined): number {
 /**
  * Sets the member's own lodging status for the stop. Hosting needs a guest
  * count; leaving hosting sends the host's guests back to needing a place,
- * withdraws their pending invitations, and notifies both. Runs in a transaction so a guest accepting at the same moment
+ * withdraws the host's pending invitations, and notifies both. Runs in a transaction so a guest accepting at the same moment
  * can't be left staying with someone who no longer hosts.
  */
 export async function setOwnLodgingStatus(
@@ -86,6 +86,18 @@ export async function setOwnLodgingStatus(
         own?.["status"] === LodgingStatus.SharingWith
           ? (own["sharingWithUid"] as string | undefined)
           : undefined;
+      // An invitation is still pending only while the invitee needs a place:
+      // the same rule the host's guest picker shows (getLodgingInviteeCandidates).
+      // Reads go before the writes below, as transactions require.
+      const inviteeDocs =
+        wasHosting && !isHosting
+          ? await Promise.all(
+              readInvitedUids(own).map((id) => tx.get(lodgingRef.doc(id))),
+            )
+          : [];
+      const pendingInviteUids = inviteeDocs
+        .filter((doc) => doc.data()?.["status"] === LodgingStatus.NeedLodging)
+        .map((doc) => doc.id);
       tx.set(lodgingRef.doc(uid), {
         status: input.status,
         updatedAt: FieldValue.serverTimestamp(),
@@ -102,16 +114,12 @@ export async function setOwnLodgingStatus(
           });
         }
       }
-      const guestUids = guests.docs.map((g) => g.id);
       return {
         formerHostUid: previousHostUid,
-        releasedGuestUids: isHosting ? [] : guestUids,
-        // Invited members who hadn't accepted lose their invitation when the
-        // host stops hosting, so they're told too.
-        withdrawnInviteUids:
-          wasHosting && !isHosting
-            ? readInvitedUids(own).filter((id) => !guestUids.includes(id))
-            : [],
+        releasedGuestUids: isHosting ? [] : guests.docs.map((g) => g.id),
+        // Invited members still waiting on this host lose their invitation
+        // when the host stops hosting, so they're told too.
+        withdrawnInviteUids: pendingInviteUids,
       };
     });
   await recomputeLodgingGapCount(tripRef, stopRef);

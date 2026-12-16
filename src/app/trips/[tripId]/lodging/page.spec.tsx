@@ -143,24 +143,26 @@ describe("LodgingPage", () => {
     expect(lastViewProps()["guestNames"]).toEqual(["Sam"]);
   });
 
-  it("names the members a host invited who haven't accepted yet", () => {
-    setup("uid-guest", [
+  it("names the host's pending invitations, as the guest picker lists them", () => {
+    setup(
+      "uid-guest",
+      [
+        {
+          guestCount: 2,
+          status: LodgingStatus.SecuredCapacity,
+          stopId: "stop-1",
+          uid: "uid-guest",
+          updatedAt: new Date(),
+        },
+      ],
+      TripRole.Guest,
+      undefined,
       {
-        guestCount: 2,
-        invitedUids: ["uid-host", "uid-staying"],
-        status: LodgingStatus.SecuredCapacity,
-        stopId: "stop-1",
-        uid: "uid-guest",
-        updatedAt: new Date(),
+        "lodging-invitees": {
+          data: { candidateUids: ["uid-host"], invitedUids: ["uid-host"] },
+        },
       },
-      {
-        sharingWithUid: "uid-guest",
-        status: LodgingStatus.SharingWith,
-        stopId: "stop-1",
-        uid: "uid-staying",
-        updatedAt: new Date(),
-      },
-    ]);
+    );
     expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
   });
 

@@ -132,6 +132,9 @@ export function LodgingStatusCardView({
                   name={`lodging-${stop.stopId}`}
                   value={status}
                   checked={draftStatus === status}
+                  // Locked while the host confirms, so the save they confirm
+                  // is the choice shown.
+                  disabled={pendingStop !== undefined}
                   onChange={() => {
                     setDraftStatus(status);
                   }}
@@ -152,6 +155,7 @@ export function LodgingStatusCardView({
                 inputMode="numeric"
                 min={1}
                 max={MAX_LODGING_GUEST_COUNT}
+                disabled={pendingStop !== undefined}
                 value={draftGuestCount}
                 onChange={(event) => {
                   setDraftGuestCount(event.target.value);
