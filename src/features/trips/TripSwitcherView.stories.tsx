@@ -19,8 +19,7 @@ function makeTrip(overrides: Partial<Trip> = {}): Trip {
 const meta: Meta<typeof TripSwitcherView> = {
   component: TripSwitcherView,
   args: {
-    currentTripId: "trip-1",
-    currentTripName: "Iceland Ring Road",
+    currentTrip: makeTrip(),
     section: "/expenses",
     trips: [
       makeTrip(),
@@ -46,4 +45,8 @@ export const Default: Story = {};
 
 export const OnlyTrip: Story = {
   args: { trips: [makeTrip()] },
+};
+
+export const TripsLoading: Story = {
+  args: { trips: [] },
 };

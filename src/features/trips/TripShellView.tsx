@@ -30,8 +30,8 @@ export interface TripShellViewProps {
 
 /**
  * The one header every trip page shares: a back arrow up one level, the trip's
- * name (a menu to switch trips), a subtitle with the page's name and the trip's dates, and the
- * notification bell.
+ * name (a menu to switch trips), a subtitle with the page's name and the
+ * trip's dates, and the notification bell.
  */
 export function TripShellView({
   children,
@@ -64,8 +64,7 @@ export function TripShellView({
         title:
           trip !== undefined ? (
             <TripSwitcherView
-              currentTripId={trip.tripId}
-              currentTripName={trip.name}
+              currentTrip={trip}
               section={section}
               trips={trips}
             />

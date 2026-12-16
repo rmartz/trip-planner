@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthContext } from "@/components/auth/AuthProvider";
 import { useUnreadCount } from "@/hooks/use-unread-count";
+import { tripSection } from "@/lib/trips/section";
 import { useTrip } from "./use-trip";
 import { useTrips } from "./use-trips";
 import { type TripShellParent, TripShellView } from "./TripShellView";
@@ -31,10 +32,7 @@ export function TripShell({
   const unreadCount = useUnreadCount(user?.uid);
   const { data: trip } = useTrip(tripId);
   const { data: trips = [] } = useTrips();
-  // The first path segment below the trip, so switching trips keeps the user
-  // on the same section (nested routes like a stop's builder are trip-specific).
-  const section =
-    /^\/[^/]+/.exec(usePathname().slice(`/trips/${tripId}`.length))?.[0] ?? "";
+  const section = tripSection(usePathname());
   return (
     <TripShellView
       trip={trip}

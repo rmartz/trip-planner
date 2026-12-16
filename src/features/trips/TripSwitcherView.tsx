@@ -18,34 +18,36 @@ import { TRIP_SWITCHER_COPY } from "./TripSwitcherView.copy";
 const ITEM_CLASS = "py-2 focus:bg-zinc-100 dark:focus:bg-zinc-800";
 
 export interface TripSwitcherViewProps {
-  currentTripId: string;
-  currentTripName: string;
+  currentTrip: Trip;
   /**
    * The current page's path below the trip, e.g. "/expenses", or "" on the
    * trip's main page. Picking another trip keeps the user on this section.
    */
   section: string;
+  /** The user's trips. The current trip is listed even before these load. */
   trips: Trip[];
 }
 
 /** The trip's name in the header, opening a menu to switch to another trip. */
 export function TripSwitcherView({
-  currentTripId,
-  currentTripName,
+  currentTrip,
   section,
   trips,
 }: TripSwitcherViewProps) {
-  const sortedTrips = [...trips].sort(
-    (a, b) => a.startDate.getTime() - b.startDate.getTime(),
-  );
+  // Newest first, so current and upcoming trips sit above long-past ones.
+  const sortedTrips = (
+    trips.some((trip) => trip.tripId === currentTrip.tripId)
+      ? [...trips]
+      : [currentTrip, ...trips]
+  ).sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={TRIP_SWITCHER_COPY.triggerLabel(currentTripName)}
-        className="flex max-w-full items-center gap-1 rounded-md px-1 text-sm font-semibold leading-tight outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400 aria-expanded:bg-zinc-100 dark:hover:bg-zinc-800 dark:aria-expanded:bg-zinc-800"
+        aria-label={TRIP_SWITCHER_COPY.triggerLabel(currentTrip.name)}
+        className="flex max-w-full items-center gap-1 rounded-md px-1 text-sm font-semibold leading-tight outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400 aria-expanded:bg-zinc-100 dark:hover:bg-zinc-800 dark:aria-expanded:bg-zinc-800"
       >
-        <span className="truncate">{currentTripName}</span>
+        <span className="truncate">{currentTrip.name}</span>
         <ChevronDownIcon aria-hidden className="size-3.5 shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -61,10 +63,12 @@ export function TripSwitcherView({
               key={trip.tripId}
               className={ITEM_CLASS}
               render={<Link href={`/trips/${trip.tripId}${section}`} />}
-              aria-current={trip.tripId === currentTripId ? "page" : undefined}
+              aria-current={
+                trip.tripId === currentTrip.tripId ? "page" : undefined
+              }
             >
               <span className="truncate">{trip.name}</span>
-              {trip.tripId === currentTripId && (
+              {trip.tripId === currentTrip.tripId && (
                 <CheckIcon aria-hidden className="ml-auto" />
               )}
             </DropdownMenuItem>

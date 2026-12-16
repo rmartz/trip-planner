@@ -26,14 +26,9 @@ const LISBON = makeTrip({
   endDate: new Date("2026-05-03T00:00:00"),
 });
 
-function openSwitcher(section = "/expenses") {
+function openSwitcher(section = "/expenses", trips = [ICELAND, LISBON]) {
   render(
-    <TripSwitcherView
-      currentTripId="trip-1"
-      currentTripName="Iceland Ring Road"
-      section={section}
-      trips={[ICELAND, LISBON]}
-    />,
+    <TripSwitcherView currentTrip={ICELAND} section={section} trips={trips} />,
   );
   fireEvent.click(
     screen.getByRole("button", {
@@ -49,12 +44,7 @@ function menuLink(name: string) {
 describe("TripSwitcherView — trigger", () => {
   it("shows the current trip's name", () => {
     render(
-      <TripSwitcherView
-        currentTripId="trip-1"
-        currentTripName="Iceland Ring Road"
-        section=""
-        trips={[ICELAND]}
-      />,
+      <TripSwitcherView currentTrip={ICELAND} section="" trips={[ICELAND]} />,
     );
     expect(screen.getByRole("button").textContent).toBe("Iceland Ring Road");
   });
@@ -71,12 +61,17 @@ describe("TripSwitcherView — trips", () => {
     expect(menuLink("Lisbon weekend")).toBe("/trips/trip-2");
   });
 
-  it("lists trips by start date", () => {
+  it("lists the newest trip first", () => {
     openSwitcher();
     const names = screen
       .getAllByRole("menuitem")
       .map((item) => item.textContent);
-    expect(names.slice(0, 2)).toEqual(["Lisbon weekend", "Iceland Ring Road"]);
+    expect(names.slice(0, 2)).toEqual(["Iceland Ring Road", "Lisbon weekend"]);
+  });
+
+  it("lists the current trip before the user's trips load", () => {
+    openSwitcher("/expenses", []);
+    expect(menuLink("Iceland Ring Road")).toBe("/trips/trip-1/expenses");
   });
 
   it("marks the current trip", () => {
