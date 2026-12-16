@@ -4,7 +4,7 @@ title: Lodging Status, Offers and Gap Count
 description: How members set their own lodging status, how hosts offer beds and guests accept, decline or cancel a stay, and how demand, supply and the trip's lodging gap count are computed.
 resource: src/services/lodging-status.ts
 tags: [lodging, trips, members, notifications]
-timestamp: 2026-12-15
+timestamp: 2026-12-16
 ---
 
 # Lodging Status, Offers and Gap Count
@@ -66,7 +66,8 @@ commits; a failed send is logged and never fails the write.
   inviting host, and a hosting requester's own record, carries a computed
   `freeBedCount` (beds not yet taken), so a full offer shows as full and a
   host sees how many beds are still spare; accepting still re-checks for a
-  free bed.
+  free bed. A hosting requester also gets the records of the guests staying
+  with them, which their card lists as "Staying with you: …".
 
 The UI says **spare** only for beds no guest has taken yet: a host's card
 reads "Hosting · 4 beds · 2 spare", offers and the Planner's supply list

@@ -17,6 +17,8 @@ export interface LodgingPageViewProps {
   actionError?: string;
   currentStatus: LodgingStatus | undefined;
   guestCount?: number;
+  /** Who is staying with the member, while they are hosting. */
+  guestNames?: string[];
   guestSummary: LodgingGuestStopSummary;
   /** The host's guest picker, shown while the member is hosting. */
   hostPicker?: ReactNode;
@@ -35,6 +37,7 @@ export function LodgingPageView({
   actionError,
   currentStatus,
   guestCount,
+  guestNames,
   guestSummary,
   hostPicker,
   onRespondToOffer,
@@ -52,6 +55,7 @@ export function LodgingPageView({
         <LodgingStatusCardView
           currentStatus={currentStatus}
           guestCount={guestCount}
+          guestNames={guestNames}
           onSave={onSaveOwnStatus}
           sharingWithName={sharingWithName}
           spareBedCount={spareBedCount}

@@ -64,6 +64,9 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   const namesByUid = new Map(
     members.map((member) => [member.uid, member.name]),
   );
+  const guestNames = records
+    .filter((record) => record.sharingWithUid === user?.uid)
+    .map((record) => namesByUid.get(record.uid) ?? record.uid);
 
   async function run(action: (stopId: string) => Promise<void>) {
     if (stopId === undefined || actionPending.current) return;
@@ -101,6 +104,7 @@ export default function LodgingPage({ params }: LodgingPageProps) {
           actionError={actionError}
           currentStatus={own?.status}
           guestCount={own?.guestCount}
+          guestNames={guestNames}
           guestSummary={makeGuestStopSummary(
             stop,
             records,
