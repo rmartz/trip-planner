@@ -42,10 +42,10 @@ function VoteButton({ label, vote, selected, onSelect }: VoteButtonProps) {
         onSelect(vote);
       }}
       className={cn(
-        "rounded-full border px-3 py-0.5 text-xs font-medium transition-colors",
+        "rounded-md border px-1 py-1.5 type-pill transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         selected
-          ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-          : "border-zinc-300 bg-background text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800",
+          ? "border-primary bg-primary font-semibold text-primary-foreground"
+          : "border-border bg-background text-secondary-foreground hover:bg-muted",
       )}
     >
       {label}
@@ -61,7 +61,7 @@ export function VoteRow(props: VoteRowProps) {
         {VOTE_ROW_COPY.aggregateCounts(counts.yes, counts.maybe, counts.no)}
       </p>
       {!props.hideButtons && (
-        <div className="flex gap-2">
+        <div className="grid grid-cols-3 gap-1.5">
           <VoteButton
             label={VOTE_ROW_COPY.yesLabel}
             vote={InterestVote.Yes}

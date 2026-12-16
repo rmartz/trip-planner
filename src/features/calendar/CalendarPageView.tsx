@@ -222,7 +222,7 @@ export function CalendarPageView({
         {/* Month nav */}
         <div className="mb-2 flex items-center justify-between">
           <Button
-            variant="ghost"
+            variant="icon"
             size="icon-sm"
             onClick={onPrevMonth}
             aria-label={COPY.prevMonthAriaLabel}
@@ -230,7 +230,7 @@ export function CalendarPageView({
             <ChevronLeftIcon />
           </Button>
           <Button
-            variant="ghost"
+            variant="icon"
             size="icon-sm"
             onClick={onNextMonth}
             aria-label={COPY.nextMonthAriaLabel}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ActionRow } from "@/components/ui/action-row";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -346,14 +347,18 @@ export function ExpenseEntryFormView({
         </select>
       </div>
 
-      <div className="flex gap-2 pt-2">
-        <Button type="submit" disabled={isSubmitting}>
-          {COPY.submitButton}
-        </Button>
+      <ActionRow
+        className="pt-2"
+        primary={
+          <Button type="submit" disabled={isSubmitting}>
+            {COPY.submitButton}
+          </Button>
+        }
+      >
         <Button type="button" variant="outline" onClick={onCancel}>
           {COPY.cancelButton}
         </Button>
-      </div>
+      </ActionRow>
       {submitError !== undefined && (
         <p className="text-sm text-destructive">{submitError}</p>
       )}

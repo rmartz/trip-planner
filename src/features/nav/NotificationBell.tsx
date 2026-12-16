@@ -22,7 +22,7 @@ export function NotificationBell({
 
   return (
     <Button
-      variant="ghost"
+      variant="icon"
       size="icon-sm"
       aria-label={NOTIFICATION_BELL_COPY.label}
       onClick={onClick}

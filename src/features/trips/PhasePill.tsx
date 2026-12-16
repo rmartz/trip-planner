@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { TripPhase } from "@/lib/types/trip";
 import { PHASE_PILL_COPY } from "./PhasePill.copy";
@@ -8,15 +9,15 @@ export interface PhasePillProps {
 
 export function PhasePill({ phase }: PhasePillProps) {
   return (
-    <span
+    <Badge
+      variant="outline"
       className={cn(
-        "type-pill tracking-wide",
-        phase === TripPhase.Settled
-          ? "text-zinc-400 dark:text-zinc-600"
-          : "text-zinc-500 dark:text-zinc-400",
+        "tracking-[0.06em] uppercase",
+        phase === TripPhase.Settled && "text-muted-foreground",
       )}
     >
+      <span aria-hidden className="size-1.5 rounded-full bg-destructive" />
       {PHASE_PILL_COPY[phase]}
-    </span>
+    </Badge>
   );
 }

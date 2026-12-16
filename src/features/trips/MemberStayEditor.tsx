@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ActionRow } from "@/components/ui/action-row";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -119,10 +120,13 @@ export function MemberStayEditor({
           {error}
         </p>
       )}
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={isSaving}>
-          {COPY.save}
-        </Button>
+      <ActionRow
+        primary={
+          <Button type="submit" size="sm" disabled={isSaving}>
+            {COPY.save}
+          </Button>
+        }
+      >
         <Button
           type="button"
           variant="ghost"
@@ -146,7 +150,7 @@ export function MemberStayEditor({
         >
           {COPY.cancel}
         </Button>
-      </div>
+      </ActionRow>
     </form>
   ) : (
     <div className="flex items-center gap-2 text-xs text-zinc-500">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ActionRow } from "@/components/ui/action-row";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -145,14 +146,17 @@ export function LegFormView({
         />
       </div>
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting}>
-          {LEG_FORM_COPY.submitAddLeg}
-        </Button>
+      <ActionRow
+        primary={
+          <Button type="submit" disabled={isSubmitting}>
+            {LEG_FORM_COPY.submitAddLeg}
+          </Button>
+        }
+      >
         <Button type="button" variant="outline" onClick={onCancel}>
           {LEG_FORM_COPY.cancelEdit}
         </Button>
-      </div>
+      </ActionRow>
     </form>
   );
 }
