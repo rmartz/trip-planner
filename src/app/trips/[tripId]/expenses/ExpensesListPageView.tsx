@@ -117,9 +117,7 @@ export function ExpensesListPageView({
       <header className="flex items-start justify-between gap-3 border-b px-4 py-3">
         <div className="flex flex-col gap-0.5">
           <h1 className="text-lg font-semibold">{COPY.heading}</h1>
-          <p className="type-meta">
-            {COPY.headingSubtext}
-          </p>
+          <p className="type-meta">{COPY.headingSubtext}</p>
         </div>
         <Button
           type="button"

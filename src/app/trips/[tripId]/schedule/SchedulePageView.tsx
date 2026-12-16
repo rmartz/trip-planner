@@ -92,9 +92,7 @@ export function SchedulePageView({ days }: SchedulePageViewProps) {
     <div className="flex min-h-screen flex-col">
       <header className="flex flex-col gap-0.5 border-b px-4 py-3">
         <h1 className="text-lg font-semibold">{COPY.heading}</h1>
-        <p className="type-meta">
-          {COPY.headingSubtext}
-        </p>
+        <p className="type-meta">{COPY.headingSubtext}</p>
       </header>
 
       <main className="flex flex-1 flex-col gap-6 p-4">

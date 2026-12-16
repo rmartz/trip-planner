@@ -121,9 +121,7 @@ export function TripStructurePageView({
             className="flex items-center gap-3 p-3 border rounded-lg bg-card"
           >
             <div className="flex flex-col flex-1 gap-0.5">
-              <span className="type-meta">
-                {TRIP_STRUCTURE_COPY.legLabel}
-              </span>
+              <span className="type-meta">{TRIP_STRUCTURE_COPY.legLabel}</span>
               <span className="font-bold text-base">{leg.name}</span>
             </div>
             {isPlanner && (

@@ -48,9 +48,7 @@ function RsvpRow({ activity, onConfirm, onDecline }: RsvpRowProps) {
     >
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-medium">{activity.name}</span>
-        <span className="type-meta">
-          {activity.timeSlot}
-        </span>
+        <span className="type-meta">{activity.timeSlot}</span>
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
           {statusLabel(activity.status)}
         </span>
@@ -103,9 +101,7 @@ export function RsvpPageView({
     <div className="flex min-h-screen flex-col">
       <header className="flex flex-col gap-0.5 border-b px-4 py-3">
         <h1 className="text-lg font-semibold">{COPY.heading}</h1>
-        <p className="type-meta">
-          {COPY.headingSubtext}
-        </p>
+        <p className="type-meta">{COPY.headingSubtext}</p>
       </header>
 
       <main className="flex flex-1 flex-col gap-4 p-4">
