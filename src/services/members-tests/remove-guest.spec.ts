@@ -9,6 +9,9 @@ vi.mock("@/lib/firebase/schema/non-account-member", () => ({
 vi.mock("@/lib/firebase/schema/trip", () => ({
   firebaseToTripMember: vi.fn(),
 }));
+vi.mock("../lodging-membership", () => ({
+  removeMemberLodging: vi.fn(),
+}));
 vi.mock("../member-uids", () => ({
   removeMemberAndSyncUids: vi.fn(),
   syncTripMemberUids: vi.fn(),
