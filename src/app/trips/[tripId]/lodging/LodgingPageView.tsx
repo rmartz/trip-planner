@@ -22,6 +22,8 @@ export interface LodgingPageViewProps {
   guestSummary: LodgingGuestStopSummary;
   /** The host's guest picker, shown while the member is hosting. */
   hostPicker?: ReactNode;
+  /** The host's pending invitations: invitees who still need a place. */
+  invitedNames?: string[];
   onRespondToOffer: (hostUid: string, accept: boolean) => void;
   onSaveOwnStatus: (input: OwnLodgingStatusInput) => Promise<void>;
   onToggleMemberSortedOwn: (memberId: string, sorted: boolean) => void;
@@ -40,6 +42,7 @@ export function LodgingPageView({
   guestNames,
   guestSummary,
   hostPicker,
+  invitedNames,
   onRespondToOffer,
   onSaveOwnStatus,
   onToggleMemberSortedOwn,
@@ -56,6 +59,7 @@ export function LodgingPageView({
           currentStatus={currentStatus}
           guestCount={guestCount}
           guestNames={guestNames}
+          invitedNames={invitedNames}
           onSave={onSaveOwnStatus}
           sharingWithName={sharingWithName}
           spareBedCount={spareBedCount}

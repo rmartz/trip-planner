@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import {
   LodgingHostGuestPicker,
+  lodgingInviteesQueryOptions,
   makeGuestStopSummary,
   makePlannerStopSummary,
   stopLodgingQueryOptions,
@@ -56,6 +57,11 @@ export default function LodgingPage({ params }: LodgingPageProps) {
 
   const records = lodgingQuery.data ?? [];
   const own = records.find((record) => record.uid === user?.uid);
+  const inviteesQuery = useQuery({
+    ...lodgingInviteesQueryOptions(tripId, stopId ?? ""),
+    enabled:
+      stopId !== undefined && own?.status === LodgingStatus.SecuredCapacity,
+  });
   const members = (membersQuery.data ?? []).map((member) => ({
     name: member.nonAccountName ?? member.displayName ?? member.uid,
     nonAccount: member.nonAccountName !== undefined,
@@ -64,9 +70,22 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   const namesByUid = new Map(
     members.map((member) => [member.uid, member.name]),
   );
-  const guestNames = records
+  const guestUids = records
     .filter((record) => record.sharingWithUid === user?.uid)
-    .map((record) => namesByUid.get(record.uid) ?? record.uid);
+    .map((record) => record.uid);
+  const guestNames = guestUids.map((uid) => namesByUid.get(uid) ?? uid);
+  // The host's pending invitations, as the guest picker shows them, which the
+  // stop-hosting warning names. Until that list loads (or if it fails), fall
+  // back to every invitation (to a current member, once members have loaded),
+  // so the warning is never skipped for lack of data.
+  const pendingInviteUids = inviteesQuery.isSuccess
+    ? inviteesQuery.data.invitedUids
+    : (own?.invitedUids ?? []).filter(
+        (uid) => !membersQuery.isSuccess || namesByUid.has(uid),
+      );
+  const invitedNames = pendingInviteUids
+    .filter((uid) => !guestUids.includes(uid))
+    .map((uid) => namesByUid.get(uid) ?? uid);
 
   async function run(action: (stopId: string) => Promise<void>) {
     if (stopId === undefined || actionPending.current) return;
@@ -116,6 +135,7 @@ export default function LodgingPage({ params }: LodgingPageProps) {
               <LodgingHostGuestPicker stopId={stop.stopId} tripId={tripId} />
             ) : undefined
           }
+          invitedNames={invitedNames}
           onRespondToOffer={(hostUid, accept) => {
             void run((id) => actions.respondToOffer(id, hostUid, accept));
           }}

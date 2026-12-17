@@ -8,6 +8,8 @@ export const LODGING_NOTIFICATION_TITLES = {
     `${guest} declined your offer to stay with you in ${stop}`,
   hostStopped: (host: string, stop: string) =>
     `${host} is no longer hosting in ${stop}, so you need a place again`,
+  hostWithdrewInvite: (host: string, stop: string) =>
+    `${host} is no longer hosting in ${stop}, so their invitation to you was withdrawn`,
   left: (guest: string, stop: string) =>
     `${guest} is no longer staying with you in ${stop}`,
   unknownMember: "A trip member",

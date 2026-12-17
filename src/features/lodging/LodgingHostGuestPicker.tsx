@@ -3,33 +3,16 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { tripMembersQueryOptions } from "@/features/trips";
+import {
+  lodgingInviteesQueryKey,
+  lodgingInviteesQueryOptions,
+} from "./use-lodging-invitees";
 import { LodgingHostGuestPickerView } from "./LodgingHostGuestPickerView";
 import { lodgingOverviewQueryKey } from "./use-lodging-overview";
-
-interface LodgingInviteesResponse {
-  candidateUids: string[];
-  invitedUids: string[];
-}
 
 export interface LodgingHostGuestPickerProps {
   stopId: string;
   tripId: string;
-}
-
-async function fetchLodgingInvitees(
-  tripId: string,
-  stopId: string,
-): Promise<LodgingInviteesResponse> {
-  const response = await fetch(
-    `/api/trips/${tripId}/stops/${stopId}/lodging/invitees`,
-  );
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch lodging invitees (${String(response.status)})`,
-    );
-  }
-
-  return (await response.json()) as LodgingInviteesResponse;
 }
 
 async function saveLodgingInvitees(
@@ -63,10 +46,7 @@ export function LodgingHostGuestPicker({
   const [editedUids, setEditedUids] = useState<ReadonlySet<string>>();
 
   const membersQuery = useQuery(tripMembersQueryOptions(tripId));
-  const inviteesQuery = useQuery({
-    queryKey: ["lodging-invitees", tripId, stopId],
-    queryFn: () => fetchLodgingInvitees(tripId, stopId),
-  });
+  const inviteesQuery = useQuery(lodgingInviteesQueryOptions(tripId, stopId));
 
   const selectedUids: ReadonlySet<string> =
     editedUids ?? new Set(inviteesQuery.data?.invitedUids);
@@ -77,7 +57,7 @@ export function LodgingHostGuestPicker({
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["lodging-invitees", tripId, stopId],
+          queryKey: lodgingInviteesQueryKey(tripId, stopId),
         }),
         queryClient.invalidateQueries({
           queryKey: ["lodging", tripId, stopId],

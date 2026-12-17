@@ -8,6 +8,9 @@ timestamp: 2026-06-18
 # Change Log
 
 - **2026-12-16** — [Lodging Status, Offers and Gap Count](systems/lodging.md):
+  a host confirms before they stop hosting, and invited members who hadn't
+  accepted are told their invitation was withdrawn. (#772)
+- **2026-12-16** — [Lodging Status, Offers and Gap Count](systems/lodging.md):
   a host's card lists the guests staying with them. (#762)
 - **2026-12-16** — [Lodging Status, Offers and Gap Count](systems/lodging.md):
   removing a member clears them out of lodging at every stop, sends their
