@@ -31,8 +31,7 @@ can't accept a host who is stopping hosting. The recompute runs after the
 transaction, and a failure there is logged, not returned, because the write
 has already succeeded. So the stored count is eventually consistent: a rare
 concurrent write or failed recompute leaves it behind until the next lodging
-write. Invitations don't change it, and neither does a member leaving the trip
-(until the next lodging write). Services raise `ValidationError` for refused
+write. Invitations don't change it. Services raise `ValidationError` for refused
 requests (400); other errors surface as 500.
 
 - `PUT /api/trips/{tripId}/stops/{stopId}/lodging` sets the requester's own
@@ -61,6 +60,17 @@ Answer and stop-hosting notifications reuse the `LodgingOffer` type (so they
 link to the lodging page) with a title naming who acted
 (`src/services/lodging-notifications.ts`). They are sent after the write
 commits; a failed send is logged and never fails the write.
+
+When a Planner removes a member (`removeGuest`), `removeMemberLodging`
+(`src/services/lodging-membership.ts`) clears them out of lodging at every
+stop in one transaction. It deletes their records, sends anyone staying with
+them back to `NeedLodging`, and drops them from every host's `invitedUids`.
+Then it recomputes `gapCount`, even when there was nothing to clear, so the
+second pass repairs a gap the first failed to store. It runs alongside the
+transport cleanup ([Transport There and Home](transport.md)): before the member
+is removed, so a failure leaves the member in place for a retry, and once more
+after, where a failure is logged rather than returned. Released guests aren't
+notified yet (#804).
 
 ## Reads
 
