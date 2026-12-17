@@ -36,6 +36,10 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
   function lodgingDocRef(id: string) {
     return {
       id,
+      delete: () => {
+        lodging.delete(id);
+        return Promise.resolve();
+      },
       get: () =>
         Promise.resolve({
           data: () => lodging.get(id),
@@ -120,7 +124,11 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
             }),
         };
       }
-      return { doc: () => stopRef };
+      return {
+        doc: () => stopRef,
+        get: () =>
+          Promise.resolve({ docs: [{ id: stopRef.id, ref: stopRef }] }),
+      };
     },
     update: (data: DocData) => {
       tripUpdates.push(data);
@@ -129,6 +137,7 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
   };
 
   interface Writable {
+    delete: () => Promise<void>;
     get: () => Promise<unknown>;
     set: (data: DocData) => Promise<void>;
     update: (data: DocData) => Promise<void>;
@@ -141,6 +150,7 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
      */
     runTransaction: async <T>(
       run: (tx: {
+        delete: (ref: Writable) => void;
         get: (ref: { get: () => Promise<unknown> }) => Promise<unknown>;
         set: (ref: Writable, data: DocData) => void;
         update: (ref: Writable, data: DocData) => void;
@@ -148,6 +158,9 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
     ): Promise<T> => {
       const writes: (() => Promise<void>)[] = [];
       const result = await run({
+        delete: (ref) => {
+          writes.push(() => ref.delete());
+        },
         get: (ref) => {
           if (writes.length > 0) {
             throw new Error(

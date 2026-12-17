@@ -4,7 +4,7 @@ title: Transport There and Home
 description: How trip-level transport works for the single-destination MVP — members' own status per direction, drivers' seat offers, claiming a seat, and the demand, supply and transport gap count.
 resource: src/services/transport-status.ts
 tags: [transport, trips, members, notifications]
-timestamp: 2026-12-08
+timestamp: 2026-12-16
 ---
 
 # Transport There and Home
@@ -69,6 +69,18 @@ surfaces as 500.
   offered to non-account members, so "needs a ride" would be a gap nobody
   could close.
 
+When a Planner removes a member (`removeGuest`), `removeMemberTransport`
+(`src/services/transport-membership.ts`) clears them out of transport in one
+transaction: it deletes their entries, sends anyone riding with them back to
+`NeedTransportation`, and drops them from every driver's `offeredToUids`. It
+then recomputes `transportGapCount`. This runs before the member is removed,
+so a failure leaves the member in place and the removal can simply be retried.
+With no entries left, the member no longer affects the gap. It runs once more
+after the removal to clear what the member wrote in between. A write already in
+flight can still land after that; closing that race is tracked in #800. The
+removal has succeeded by the time that second pass runs, so a failure there is
+logged rather than returned.
+
 ## Reads
 
 - `GET /api/trips/{tripId}/transport` (any member) returns the requester's own
@@ -87,7 +99,10 @@ over all account and non-account members: **demand** (`needRide`, `driving`,
 `haveOwn` = `FlyingOrOther`, `riding`, `noReply`), **supply** (each seat-offering
 driver's seats, riders and offers), and the **gap** — members needing a ride
 beyond the free seats, never negative. The trip's `transportGapCount` is the
-sum of both directions' gaps.
+sum of both directions' gaps. Demand ignores entries of people no longer on
+the trip, but a driver's riders are counted with `countRiders` over every entry
+for the direction. The seat claims in `transport-status.ts` and the free seats
+from `getTransportForMember` count them the same way, so all three agree.
 
 The gap counts every free seat, offered or not, matching lodging's
 definition. A driver can't remove one rider: seats can't drop below the riders

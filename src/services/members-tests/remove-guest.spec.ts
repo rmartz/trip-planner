@@ -9,14 +9,21 @@ vi.mock("@/lib/firebase/schema/non-account-member", () => ({
 vi.mock("@/lib/firebase/schema/trip", () => ({
   firebaseToTripMember: vi.fn(),
 }));
+vi.mock("../lodging-membership", () => ({
+  removeMemberLodging: vi.fn(),
+}));
 vi.mock("../member-uids", () => ({
   removeMemberAndSyncUids: vi.fn(),
   syncTripMemberUids: vi.fn(),
+}));
+vi.mock("../transport-membership", () => ({
+  removeMemberTransport: vi.fn(),
 }));
 
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { removeMemberAndSyncUids } from "../member-uids";
 import { removeGuest } from "../members";
+import { removeMemberTransport } from "../transport-membership";
 
 function makeMockDb() {
   const memberGet = vi.fn();
@@ -152,6 +159,123 @@ describe("removeGuest", () => {
       "target-uid",
     );
     expect(memberDocDelete).not.toHaveBeenCalled();
+  });
+
+  it("clears the member out of transport before removing them", async () => {
+    const { mockDb, memberDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+    memberDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Guest }),
+      });
+
+    await removeGuest("planner-uid", "trip-1", "target-uid");
+
+    const [removeOrder] = vi.mocked(removeMemberAndSyncUids).mock
+      .invocationCallOrder;
+    const [transportOrder] = vi.mocked(removeMemberTransport).mock
+      .invocationCallOrder;
+    expect(transportOrder).toBeLessThan(removeOrder ?? 0);
+  });
+
+  it("clears their transport again once they're removed", async () => {
+    const { mockDb, memberDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+    memberDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Guest }),
+      });
+
+    await removeGuest("planner-uid", "trip-1", "target-uid");
+
+    const [removeOrder] = vi.mocked(removeMemberAndSyncUids).mock
+      .invocationCallOrder;
+    const lastTransportOrder = vi
+      .mocked(removeMemberTransport)
+      .mock.invocationCallOrder.at(-1);
+    expect(lastTransportOrder).toBeGreaterThan(removeOrder ?? Infinity);
+  });
+
+  it("clears the removed member's transport, not the requester's", async () => {
+    const { mockDb, memberDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+    memberDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Guest }),
+      });
+
+    await removeGuest("planner-uid", "trip-1", "target-uid");
+
+    expect(removeMemberTransport).toHaveBeenCalledWith(
+      expect.anything(),
+      "target-uid",
+    );
+  });
+
+  it("keeps the member when clearing their transport fails, so it can be retried", async () => {
+    const { mockDb, memberDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+    memberDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Guest }),
+      });
+    vi.mocked(removeMemberTransport).mockRejectedValueOnce(
+      new Error("transaction failed"),
+    );
+
+    await expect(
+      removeGuest("planner-uid", "trip-1", "target-uid"),
+    ).rejects.toThrow("transaction failed");
+    expect(removeMemberAndSyncUids).not.toHaveBeenCalled();
+  });
+
+  it("does not touch transport when the target is not a Guest", async () => {
+    const { mockDb, memberDocGet } = makeMockDb();
+    vi.mocked(getAdminFirestore).mockReturnValue(
+      mockDb as unknown as ReturnType<typeof getAdminFirestore>,
+    );
+    memberDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: TripRole.Planner }),
+      });
+
+    await expect(
+      removeGuest("planner-uid", "trip-1", "target-uid"),
+    ).rejects.toThrow(NotFoundError);
+    expect(removeMemberTransport).not.toHaveBeenCalled();
   });
 
   it("throws when target member does not exist or is not a Guest", async () => {
