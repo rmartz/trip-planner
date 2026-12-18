@@ -27,6 +27,7 @@ vi.mock("@/hooks/use-auth", () => ({
 }));
 
 vi.mock("@/features/trips", () => ({
+  TripShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   useTrip: () => ({ data: { name: "Seattle" }, isLoading: false }),
   useTripMembers: () => ({ data: [], isLoading: false, isError: false }),
 }));

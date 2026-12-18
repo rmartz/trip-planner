@@ -2,9 +2,7 @@
 
 import { use, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { AppShell } from "@/features/nav";
 import {
   makeGuestDirectionSummaries,
   makePlannerDirectionSummaries,
@@ -13,7 +11,11 @@ import {
   useTransportActions,
   useTransportOverview,
 } from "@/features/transport";
-import { tripMembersQueryOptions, useTripStop } from "@/features/trips";
+import {
+  tripMembersQueryOptions,
+  TripShell,
+  useTripStop,
+} from "@/features/trips";
 import {
   TRANSPORT_DIRECTIONS,
   TransportationStatus,
@@ -28,7 +30,6 @@ interface TransportPageProps {
 
 export default function TransportPage({ params }: TransportPageProps) {
   const { tripId } = use(params);
-  const router = useRouter();
   const { user } = useAuth();
   const { isError: stopsFailed, role } = useTripStop(tripId);
   const isPlanner = role === TripRole.Planner;
@@ -59,15 +60,7 @@ export default function TransportPage({ params }: TransportPageProps) {
   }
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: TRANSPORT_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.back();
-        },
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={TRANSPORT_PAGE_COPY.pageTitle}>
       {stopsFailed ||
       transportQuery.isError ||
       (isPlanner && overviewQuery.isError) ? (
@@ -131,6 +124,6 @@ export default function TransportPage({ params }: TransportPageProps) {
           }
         />
       )}
-    </AppShell>
+    </TripShell>
   );
 }
