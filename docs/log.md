@@ -8,6 +8,8 @@ timestamp: 2026-06-18
 # Change Log
 
 - **2026-12-16** — [Lodging Status, Offers and Gap Count](systems/lodging.md):
+  a host's card lists the guests staying with them. (#762)
+- **2026-12-16** — [Lodging Status, Offers and Gap Count](systems/lodging.md):
   removing a member clears them out of lodging at every stop, sends their
   guests back to needing a place, and recomputes the gap.
   [memberUids Fan-Out Invariant](systems/member-uids-fan-out.md) notes that

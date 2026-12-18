@@ -92,7 +92,9 @@ export const Hosting: Story = {
   args: {
     currentStatus: LodgingStatus.SecuredCapacity,
     guestCount: 2,
+    guestNames: ["Taylor"],
     guestSummary: { offers: [], sortedOwnLodging: true, stop },
+    spareBedCount: 1,
     hostPicker: (
       <p className="p-4 text-sm text-muted-foreground">Host guest picker</p>
     ),
