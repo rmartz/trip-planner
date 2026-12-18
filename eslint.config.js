@@ -328,6 +328,7 @@ export default tseslint.config(
     plugins: { local: localPlugin },
     rules: {
       "local/copy-file-exports": "error",
+      "local/no-save-wording": "error",
     },
   },
   {
