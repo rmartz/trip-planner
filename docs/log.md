@@ -7,6 +7,9 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-20** — [pr-policy](systems/pr-policy.md): the workflow sets
+  `stale-uat: disabled` (pr-policy-action v2.1.0), so a UAT sign-off survives
+  later pushes; the agent removes it when a push changes what was tested.
 - **2026-12-16** — [Lodging Status, Offers and Gap Count](systems/lodging.md):
   removing a member clears them out of lodging at every stop, sends their
   guests back to needing a place, and recomputes the gap.
