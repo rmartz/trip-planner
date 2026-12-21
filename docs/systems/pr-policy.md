@@ -28,16 +28,16 @@ validation; it replaced the standalone `pr-title-lint.yml` workflow.
 
 **This repo keeps the UAT gate**, because it is a Next.js app with something to
 user-test. A code PR stays pending until it carries `no UAT needed` (the review
-agent's call) or a person's `UAT passed`. The workflow sets `stale-uat:
-disabled`, so a sign-off survives later pushes: pr-policy never removes it or
-stops counting it, though it must still come from someone who could merge. When
-a push changes what was tested, the agent driving the PR removes the sign-off
-itself and asks for UAT again. UAT covers only
-the app's user-facing behavior. CI and other tooling (workflows, actions,
-`scripts/`, lint, format and test config) is never user-facing; a CI loosening needs `CI change approved` instead. Test-only
-(including Storybook stories), docs, CI and tooling, dependency-only,
-metadata-only, and `refactor`-titled PRs are exempt automatically. The caller
-must not set `skip-uat`.
+agent's call) or a person's `UAT passed`. The workflow sets
+`stale-uat: disabled`, so a sign-off survives later pushes: pr-policy never
+removes it or stops counting it, though it must still come from a user with
+write access. When a push changes what was tested, the agent driving the PR
+removes the sign-off itself and asks for UAT again. UAT covers only the app's
+user-facing behavior. CI and other tooling (workflows, actions, `scripts/`,
+lint, format and test config) is never user-facing; a CI loosening needs
+`CI change approved` instead. Test-only (including Storybook stories), docs, CI
+and tooling, dependency-only, metadata-only, and `refactor`-titled PRs are
+exempt automatically. The caller must not set `skip-uat`.
 
 The verdict is posted twice: as the `pr-policy` check-run and as a `pr-policy`
 commit status. The status keeps the merge gate working when GitHub supersedes

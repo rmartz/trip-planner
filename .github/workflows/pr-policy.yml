@@ -53,7 +53,7 @@ jobs:
           pr: ${{ github.event.pull_request.number }}
           # A UAT sign-off (`UAT passed` or `no UAT needed`) never goes stale here:
           # a later push neither removes it nor stops it counting. It is still
-          # required, and counts only from someone who could merge. Any value other
+          # required, and counts only from a user with write access. Any value other
           # than disabled/standard/strict fails every PR's run, including the fix.
           stale-uat: disabled
           # Retitle a Dependabot linter/formatter bump to ci(...), the type the
