@@ -2,7 +2,6 @@
 
 import { use, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import {
   LodgingHostGuestPicker,
   makeGuestStopSummary,
@@ -12,8 +11,11 @@ import {
   useLodgingOverview,
 } from "@/features/lodging";
 import { useAuth } from "@/hooks/use-auth";
-import { AppShell } from "@/features/nav";
-import { tripMembersQueryOptions, useTripStop } from "@/features/trips";
+import {
+  tripMembersQueryOptions,
+  TripShell,
+  useTripStop,
+} from "@/features/trips";
 import { LodgingStatus } from "@/lib/types/lodging";
 import { TripRole } from "@/lib/types/trip";
 import { LODGING_PAGE_COPY } from "./copy";
@@ -25,7 +27,6 @@ interface LodgingPageProps {
 
 export default function LodgingPage({ params }: LodgingPageProps) {
   const { tripId } = use(params);
-  const router = useRouter();
   const { user } = useAuth();
   const tripStop = useTripStop(tripId);
   const { role, stop } = tripStop;
@@ -79,15 +80,7 @@ export default function LodgingPage({ params }: LodgingPageProps) {
   }
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: LODGING_PAGE_COPY.pageTitle,
-        onBack: () => {
-          router.back();
-        },
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={LODGING_PAGE_COPY.pageTitle}>
       {isLoading ? (
         <p className="p-4 text-sm text-muted-foreground">
           {LODGING_PAGE_COPY.loading}
@@ -151,6 +144,6 @@ export default function LodgingPage({ params }: LodgingPageProps) {
           stop={stop}
         />
       )}
-    </AppShell>
+    </TripShell>
   );
 }

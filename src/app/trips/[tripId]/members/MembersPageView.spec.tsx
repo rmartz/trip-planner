@@ -39,6 +39,32 @@ function makeNonAccountMember(
   };
 }
 
+describe("MembersPageView — heading", () => {
+  it("renders the page heading from copy", () => {
+    render(
+      <MembersPageView
+        currentUserUid={undefined}
+        stayRange={undefined}
+        onSaveStay={vi.fn()}
+        currentUserRole={TripRole.Guest}
+        accountMembers={[]}
+        nonAccountMembers={[]}
+        isLoading={true}
+        isError={false}
+        onPromote={vi.fn()}
+        onRemove={vi.fn()}
+        onAddNonAccountMember={vi.fn()}
+        inviteToken="tok-abc"
+        isRegeneratingInvite={false}
+        onRegenInvite={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      MEMBERS_PAGE_COPY.title,
+    );
+  });
+});
+
 describe("MembersPageView — loading state", () => {
   it("renders loading text when isLoading is true", () => {
     render(

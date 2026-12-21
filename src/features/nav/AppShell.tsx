@@ -13,7 +13,8 @@ interface AppShellDrilledProps {
   variant: "drilled";
   title: string;
   subtitle?: string;
-  onBack: () => void;
+  backHref: string;
+  backLabel: string;
   rightSlot?: React.ReactNode;
 }
 

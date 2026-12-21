@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from "react";
 import { use } from "react";
-import { useRouter } from "next/navigation";
 import { TripRole } from "@/lib/types/trip";
 import type { Leg, Stop } from "@/lib/types/trip";
 import { useStops } from "@/hooks/use-stops";
@@ -12,8 +11,7 @@ import { useUpdateStop } from "@/hooks/use-update-stop";
 import { useReorderStops } from "@/hooks/use-reorder-stops";
 import { TripStructurePageView } from "./TripStructurePageView";
 import { AddStopFormView } from "./AddStopFormView";
-import { RemoveLegConfirmModalView } from "@/features/trips";
-import { AppShell } from "@/features/nav";
+import { RemoveLegConfirmModalView, TripShell } from "@/features/trips";
 import { TRIP_STRUCTURE_COPY } from "./copy";
 
 interface TripStructurePageProps {
@@ -28,7 +26,6 @@ interface RemoveLegState {
 
 export default function TripStructurePage({ params }: TripStructurePageProps) {
   const { tripId } = use(params);
-  const router = useRouter();
   const { data: stopsData } = useStops(tripId);
   const stops = stopsData?.stops ?? [];
   const isPlanner = stopsData?.role === TripRole.Planner;
@@ -74,15 +71,7 @@ export default function TripStructurePage({ params }: TripStructurePageProps) {
   }, [removeLegState, tripId, refetchLegs]);
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: TRIP_STRUCTURE_COPY.pageTitle,
-        onBack: () => {
-          router.back();
-        },
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={TRIP_STRUCTURE_COPY.pageTitle}>
       <div>
         {showAddForm && (
           <div className="p-4">
@@ -165,6 +154,6 @@ export default function TripStructurePage({ params }: TripStructurePageProps) {
           }}
         />
       </div>
-    </AppShell>
+    </TripShell>
   );
 }
