@@ -6,7 +6,6 @@ export * from "./MemberStayEditor";
 export * from "./PhasePill";
 export * from "./RemoveLegConfirmModalView";
 export * from "./TripDashboardView";
-export * from "./TripList";
 export * from "./use-create-trip";
 export * from "./use-trip";
 export * from "./use-trip-members";
