@@ -25,7 +25,7 @@ export const SCREEN_ACTIVITIES_COPY = {
   pinToSlotOption: "Pin to time slot…",
   proposalFormTitle: "Propose an Activity",
   proposeButton: "+ Propose",
-  saveButton: "Save changes",
+  saveButton: "Update activity",
   saveError: "Couldn't save this activity. Please try again.",
   slotLabel,
   submitButton: "Propose",

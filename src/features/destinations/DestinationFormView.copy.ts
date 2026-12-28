@@ -9,5 +9,5 @@ export const DESTINATION_FORM_COPY = {
   seasonalityLabel: "Seasonality",
   seasonalityPlaceholder: "e.g. best in spring",
   submitCreateButton: "Add destination",
-  submitEditButton: "Save changes",
+  submitEditButton: "Update destination",
 } as const;

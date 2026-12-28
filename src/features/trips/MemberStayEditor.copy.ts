@@ -10,7 +10,7 @@ export const MEMBER_STAY_EDITOR_COPY = {
   },
   nights: (count: number) =>
     count === 1 ? "1 night" : `${String(count)} nights`,
-  save: "Save",
+  save: "Update dates",
   saveFailed: "Couldn't save your dates. Try again.",
   wholeTrip: "Whole trip",
 } as const;

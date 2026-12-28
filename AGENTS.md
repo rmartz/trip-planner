@@ -134,6 +134,7 @@ per-domain migration order are tracked in #454.
   Existing hardcoded strings elsewhere in the codebase are technical debt to be migrated over
   time; this rule does not require unrelated cleanup.
 
+- Calls to action name the action the button performs ("Add expense", "Update dates", "Invite"), never "Save", which sounds like storing a word-processor file (`local/no-save-wording`).
 - Copy files export a single `as const` object named `{SCOPE}_COPY` (e.g., `HOME_PAGE_COPY`, `USER_PROFILE_COPY`), enforced by `local/copy-file-exports`.
 
 ## Documentation

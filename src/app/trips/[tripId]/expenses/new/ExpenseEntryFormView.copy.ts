@@ -23,7 +23,7 @@ export const EXPENSE_ENTRY_FORM_COPY = {
   payerLabel: "Paid by",
   payerPlaceholder: "Select a member",
   retryMembersButton: "Retry",
-  submitButton: "Save expense",
+  submitButton: "Add expense",
   submitError: "Something went wrong. Please try again.",
   unitModelCategoryDefaultOption: "Use category default",
   unitModelHint: "Overrides the trip's category default for this expense only",
