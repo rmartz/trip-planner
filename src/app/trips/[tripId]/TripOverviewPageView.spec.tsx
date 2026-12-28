@@ -63,33 +63,9 @@ describe("TripOverviewPageView — not-found state", () => {
   });
 });
 
-describe("TripOverviewPageView — header", () => {
-  it("renders the trip name when loaded", () => {
+describe("TripOverviewPageView — phase", () => {
+  it("renders the phase pill for the loaded trip", () => {
     render(
-      <TripOverviewPageView
-        trip={makeTrip({ name: "Iceland Ring Road" })}
-        isLoading={false}
-        isError={false}
-      />,
-    );
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
-      "Iceland Ring Road",
-    );
-  });
-
-  it("renders the trip date range when loaded", () => {
-    const header = render(
-      <TripOverviewPageView
-        trip={makeTrip()}
-        isLoading={false}
-        isError={false}
-      />,
-    ).container.querySelector("[data-testid=trip-overview-header]");
-    expect(header?.textContent ?? "").toMatch(/2026/);
-  });
-
-  it("renders the phase pill copy in the header for the loaded trip", () => {
-    const { container } = render(
       <TripOverviewPageView
         trip={makeTrip({
           endDate: new Date("2999-08-14T00:00:00"),
@@ -99,11 +75,21 @@ describe("TripOverviewPageView — header", () => {
         isError={false}
       />,
     );
-    const header = container.querySelector(
-      "[data-testid=trip-overview-header]",
+    expect(
+      screen.getByText(PHASE_PILL_COPY[TripPhase.Coordination]),
+    ).toBeDefined();
+  });
+
+  it("names the trip in a screen-reader-only page heading", () => {
+    render(
+      <TripOverviewPageView
+        trip={makeTrip({ name: "Iceland Ring Road" })}
+        isLoading={false}
+        isError={false}
+      />,
     );
-    expect(header?.textContent ?? "").toContain(
-      PHASE_PILL_COPY[TripPhase.Coordination],
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "Iceland Ring Road",
     );
   });
 });

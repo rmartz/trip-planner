@@ -16,6 +16,10 @@ vi.mock("@/features/nav/AppShell", () => ({
   AppShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
+vi.mock("@/features/trips/TripShell", () => ({
+  TripShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+
 vi.mock("@/features/trips/use-trip", () => ({
   useTrip: vi.fn(),
 }));

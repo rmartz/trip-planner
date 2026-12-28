@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { AppShell } from "@/features/nav";
-import { useTrip, useTripMembers } from "@/features/trips";
+import { TripShell, useTripMembers } from "@/features/trips";
 import {
   useExpenseSettings,
   useUpdateExpenseSettings,
@@ -16,6 +15,7 @@ import {
   ExpenseUnitModel,
 } from "./ExpenseSettingsPageView";
 import { EXPENSE_SETTINGS_PAGE_COPY } from "./ExpenseSettingsPageView.copy";
+import { EXPENSES_LIST_PAGE_COPY } from "../ExpensesListPageView.copy";
 
 const COPY = EXPENSE_SETTINGS_PAGE_COPY;
 
@@ -40,7 +40,6 @@ export default function ExpenseSettingsPage() {
   const router = useRouter();
   const tripId = params.tripId;
 
-  const { data: trip } = useTrip(tripId);
   const { data: members, isLoading: isMembersLoading } = useTripMembers(tripId);
   const { data: settings, isLoading, isError } = useExpenseSettings(tripId);
   const { mutateAsync: updateSettings, isPending: isSubmitting } =
@@ -73,13 +72,12 @@ export default function ExpenseSettingsPage() {
   const isPageLoading = isLoading || isMembersLoading;
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: trip?.name ?? COPY.pageTitle,
-        onBack: () => {
-          router.push(`/trips/${tripId}/expenses`);
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={COPY.pageTitle}
+      parent={{
+        href: `/trips/${tripId}/expenses`,
+        label: EXPENSES_LIST_PAGE_COPY.pageTitle,
       }}
     >
       {isPageLoading && (
@@ -130,6 +128,6 @@ export default function ExpenseSettingsPage() {
       {saveError !== null && (
         <p className="p-4 text-sm text-red-500">{saveError}</p>
       )}
-    </AppShell>
+    </TripShell>
   );
 }

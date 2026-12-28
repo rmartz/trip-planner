@@ -1,12 +1,11 @@
 "use client";
 
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { AppShell } from "@/features/nav";
 import { Button } from "@/components/ui/button";
 import { useActivities } from "@/features/activities";
 import { useCreateExpense } from "@/hooks/use-create-expense";
 import { useStops } from "@/hooks/use-stops";
-import { useTrip, useTripMembers } from "@/features/trips";
+import { TripShell, useTripMembers } from "@/features/trips";
 import {
   ExpenseCategory,
   ExpenseLinkedEntityType,
@@ -19,6 +18,7 @@ import {
   type ExpenseEntryMemberOption,
 } from "./ExpenseEntryFormView";
 import { EXPENSE_ENTRY_FORM_COPY } from "./ExpenseEntryFormView.copy";
+import { EXPENSES_LIST_PAGE_COPY } from "../ExpensesListPageView.copy";
 
 function toExpenseLinkedEntityType(
   rawType: string | null,
@@ -70,7 +70,6 @@ export default function NewExpensePage() {
       ? { entityId: initialLinkedEntityId, type: initialLinkedEntityType }
       : undefined;
 
-  const { data: trip } = useTrip(tripId);
   const {
     data: members,
     isError: membersError,
@@ -125,13 +124,12 @@ export default function NewExpensePage() {
   const initialPayerId = members?.[0]?.uid;
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: trip?.name ?? EXPENSE_ENTRY_FORM_COPY.pageTitle,
-        onBack: () => {
-          router.push(`/trips/${tripId}/expenses`);
-        },
+    <TripShell
+      tripId={tripId}
+      pageTitle={EXPENSE_ENTRY_FORM_COPY.pageTitle}
+      parent={{
+        href: `/trips/${tripId}/expenses`,
+        label: EXPENSES_LIST_PAGE_COPY.pageTitle,
       }}
     >
       {membersError && (
@@ -197,6 +195,6 @@ export default function NewExpensePage() {
           }}
         />
       )}
-    </AppShell>
+    </TripShell>
   );
 }

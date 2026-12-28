@@ -1,5 +1,5 @@
 export const APP_HEADER_COPY = {
-  ariaLabelGoBack: "Go back",
+  ariaLabelBackTo: (parent: string) => `Back to ${parent}`,
   ariaLabelOpenMenu: "Open menu",
   navigationSheetTitle: "Navigation",
 } as const;

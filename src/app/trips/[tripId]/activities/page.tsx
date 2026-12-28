@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   ProposeActivityFormView,
@@ -10,9 +10,8 @@ import {
   useProposeActivity,
   useUpdateActivity,
 } from "@/features/activities";
-import { AppShell } from "@/features/nav";
 import { useCastVote, usePolls } from "@/features/polls";
-import { useTrip, useTripMembers } from "@/features/trips";
+import { TripShell, useTrip, useTripMembers } from "@/features/trips";
 import { useAuth } from "@/hooks/use-auth";
 import { useStops } from "@/hooks/use-stops";
 import { findActivityPollOption } from "@/lib/polls/activity-poll";
@@ -32,7 +31,6 @@ type FormState = { mode: "propose" } | { mode: "edit"; activity: Activity };
 
 export default function ActivitiesTripPage() {
   const params = useParams<{ tripId: string }>();
-  const router = useRouter();
   const tripId = params.tripId;
   const { user } = useAuth();
   const [form, setForm] = useState<FormState>({ mode: "propose" });
@@ -108,15 +106,7 @@ export default function ActivitiesTripPage() {
   };
 
   return (
-    <AppShell
-      header={{
-        variant: "drilled",
-        title: trip.data?.name ?? COPY.pageTitle,
-        onBack: () => {
-          router.push(`/trips/${tripId}`);
-        },
-      }}
-    >
+    <TripShell tripId={tripId} pageTitle={COPY.pageTitle}>
       <ActivitiesTripPageView
         proposals={proposals}
         isLoading={
@@ -186,6 +176,6 @@ export default function ActivitiesTripPage() {
           />
         </SheetContent>
       </Sheet>
-    </AppShell>
+    </TripShell>
   );
 }

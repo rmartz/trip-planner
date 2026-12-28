@@ -30,7 +30,8 @@ function renderShell(header: AppShellProps["header"]) {
 const DRILLED_HEADER: AppShellProps["header"] = {
   variant: "drilled",
   title: "Trip overview",
-  onBack: vi.fn(),
+  backHref: "/trips",
+  backLabel: "Trips",
 };
 
 beforeEach(() => {
@@ -64,11 +65,22 @@ describe("AppShell home variant", () => {
 });
 
 describe("AppShell drilled variant", () => {
-  it("renders a back button", () => {
+  it("renders a back link to the parent route", () => {
     renderShell(DRILLED_HEADER);
     expect(
-      screen.getByRole("button", { name: APP_HEADER_COPY.ariaLabelGoBack }),
-    ).toBeDefined();
+      screen
+        .getByRole("link", { name: APP_HEADER_COPY.ariaLabelBackTo("Trips") })
+        .getAttribute("href"),
+    ).toBe("/trips");
+  });
+
+  it("names the back link's destination on hover", () => {
+    renderShell(DRILLED_HEADER);
+    expect(
+      screen
+        .getByRole("link", { name: APP_HEADER_COPY.ariaLabelBackTo("Trips") })
+        .getAttribute("title"),
+    ).toBe(APP_HEADER_COPY.ariaLabelBackTo("Trips"));
   });
 
   it("does not fetch trips for the drawer", () => {
