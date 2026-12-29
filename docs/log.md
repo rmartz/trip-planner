@@ -7,6 +7,9 @@ timestamp: 2026-06-18
 
 # Change Log
 
+- **2026-12-20** — [pr-policy](systems/pr-policy.md): the workflow sets
+  `stale-uat: disabled` (pr-policy-action v2.1.0), so a UAT sign-off survives
+  later pushes; the agent removes it when a push changes what was tested.
 - **2026-12-16** — [Lodging Status, Offers and Gap Count](systems/lodging.md):
   a host confirms before they stop hosting, and invited members who hadn't
   accepted are told their invitation was withdrawn. (#772)

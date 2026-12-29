@@ -42,5 +42,5 @@ jobs:
     # `preview`) ships, it can move there.
     if: contains(github.event.pull_request.labels.*.name, 'preview')
     # v2+ defaults to Node 26.x, matching package.json `engines.node`.
-    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-preview.yml@89f15f14d9ceeaa80aaa30643e8cf5610f395c6f # v3.0.2
+    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-preview.yml@678dcaf356e5d00047fb1d34bd81b6aff0768093 # v3.0.6
     secrets: inherit

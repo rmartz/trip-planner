@@ -40,5 +40,5 @@ permissions:
 
 jobs:
   screenshots:
-    uses: rmartz/storybook-ci/.github/workflows/storybook-screenshots.yml@eb7654085decdee6ed9555af05dcc2ec7e78e129 # v3.0.3
+    uses: rmartz/storybook-ci/.github/workflows/storybook-screenshots.yml@026db508814a541c48314790f1073953952cd30a # v3.2.1
     secrets: inherit
