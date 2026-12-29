@@ -26,6 +26,8 @@ export interface LodgingStatusCardViewProps {
   currentStatus: LodgingStatus | undefined;
   /** The host's spare beds, when `currentStatus` is `SecuredCapacity`. */
   guestCount?: number;
+  /** Who is staying with the host, when `currentStatus` is `SecuredCapacity`. */
+  guestNames?: string[];
   onSave: (input: OwnLodgingStatusInput) => Promise<void>;
   /** The host's name, when `currentStatus` is `SharingWith`. */
   sharingWithName?: string;
@@ -62,6 +64,7 @@ function isSelfStatus(
 export function LodgingStatusCardView({
   currentStatus,
   guestCount,
+  guestNames = [],
   onSave,
   sharingWithName,
   spareBedCount,
@@ -74,6 +77,8 @@ export function LodgingStatusCardView({
   const [saveError, setSaveError] = useState<string>();
 
   const showForm = currentStatus === undefined || isEditing;
+  const showGuests =
+    currentStatus === LodgingStatus.SecuredCapacity && guestNames.length > 0;
   const parsedGuestCount = Number(draftGuestCount);
   const isHosting = draftStatus === LodgingStatus.SecuredCapacity;
   const canSave =
@@ -185,27 +190,34 @@ export function LodgingStatusCardView({
           </div>
         </form>
       ) : (
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-zinc-500 dark:text-zinc-400">
-            {COPY.statusPrefix}
-          </span>
-          <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium dark:bg-zinc-800">
-            {describeStatus(
-              currentStatus,
-              guestCount,
-              spareBedCount,
-              sharingWithName,
-            )}
-          </span>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="ml-auto"
-            onClick={startEditing}
-          >
-            {COPY.edit}
-          </Button>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-zinc-500 dark:text-zinc-400">
+              {COPY.statusPrefix}
+            </span>
+            <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium dark:bg-zinc-800">
+              {describeStatus(
+                currentStatus,
+                guestCount,
+                spareBedCount,
+                sharingWithName,
+              )}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="ml-auto"
+              onClick={startEditing}
+            >
+              {COPY.edit}
+            </Button>
+          </div>
+          {showGuests && (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              {COPY.guestsStaying(guestNames)}
+            </p>
+          )}
         </div>
       )}
     </section>

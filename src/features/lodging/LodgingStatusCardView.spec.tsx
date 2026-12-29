@@ -92,6 +92,36 @@ describe("LodgingStatusCardView", () => {
     expect(screen.getByText(COPY.hostingSummary(4, 2))).toBeDefined();
   });
 
+  it("lists the guests staying with a host", () => {
+    renderCard({
+      currentStatus: LodgingStatus.SecuredCapacity,
+      guestCount: 4,
+      guestNames: ["Jordan", "Taylor"],
+      spareBedCount: 2,
+    });
+    expect(
+      screen.getByText(COPY.guestsStaying(["Jordan", "Taylor"])),
+    ).toBeDefined();
+  });
+
+  it("leaves out the guest list while nobody is staying with the host", () => {
+    renderCard({
+      currentStatus: LodgingStatus.SecuredCapacity,
+      guestCount: 4,
+      guestNames: [],
+      spareBedCount: 4,
+    });
+    expect(screen.queryByText(/Staying with you/)).toBeNull();
+  });
+
+  it("leaves out the guest list once the member stops hosting", () => {
+    renderCard({
+      currentStatus: LodgingStatus.SecuredPrivate,
+      guestNames: ["Jordan"],
+    });
+    expect(screen.queryByText(/Staying with you/)).toBeNull();
+  });
+
   it("names the host a member is staying with", () => {
     renderCard({
       currentStatus: LodgingStatus.SharingWith,

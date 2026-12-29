@@ -46,6 +46,15 @@ export const Hosting: Story = {
   },
 };
 
+export const HostingWithGuests: Story = {
+  args: {
+    currentStatus: LodgingStatus.SecuredCapacity,
+    guestCount: 4,
+    guestNames: ["Jordan", "Taylor"],
+    spareBedCount: 2,
+  },
+};
+
 export const StayingWithHost: Story = {
   args: { currentStatus: LodgingStatus.SharingWith, sharingWithName: "Sam" },
 };

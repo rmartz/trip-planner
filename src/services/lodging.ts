@@ -105,6 +105,8 @@ export async function getLodgingForStop(
     const guests = guestsSnapshot.docs.map((doc) =>
       firebaseToLodging(doc.id, stopId, doc.data()),
     );
+    // The host also gets the records of the guests staying with them, so
+    // their page can list who they are.
     return [
       {
         ...ownRecord,
@@ -113,6 +115,7 @@ export async function getLodgingForStop(
           (ownRecord.guestCount ?? 0) - countAcceptedGuests(uid, guests),
         ),
       },
+      ...guests.filter((guest) => guest.sharingWithUid === uid),
     ];
   }
 

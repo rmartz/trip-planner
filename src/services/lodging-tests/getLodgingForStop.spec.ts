@@ -235,6 +235,40 @@ describe("getLodgingForStop", () => {
     expect(records[0]?.freeBedCount).toBe(3);
   });
 
+  it("gives a hosting viewer the guests staying with them, and no others", async () => {
+    memberGet.mockResolvedValue({ exists: true });
+    stopGet.mockResolvedValue({ exists: true });
+    ownDocGet.mockResolvedValue({ exists: true, data: () => ({}) });
+    vi.mocked(firebaseToLodging)
+      .mockReturnValueOnce(
+        makeRecord({ guestCount: 4, status: LodgingStatus.SecuredCapacity }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({
+          sharingWithUid: "uid-viewer",
+          status: LodgingStatus.SharingWith,
+          uid: "uid-a",
+        }),
+      )
+      .mockReturnValueOnce(
+        makeRecord({
+          sharingWithUid: "uid-other",
+          status: LodgingStatus.SharingWith,
+          uid: "uid-b",
+        }),
+      );
+    guestsQueryGet.mockResolvedValue({
+      docs: [
+        { id: "uid-a", data: () => ({}) },
+        { id: "uid-b", data: () => ({}) },
+      ],
+    } satisfies MockQuerySnapshot);
+
+    const records = await getLodgingForStop("uid-viewer", "trip-1", "stop-1");
+
+    expect(records.slice(1).map((record) => record.uid)).toEqual(["uid-a"]);
+  });
+
   it("returns own record and the host's record when sharing with a host", async () => {
     memberGet.mockResolvedValue({ exists: true });
     stopGet.mockResolvedValue({ exists: true });

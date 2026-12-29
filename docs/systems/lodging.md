@@ -79,7 +79,8 @@ notified yet (#804).
   inviting host, and a hosting requester's own record, carries a computed
   `freeBedCount` (beds not yet taken), so a full offer shows as full and a
   host sees how many beds are still spare; accepting still re-checks for a
-  free bed.
+  free bed. A hosting requester also gets the records of the guests staying
+  with them, which their card lists as "Staying with you: …".
 
 The UI says **spare** only for beds no guest has taken yet: a host's card
 reads "Hosting · 4 beds · 2 spare", offers and the Planner's supply list

@@ -3,6 +3,7 @@ export const LODGING_STATUS_CARD_COPY = {
   edit: "Change",
   fieldsetLegend: (stopName: string) => `Your lodging for ${stopName}`,
   guestCountLabel: "Beds for other members",
+  guestsStaying: (names: string[]) => `Staying with you: ${names.join(", ")}`,
   heading: "Your lodging",
   hostingSummary: (beds: number, spare: number) =>
     `Hosting · ${String(beds)} bed${beds === 1 ? "" : "s"} · ${String(spare)} spare`,
