@@ -6,6 +6,7 @@ import {
   type OwnLodgingStatusInput,
 } from "@/lib/trips/lodging";
 import { NotFoundError, ValidationError } from "./errors";
+import { readInvitedUids, readPendingInviteUids } from "./lodging-invitations";
 import {
   LODGING_NOTIFICATION_TITLES,
   notifyLodgingChange,
@@ -25,13 +26,6 @@ async function getStopLodging(uid: string, tripId: string, stopId: string) {
   return { lodgingRef: stopRef.collection("lodging"), stopRef, tripRef };
 }
 
-function readInvitedUids(data: FirebaseFirestore.DocumentData | undefined) {
-  const invitedUids = data?.["invitedUids"] as unknown;
-  return Array.isArray(invitedUids)
-    ? invitedUids.filter((id): id is string => typeof id === "string")
-    : [];
-}
-
 function validateGuestCount(guestCount: number | undefined): number {
   if (
     guestCount === undefined ||
@@ -48,9 +42,10 @@ function validateGuestCount(guestCount: number | undefined): number {
 
 /**
  * Sets the member's own lodging status for the stop. Hosting needs a guest
- * count; leaving hosting sends the host's guests back to needing a place and
- * notifies them. Runs in a transaction so a guest accepting at the same moment
- * can't be left staying with someone who no longer hosts.
+ * count; leaving hosting sends the host's guests back to needing a place,
+ * withdraws the host's pending invitations, and notifies both. Runs in a
+ * transaction so a guest accepting at the same moment can't be left staying
+ * with someone who no longer hosts.
  */
 export async function setOwnLodgingStatus(
   uid: string,
@@ -66,7 +61,7 @@ export async function setOwnLodgingStatus(
   const isHosting = input.status === LodgingStatus.SecuredCapacity;
   const guestCount = isHosting ? validateGuestCount(input.guestCount) : 0;
 
-  const { formerHostUid, releasedGuestUids } =
+  const { formerHostUid, releasedGuestUids, withdrawnInviteUids } =
     await getAdminFirestore().runTransaction(async (tx) => {
       const [ownDoc, guests] = await Promise.all([
         tx.get(lodgingRef.doc(uid)),
@@ -86,6 +81,16 @@ export async function setOwnLodgingStatus(
         own?.["status"] === LodgingStatus.SharingWith
           ? (own["sharingWithUid"] as string | undefined)
           : undefined;
+      // Reads go before the writes below, as transactions require.
+      const pendingInviteUids =
+        wasHosting && !isHosting
+          ? await readPendingInviteUids(
+              tx,
+              tripRef,
+              lodgingRef,
+              readInvitedUids(own),
+            )
+          : [];
       tx.set(lodgingRef.doc(uid), {
         status: input.status,
         updatedAt: FieldValue.serverTimestamp(),
@@ -105,6 +110,9 @@ export async function setOwnLodgingStatus(
       return {
         formerHostUid: previousHostUid,
         releasedGuestUids: isHosting ? [] : guests.docs.map((g) => g.id),
+        // Invited members still waiting on this host lose their invitation
+        // when the host stops hosting, so they're told too.
+        withdrawnInviteUids: pendingInviteUids,
       };
     });
   await recomputeLodgingGapCount(tripRef, stopRef);
@@ -114,6 +122,13 @@ export async function setOwnLodgingStatus(
     uid,
     releasedGuestUids,
     LODGING_NOTIFICATION_TITLES.hostStopped,
+  );
+  await notifyLodgingChange(
+    tripId,
+    stopRef,
+    uid,
+    withdrawnInviteUids,
+    LODGING_NOTIFICATION_TITLES.hostWithdrewInvite,
   );
   await notifyLodgingChange(
     tripId,

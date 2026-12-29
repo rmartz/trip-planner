@@ -143,6 +143,112 @@ describe("LodgingPage", () => {
     expect(lastViewProps()["guestNames"]).toEqual(["Sam"]);
   });
 
+  describe("a host's pending invitations", () => {
+    const HOSTING = {
+      guestCount: 2,
+      invitedUids: ["uid-host", "uid-stale"],
+      status: LodgingStatus.SecuredCapacity,
+      stopId: "stop-1",
+      uid: "uid-guest",
+      updatedAt: new Date(),
+    };
+
+    const MEMBERS_LOADED = {
+      data: [
+        { displayName: "Sam", uid: "uid-host" },
+        { displayName: "Taylor", uid: "uid-taylor" },
+      ],
+      isSuccess: true,
+    };
+    const INVITEES_LOADING = { isPending: true, isSuccess: false };
+
+    it("names them as the guest picker lists them", () => {
+      setup(
+        "uid-guest",
+        [{ ...HOSTING, invitedUids: ["uid-host", "uid-taylor"] }],
+        TripRole.Guest,
+        undefined,
+        {
+          "lodging-invitees": {
+            data: { candidateUids: ["uid-host"], invitedUids: ["uid-host"] },
+            isSuccess: true,
+          },
+          "trip-members": MEMBERS_LOADED,
+        },
+      );
+      expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
+    });
+
+    it("falls back to every invitation to a member until that list loads", () => {
+      setup("uid-guest", [HOSTING], TripRole.Guest, undefined, {
+        "lodging-invitees": INVITEES_LOADING,
+        "trip-members": MEMBERS_LOADED,
+      });
+      expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
+    });
+
+    it("falls back to every invitation to a member if that list fails", () => {
+      setup("uid-guest", [HOSTING], TripRole.Guest, undefined, {
+        "lodging-invitees": { isError: true, isSuccess: false },
+        "trip-members": MEMBERS_LOADED,
+      });
+      expect(lastViewProps()["invitedNames"]).toEqual(["Sam"]);
+    });
+
+    it("falls back to every invitation while members are loading too", () => {
+      setup("uid-guest", [HOSTING], TripRole.Guest, undefined, {
+        "lodging-invitees": INVITEES_LOADING,
+        "trip-members": { isPending: true, isSuccess: false },
+      });
+      expect(lastViewProps()["invitedNames"]).toEqual([
+        "uid-host",
+        "uid-stale",
+      ]);
+    });
+
+    it("leaves out invitees already staying with the host", () => {
+      setup(
+        "uid-guest",
+        [
+          HOSTING,
+          {
+            sharingWithUid: "uid-guest",
+            status: LodgingStatus.SharingWith,
+            stopId: "stop-1",
+            uid: "uid-host",
+            updatedAt: new Date(),
+          },
+        ],
+        TripRole.Guest,
+        undefined,
+        {
+          "lodging-invitees": INVITEES_LOADING,
+          "trip-members": MEMBERS_LOADED,
+        },
+      );
+      expect(lastViewProps()["invitedNames"]).toEqual([]);
+    });
+
+    it("aren't fetched for a member who isn't hosting", () => {
+      setup("uid-guest", [
+        {
+          status: LodgingStatus.NeedLodging,
+          stopId: "stop-1",
+          uid: "uid-guest",
+          updatedAt: new Date(),
+        },
+      ]);
+      const inviteesOptions = vi
+        .mocked(useQuery)
+        .mock.calls.map(
+          ([options]) =>
+            options as { enabled?: boolean; queryKey: readonly unknown[] },
+        )
+        .find((options) => options.queryKey[0] === "lodging-invitees");
+      expect(inviteesOptions?.enabled).toBe(false);
+    });
+  });
+
   it("gives Guests no planner summary", () => {
     setup("uid-guest", []);
     expect(lastViewProps()["plannerSummary"]).toBeUndefined();

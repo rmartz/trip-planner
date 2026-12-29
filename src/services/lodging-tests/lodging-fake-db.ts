@@ -144,7 +144,10 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
   }
 
   const db = {
-    /** Reads run live; writes apply only once the callback resolves. */
+    /**
+     * Reads run live; writes apply only once the callback resolves. Like
+     * Firestore, a read after a write in the same transaction throws.
+     */
     runTransaction: async <T>(
       run: (tx: {
         delete: (ref: Writable) => void;
@@ -158,7 +161,14 @@ export function makeLodgingFakeDb(seed: LodgingFakeDbSeed) {
         delete: (ref) => {
           writes.push(() => ref.delete());
         },
-        get: (ref) => ref.get(),
+        get: (ref) => {
+          if (writes.length > 0) {
+            throw new Error(
+              "Firestore transactions require all reads to be executed before all writes.",
+            );
+          }
+          return ref.get();
+        },
         set: (ref, data) => {
           writes.push(() => ref.set(data));
         },

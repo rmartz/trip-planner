@@ -55,6 +55,29 @@ export const HostingWithGuests: Story = {
   },
 };
 
+export const ConfirmingStopHosting: Story = {
+  args: {
+    currentStatus: LodgingStatus.SecuredCapacity,
+    guestCount: 4,
+    guestNames: ["Taylor"],
+    invitedNames: ["Jordan"],
+    spareBedCount: 3,
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: LODGING_STATUS_CARD_COPY.edit }),
+    );
+    await userEvent.click(
+      canvas.getByLabelText(LODGING_STATUS_CARD_COPY.needLodgingLabel),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: LODGING_STATUS_CARD_COPY.updateLodging,
+      }),
+    );
+  },
+};
+
 export const StayingWithHost: Story = {
   args: { currentStatus: LodgingStatus.SharingWith, sharingWithName: "Sam" },
 };

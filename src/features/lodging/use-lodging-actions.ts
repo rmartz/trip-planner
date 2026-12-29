@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { OwnLodgingStatusInput } from "@/lib/trips/lodging";
 import { LODGING_ACTIONS_COPY } from "./use-lodging-actions.copy";
+import { lodgingInviteesQueryKey } from "./use-lodging-invitees";
 import { lodgingOverviewQueryKey } from "./use-lodging-overview";
 
 async function sendJson(url: string, method: string, body: unknown) {
@@ -37,8 +38,12 @@ export function useLodgingActions(tripId: string) {
       queryClient.invalidateQueries({
         queryKey: lodgingOverviewQueryKey(tripId, stopId),
       }),
+      // Marked stale but not refetched here: a host who just stopped hosting
+      // still has the guest picker mounted until the page re-renders, and the
+      // server refuses invitees to a non-host. It refetches when next used.
       queryClient.invalidateQueries({
-        queryKey: ["lodging-invitees", tripId, stopId],
+        queryKey: lodgingInviteesQueryKey(tripId, stopId),
+        refetchType: "none",
       }),
       queryClient.invalidateQueries({ queryKey: ["trip", tripId] }),
     ]);
